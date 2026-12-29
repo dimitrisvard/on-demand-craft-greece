@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import { Breadcrumbs, SectionHeading, SpecTable, InPageNav, CtaBand, MhButton } from '@/design';
 import NotFound from './NotFound';
@@ -36,7 +37,7 @@ const MaterialsIndex: React.FC = () => {
     if (el) el.scrollIntoView();
   }, [hash, view !== null]);
 
-  if (!text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!text) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   if (!view) return <NotFound />;
   const l = view.labels;
   const canonicalUrl = `${SITE_BASE_URL}${view.canonicalPath}`;

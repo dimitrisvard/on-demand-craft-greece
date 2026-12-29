@@ -64,6 +64,16 @@ describe('the quote form', () => {
     expect(c.textContent?.split('this file type is not accepted').length).toBe(3);
   });
 
+  it('two files with the same name in one part: the second gets a number, also with the flag off', async () => {
+    flags(false);
+    const c = await form();
+    await choose(c, [file('drawing.pdf')]);
+    const own = [...c.querySelectorAll<HTMLInputElement>('input[type="file"]')].at(-1)!;
+    Object.defineProperty(own, 'files', { value: [file('drawing.pdf', 'y')], configurable: true });
+    await act(async () => void own.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(c.textContent).toContain('drawing-2.pdf');
+  });
+
   it('flag on: invites, takes photos, shows them as pictures and refuses a page named like a photo', async () => {
     flags(true);
     const c = await form();

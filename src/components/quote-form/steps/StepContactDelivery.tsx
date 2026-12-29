@@ -1,15 +1,16 @@
 // Quote step 2, delivery and contact (rebuild Phase 5, mockup Quote2; replaces StepCompanyInfo and
 // StepDeliveryOptions). Required: e-mail, first and last name, country. Optional: company, phone, VAT ID and the
 // delivery address. Speed choices carry no days: the lead-time table is not confirmed (FACTS.md F-04..F-08, owner
-// item M-09). While quote.no_account is on (emailOnly) only the e-mail address is required and the country starts with
-// the visitor's. Signed-in customers (skipContact) see only the delivery part; their details come from their profile.
-import React, { useEffect } from 'react';
+// item M-09). While quote.no_account is on (emailOnly) the name is optional too: e-mail address and country are left.
+// The country is never filled in for the visitor, neither from the network address nor from the page language: a wrong
+// one is not noticed and decides VAT and delivery (browser test of 29 Dec 2026, F4). It starts with "Choose" and has to
+// be chosen. Signed-in customers (skipContact) see only the delivery part; their details come from their profile.
+import React from 'react';
 import { getIn } from 'formik';
 import { useTranslation } from 'react-i18next';
 import type { StepComponentProps } from '../types';
 import { TargetPrice } from '../TargetPrice';
 import { countryOptions } from '../countries';
-import { guessCountry } from '../visitorCountry';
 import { Field, controlClass, describedBy, FieldError } from '../fields';
 import { SPEED_VALUES, speedLabel, speedHint, fieldId, type Translate } from '../quoteOptions';
 import { qualityDocLabel } from '@/lib/qualityDocLabels';
@@ -35,21 +36,6 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
   const err = (path: string) => (getIn(touched, path) ? (getIn(errors, path) as string | undefined) : undefined);
-
-  // At most one suggestion per request, also after going back to this step or reloading the draft (values.countryAsked).
-  const guess = emailOnly && !skipContact && !values.address.country && !values.countryAsked;
-  useEffect(() => {
-    if (!guess) return undefined;
-    let open = true;
-    void guessCountry(i18n.language || 'en').then((country) => {
-      if (!open) return;
-      void setFieldValue('countryAsked', true);
-      if (country) void setFieldValue('address.country', country);
-    });
-    // Closed as soon as the visitor chooses a country or leaves the step.
-    return () => { open = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the page language alone does not ask again
-  }, [guess]);
 
   const text = (path: string, label: string, opts: { required?: boolean; optional?: boolean; type?: string; autoComplete?: string; hint?: string; className?: string } = {}) => {
     const id = fieldId(path);
@@ -81,19 +67,16 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
   const countryError = err('address.country');
 
   const countryField = (
-    <Field id={countryId} label={t('mh_q_country', 'Country')} required={!emailOnly} optional={emailOnly} error={countryError}>
+    <Field id={countryId} label={t('mh_q_country', 'Country')} required error={countryError}>
       <select
         id={countryId}
         name="address.country"
         autoComplete="country-name"
         value={values.address.country}
-        onChange={(e) => {
-          if (emailOnly) void setFieldValue('countryAsked', true);
-          void setFieldValue('address.country', e.target.value);
-        }}
+        onChange={handleChange}
         onBlur={handleBlur}
         aria-invalid={!!countryError}
-        aria-required={!emailOnly || undefined}
+        aria-required
         aria-describedby={describedBy(countryId, undefined, countryError)}
         className={controlClass(!!countryError)}
       >
@@ -133,9 +116,7 @@ const StepContactDelivery: React.FC<Props> = ({ formikProps, skipContact = false
       {!skipContact && (
         <fieldset className={fieldset}>
           <legend className={legend}>{t('mh_q_delivery_address', 'Delivery address')}</legend>
-          <p className="-mt-2 mb-4 text-[14px] text-mh-muted">{emailOnly
-            ? t('mh_q_details_later', 'Everything here is optional. We ask for the full address when you accept a quote.')
-            : t('mh_q_address_hint', 'Only the country is needed for the quote. You can add the full address now or when you order.')}</p>
+          <p className="-mt-2 mb-4 text-[14px] text-mh-muted">{t('mh_q_address_hint', 'Only the country is needed for the quote. You can add the full address now or when you order.')}</p>
           <div className={grid}>
             {countryField}
             {text('address.zipCode', t('mh_q_postal_code', 'Postal code'), { optional: true, autoComplete: 'postal-code' })}

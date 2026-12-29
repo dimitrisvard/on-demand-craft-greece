@@ -16,6 +16,7 @@ import { HERO_CLS, HeroGrid, IconTile } from '@/components/content/HeroGrid';
 import { serviceIcon } from '@/components/content/serviceIcons';
 import { subPageLinks } from '../../middleware/labels/serviceSubLabels';
 import { useServiceSubsText } from '@/lib/serviceSubsText';
+import PagePlaceholder from '@/components/PagePlaceholder';
 
 /**
  * Services index (rebuild Phase 4.2, mockup "Services"). Built from the shared view model in
@@ -32,7 +33,7 @@ const Services = () => {
   const view = servicesIndexView(indexContent ?? null, labels, (k, d) => t(k, d));
 
   if (isLoading) {
-    return <main id="main" className="mh min-h-[70vh]" aria-busy="true" />;
+    return <PagePlaceholder><main id="main" className="mh min-h-[70vh]" aria-busy="true" /></PagePlaceholder>;
   }
 
   const quote = getLocalizedPath('/quote');

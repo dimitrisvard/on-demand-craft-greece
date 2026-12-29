@@ -11,6 +11,7 @@
 //             a raw token from a session 400; a relay request with a bad signature 401
 // Only the site is served over HTTP; R2 objects and KV values are written through the Local Explorer.
 
+import { tampered } from '../../../shared/test/helpers/tamper';
 import { createHmac, hkdfSync, randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -279,7 +280,7 @@ describe('file', () => {
     expect(ok.headers.get('content-disposition')).toBe('attachment; filename="traveler.pdf"');
     expect(ok.headers.get('x-robots-tag')).toBe('noindex');
     expect(new Uint8Array(await ok.arrayBuffer())).toEqual(PDF);
-    const bad = await fetch(`${SITE}/api/agent/file?k=${encodeURIComponent(travelerKey)}&exp=${exp}&sig=${sig.slice(0, -2)}AA`);
+    const bad = await fetch(`${SITE}/api/agent/file?k=${encodeURIComponent(travelerKey)}&exp=${exp}&sig=${tampered(sig)}`);
     expect(bad.status).toBe(403);
   });
 });

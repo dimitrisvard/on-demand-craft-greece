@@ -23,7 +23,9 @@
 import type { Env } from '../env';
 import { LOG_PREFIX } from '../env';
 import { readSiteFlags } from '../site-flags';
+import { ownSite } from '../own-site';
 import { readWhatsapp, whatsappHead } from '../whatsapp';
+import { renderFirstHeader } from '../../../../middleware/renderers/firstHeader';
 import { withWhatsappBlock } from '../../../../middleware/renderers/whatsappBlock';
 import { hasStaticFile } from '../static';
 import { LANGUAGES, SITE_BASE, DEFAULT_IMAGE } from '../../../../middleware/types';
@@ -209,7 +211,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (await hasStaticFile(url, env)) return null;
     const doc = shell ?? (await fetchShell(env, url));
     if (!doc) return null;
-    return notFoundResponse(doc, lp.lang);
+    return notFoundResponse(doc, lp.lang, ownSite(env, url));
   }
 
   async function handleSeo(request: Request, env: Env, ctx: ExecutionContext, out?: SeoCardOut): Promise<Response | null> {
@@ -511,7 +513,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
           : route.type === 'design-offices' ? (tools.designOffices ? renderDesignOffices(route.lang) : null)
           : renderToolRoute(route, tools);
         if (!rendered) {
-          const missing = notFoundResponse(shell, route.lang);
+          const missing = notFoundResponse(shell, route.lang, ownSite(env, url));
           // An example file is no outage: the page does not exist, whatever the flag says.
           if (!tools.failed || (route.type === 'bend-data' && !bendData())) return missing;
           missing.headers.set('Retry-After', '120');
@@ -529,7 +531,7 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
       case 'supplier-form': {
         // Supplier enquiry form (roadmap WP 9.5): never indexed. Off = 404, after a failed read 503, as above.
         if (!suppliers) {
-          const missing = notFoundResponse(shell, route.lang);
+          const missing = notFoundResponse(shell, route.lang, ownSite(env, url));
           if (!tools.failed) return missing;
           missing.headers.set('Retry-After', '120');
           missing.headers.set('Cache-Control', 'no-store');
@@ -669,6 +671,8 @@ export function createSeoHandler(options: SeoHandlerOptions = {}): SeoHandler {
     if (whatsapp && bodyHtml && canonicalPath === localizedPath(route.lang, 'contact')) bodyHtml = withWhatsappBlock(bodyHtml, route.lang, whatsapp);
     let modifiedHtml = rewriteHtml(originalHtml, {
       meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
+      // A tenant's domain is another company: React draws its header there.
+      headerHtml: ownSite(env, url) ? renderFirstHeader(route.lang, { path: canonicalPath, call: call !== null }) : '',
       ...(assistant.on('agent.chat') ? { chatPages: chatPagesOf(assistant.value('agent.chat').pages) } : {}),
     });
     // The React header and footer show the link "Calculators" when this tag is there, and the calculator pages open from

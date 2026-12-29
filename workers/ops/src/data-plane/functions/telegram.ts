@@ -43,6 +43,7 @@
 //     body, a callback token, a lead or tender text.
 
 import { CALLBACK_DATA_RE, type DecisionResult } from '../../../../shared/src/agent-api';
+import { plainLead } from '../../../../shared/src/business/post-text';
 import { decodeValue, nowCanonical } from '../../../../shared/src/data/codec';
 import { hookedInsert, updateClause, type HookContext } from '../../../../shared/src/data/hooks';
 import { SCHEMA } from '../../../../shared/src/data/schema.generated';
@@ -250,7 +251,7 @@ async function leadsHigh(fc: FnContext): Promise<string> {
   if (leads.length === 0) return `${E.check} No unreviewed high intent leads.`;
   const nowMs = fc.now().getTime();
   let msg = `${E.red} HIGH INTENT LEADS (${leads.length} unreviewed)\n\n`;
-  for (const lead of leads) {
+  for (const lead of leads.map(plainLead)) {
     const timeAgo = Math.round((nowMs - new Date(str(lead.discovered_at)).getTime()) / 60000);
     const time = timeAgo < 60 ? `${timeAgo}m ago` : `${Math.round(timeAgo / 60)}h ago`;
     msg += `${E.pushpin} ${str(lead.title).slice(0, 60)}...\n`;
@@ -287,7 +288,7 @@ async function leadDigest(fc: FnContext): Promise<string> {
   );
   if (leads.length === 0) return 'No unreviewed medium intent leads.';
   let msg = `${E.chart} MEDIUM INTENT DIGEST ${E.dash} ${leads.length} leads\n\n`;
-  leads.forEach((lead, i) => {
+  leads.map(plainLead).forEach((lead, i) => {
     msg += `${i + 1}. [${str(lead.subreddit) || str(lead.source)}] ${str(lead.title).slice(0, 60)}...\n`;
   });
   msg += '\nOpen dashboard: /dashboard/leads';
@@ -309,7 +310,7 @@ async function leadKeywords(fc: FnContext): Promise<string> {
 }
 
 async function leadView(fc: FnContext, id: string): Promise<string> {
-  const [lead] = UUID_RE.test(id) ? await rows(fc, 'leads', 'SELECT * FROM leads WHERE id = ? LIMIT 1', [id]) : [];
+  const [lead] = UUID_RE.test(id) ? (await rows(fc, 'leads', 'SELECT * FROM leads WHERE id = ? LIMIT 1', [id])).map(plainLead) : [];
   if (!lead) return `Lead ${id} not found.`;
   const keywords = Array.isArray(lead.matched_keywords) ? (lead.matched_keywords as unknown[]).map(str) : [];
   const body = str(lead.body);

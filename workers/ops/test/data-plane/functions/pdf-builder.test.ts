@@ -93,6 +93,7 @@ describe('helpers', () => {
     expect(estimateWeight(1_000_000, 'Aluminium 6061')).toBe('2.70 kg');
     expect(estimateWeight(1000, 'ABS')).toBe('1.0 g');
     expect(estimateWeight(1000, 'Unobtainium')).toBeNull();
+    expect(estimateWeight(1000, 'Plastic for 3D printing')).toBeNull();
     expect(estimateWeight(1000)).toBeNull();
   });
 

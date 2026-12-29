@@ -26,6 +26,7 @@ K_FACTORS = {
     "steel": 0.44,
     "stainless_steel": 0.35,
     "aluminum": 0.33,
+    "aluminium": 0.33,  # the dashboard writes this spelling
     "copper": 0.35,
     "brass": 0.35,
 }

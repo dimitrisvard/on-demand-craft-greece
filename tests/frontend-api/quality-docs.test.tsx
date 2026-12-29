@@ -9,7 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const db = vi.hoisted(() => ({ row: null as unknown, rfq: null as unknown }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: 'en', getLocalizedPath: (p: string) => p }) }));
-vi.mock('@/lib/agentDb', () => ({ agentQueries: { listFlags: async () => [], getQuoteWorkflow: async () => db.row }, agentRetry: false, isNotInstalled: () => false }));
+vi.mock('@/lib/agentDb', () => ({ agentDb: { from: () => ({ select: () => ({ eq: async () => ({ data: [], error: null }) }) }) }, agentQueries: { listFlags: async () => [], getQuoteWorkflow: async () => db.row }, agentRetry: false, isNotInstalled: () => false }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => ({ select: () => ({ eq: () => (table === 'rfqs' ? { single: async () => ({ data: db.rfq, error: null }) } : Promise.resolve({ data: [], error: null })) }) }),

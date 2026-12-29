@@ -1,6 +1,8 @@
 // Facts the public templates may show (rebuild rule 8). A value of null means the owner has not
 // confirmed it yet (docs/rebuild/FACTS.md): the element that needs it is not rendered at all.
 // Mockup text in yellow brackets maps to the null entries here; never ship the bracket text.
+import { COMPANY } from '../../middleware/company';
+
 export interface SiteFacts {
   /** Order-to-delivery time, e.g. "3–9 working days". FACTS F-04..F-08, manual item M-09. */
   leadTime: string | null;
@@ -23,8 +25,17 @@ export const SITE_FACTS: SiteFacts = {
 };
 
 export const CONTACT = {
-  phoneDisplay: '+30 697 007 7401',
-  phoneHref: 'tel:+306970077401',
-  email: 'info@micronshub.eu',
+  phoneDisplay: COMPANY.telephone,
+  phoneHref: `tel:${COMPANY.telephoneE164}`,
+  email: COMPANY.email,
   place: 'Heraklion, Crete, Greece',
 };
+
+/**
+ * The telephone number of a tenant, or ours. The table `tenants` also has a row for our own site, with our number written
+ * without spaces: it is shown as everywhere else, or the header would change some seconds after the page is there.
+ */
+export function phoneOf(tenantPhone: string | null | undefined): { display: string; href: string } {
+  const href = `tel:${(tenantPhone ?? '').replace(/\s+/g, '')}`;
+  return !tenantPhone || href === CONTACT.phoneHref ? { display: CONTACT.phoneDisplay, href: CONTACT.phoneHref } : { display: tenantPhone, href };
+}

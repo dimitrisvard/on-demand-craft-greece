@@ -27,7 +27,7 @@ import { formatLogLine } from '../../../../shared/src/http/log';
 import { closeRun, EMPTY_USAGE, openRun } from '../../agents/runs';
 import { countStatus, SOURCE_TIMEOUT_MS } from '../../collectors/common';
 import { loadKeywords, matchKeywords } from '../../collectors/keywords';
-import { PULLPUSH_USER_AGENT, pullpushUrl, redditLeadRow, type RedditPost } from '../../collectors/reddit';
+import { PULLPUSH_USER_AGENT, plainPost, pullpushUrl, redditLeadRow, type RedditPost } from '../../collectors/reddit';
 import { redditLeadAlert } from '../../collectors/telegram-lead';
 import { notifyText } from '../../notify/index';
 import { tenantOf } from '../../content/flag';
@@ -130,7 +130,8 @@ async function scanSubreddit(env: OpsEnv, db: Db, p5: P5Ports, subreddit: string
     throw new SourceUnreachable();
   }
   const posts = Array.isArray(json.data) ? (json.data as RedditPost[]) : [];
-  for (const post of posts) {
+  for (const raw of posts) {
+    const post = plainPost(raw);
     out.fetched++;
     const m = matchKeywords(`${post.title} ${(post.selftext as string) || ''}`, keywords, 'reddit');
     if (m.score === 'noise') continue;

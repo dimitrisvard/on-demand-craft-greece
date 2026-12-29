@@ -477,7 +477,7 @@
     },
     "tightening-torque": {
       "name": "Binário de aperto",
-      "title": "Binário de aperto de parafusos métricos: tabela",
+      "title": "Binário de aperto para parafusos métricos",
       "description": "Binário de aperto e pré-carga de parafusos M4 a M30 das classes 8.8, 10.9 e 12.9 segundo VDI 2230, para o coeficiente de atrito indicado.",
       "h1": "Binário de aperto de parafusos métricos",
       "lead": "Escolha tamanho e classe de resistência e indique o atrito. Obtém o binário e a pré-carga que ele dá.",
@@ -508,7 +508,7 @@
     "bar-tube-weight": {
       "name": "Peso de barras e tubos",
       "title": "Calculadora do peso de barras e tubos",
-      "description": "Peso de barras redondas, quadradas, chatas e sextavadas e de tubos em aço, inox, alumínio, ligas de cobre e plásticos.",
+      "description": "Calcule o peso de barras redondas, quadradas, chatas e sextavadas e de tubos em aço, inox, alumínio, ligas de cobre e plásticos.",
       "h1": "Cálculo do peso de barras e tubos",
       "lead": "Escolha a forma e o material e introduza as dimensões. Obtém o peso por peça, por metro e total.",
       "formula": "A é a secção, l o comprimento, ρ a densidade, d um diâmetro, s a medida entre faces e t a espessura da parede.",

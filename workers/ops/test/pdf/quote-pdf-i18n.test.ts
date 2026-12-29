@@ -58,7 +58,7 @@ const ENGLISH_MARKERS = ['offer', 'quotation', 'manufactured', 'parts', 'inquiry
 function languageWords(text: string): string[] {
   return text
     .replace(/Microns Hub( DV E\.E\.)?|MICRONS HUB DV E\.E\./g, ' ')
-    .replace(/Industrial Area Street B,? No\. 4|National Bank of Greece|SWIFT\/BIC|GEMI|ETHNGRAA/g, ' ')
+    .replace(/Industrial Area, Street B 4|National Bank of Greece|SWIFT\/BIC|GEMI|ETHNGRAA/g, ' ')
     .replace(/https?:\/\/\S+|[\w.+-]+@[\w.-]+|www\.micronshub\.eu/g, ' ')
     .replace(/Example Metall GmbH|Erika Beispiel|Musterstrasse|Berlin|Bracket B-101|Plate P-7|Steel S235JR|Aluminium 5754|CAD missing|bracket-b101\.step|plate\.dxf/g, ' ')
     .toLowerCase()

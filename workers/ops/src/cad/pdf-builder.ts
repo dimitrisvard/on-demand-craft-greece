@@ -77,12 +77,13 @@ const DENSITIES: Readonly<Record<string, number>> = Object.freeze({
   abs: 1.04, pla: 1.24, nylon: 1.14, peek: 1.3, ptfe: 2.2, pom: 1.41,
 });
 
-/** Weight of the part from its volume (mm3) and the first density key the material name contains; null if none. */
+/** Weight of the part from its volume (mm3) and the first density key the material name contains; null if none. A key made of
+ *  letters counts as a whole word only: "plastic" is no PLA. */
 export function estimateWeight(volumeMm3: number, material?: string): string | null {
   if (!material) return null;
   const lower = material.toLowerCase();
   for (const [key, density] of Object.entries(DENSITIES)) {
-    if (lower.includes(key)) {
+    if (/^[a-z]+$/.test(key) ? new RegExp(`(^|[^a-z])${key}(?![a-z])`).test(lower) : lower.includes(key)) {
       const grams = (volumeMm3 / 1000) * density;
       return grams >= 1000 ? `${(grams / 1000).toFixed(2)} kg` : `${grams.toFixed(1)} g`;
     }

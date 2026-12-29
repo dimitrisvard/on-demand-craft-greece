@@ -94,6 +94,11 @@ export type AgentEventV1 =
   | { v: 1; type: 'resume-parked'; run_id: string }
   /** Read the files of a web request for a suggestion (src/rfq-suggest/). */
   | { v: 1; type: 'rfq-suggest'; rfq_id: string; tenant_id: string }
+  /** Look again at what is missing in a request whose files were still on the way (src/missing-info/). */
+  | { v: 1; type: 'missing-info'; rfq_id: string }
+  /** Send the messages of a new request whose files did not all arrive, or whose mails the provider did not take at the first
+   *  try (src/data-plane/rfq-notify-wait.ts). */
+  | { v: 1; type: 'rfq-notice'; rfq_id: string; language: string | null; anonymous: boolean; /** When the request came in (ms). */ since: number }
   /** Draft a reply for a Reddit lead (src/reddit-replies/). */
   | { v: 1; type: 'reddit-reply'; lead_id: string; tenant_id: string }
   /** Draft a case study a customer agreed to (src/case-studies/draft.ts). */

@@ -1,12 +1,18 @@
 // New-request notifications (docs/rebuild/PLAN.md Phase 1, item 2). When the quote form's create_public_rfq succeeds,
-// the data plane calls notifyNewRfq() through ctx.waitUntil, so the browser never sends or waits for these mails.
+// the data plane sends them through ctx.waitUntil, so the browser never sends or waits for these mails. A request with
+// files waits until they are stored, or until it is clear that some never arrive (rfq-notify-wait.ts, which decides when
+// notifyNewRfq() runs).
 //
-//   admin     one mail to RFQ_NOTIFY_TO (comma list; default info@micronshub.eu) with the request, its parts and the
-//             files the visitor attached, and one plain Telegram message when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID
+//   admin     one mail to RFQ_NOTIFY_TO (comma list; default info@micronshub.eu) with the request, its parts and one link
+//             per file, and one plain Telegram message when TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID
 //             are set, through notify() (src/notify/index.ts)
 //   customer  one confirmation to the request's contact e-mail: number, parts, files and what happens next, in the
 //             page language the form sent (p_payload.language; shared/src/mail/customer-messages.js, English
 //             fallback). The admin alert and Telegram stay in English.
+//
+// Files: with the hint `uploads` all three say what really arrived and name what did not; the customer is asked to send
+// that as a reply. Without it (a reorder, whose files are copied afterwards; no queue to wait with) they list the names
+// the visitor attached and claim nothing about them.
 //
 // A request from the quote tool for AI assistants (hint `assistant`, roadmap WP 9.2) sends nothing to the contact address:
 // a stranger typed it, so a confirmation would let anybody make us write to anybody. The admin mail says so, and Telegram
@@ -19,6 +25,7 @@
 //   - Every mail carries an Idempotency-Key 'rfq-created:<id>:<recipient kind>', so a retry never sends twice.
 //   - A failure never reaches the visitor: it is logged with the RFQ id and the provider status only (no address,
 //     no name, no body), and the admin Telegram message says when the customer confirmation could not be sent.
+//   - 409 for a key that was used with another text means that the first mail went out: sent.
 //   - A request of the page "Part no longer available?" (roadmap WP 10.7) is urgent: its messages say so first, with the
 //     answer to the safety question, and Telegram counts it as urgent_request. A reorder of such a part (WP 8.1) has no
 //     answer of its own: the same, with "Not answered".
@@ -64,9 +71,16 @@ export interface NotifyDeps {
   fetch?: typeof fetch;
 }
 
+/** A row of rfq_files. */
+export interface StoredFile { id: string; name: string; part_id: string | null }
+
 /** Extra facts from the request body that the row does not keep (file names, page language). */
 export interface SubmitHints {
   files?: string[];
+  /** The upload is over: the files that are stored, and the names of attached files that never arrived. */
+  uploads?: { stored: StoredFile[]; missing: string[] };
+  /** A second try of the mails: the Telegram message went out with the first one. */
+  told?: boolean;
   language?: string;
   /** Sent without signing in: the confirmation may carry the portal link. */
   anonymous?: boolean;
@@ -90,7 +104,7 @@ export interface RfqForMail {
   country: string | null;
   delivery_speed: string | null;
   description: string | null;
-  parts: Array<{ name: string; quantity: number | null; process: string | null; material: string | null; files: string[];
+  parts: Array<{ id?: string; name: string; quantity: number | null; process: string | null; material: string | null; files: string[];
     /** Process and material in the words of the page the customer sent it from (original_values.shown). */
     shown?: { language: string | null; process: string | null; material: string | null } }>;
   /** Text version of the non-disclosure agreement accepted in the same visit (roadmap WP 2.5). */
@@ -108,6 +122,8 @@ export interface NotifyResult {
   customer: 'sent' | 'failed' | 'skipped';
   /** The outcome of notify(); 'skipped' when Telegram is not set up. */
   telegram: NotifyOutcome | 'skipped';
+  /** A mail failed for a reason that passes (provider busy, no answer): a second try with the same keys can help. */
+  retry?: boolean;
 }
 
 function log(event: string, fields: Record<string, string | number>): void {
@@ -141,6 +157,7 @@ export function partsOf(raw: unknown): RfqForMail['parts'] {
     // Number(null) and Number('') are 0: a quantity nobody gave must stay unknown.
     const qty = part.quantity === null || part.quantity === undefined || part.quantity === '' ? NaN : Number(part.quantity);
     return {
+      ...(typeof part.id === 'string' ? { id: part.id } : {}),
       name: str(part.product_name) ?? str(part.name) ?? `Part ${i + 1}`,
       quantity: Number.isFinite(qty) ? qty : null,
       process: str(ov.processLabel) ?? str(ov.process),
@@ -223,6 +240,13 @@ function contactName(r: RfqForMail): string {
   return [r.contact_first_name, r.contact_last_name].filter(Boolean).join(' ') || 'not given';
 }
 
+/** The files of a part a mail may list: those that arrived, or all attached ones while nothing is known. */
+function filesOf(p: RfqForMail['parts'][number], hints: SubmitHints): string[] {
+  const up = hints.uploads;
+  // Two parts may name different files alike: then the row says which of them arrived.
+  return up ? p.files.filter((f) => !up.missing.includes(f) || up.stored.some((s) => s.name === f && s.part_id === p.id)) : p.files;
+}
+
 /** The part lines of the mails; `lang` set = the customer's language, unset = the English staff wording. */
 function partLines(r: RfqForMail, hints: SubmitHints, lang?: CustomerLanguage): string[] {
   const qtyText = (q: number) => (lang ? customerText(lang, 'rfq_received', 'quantity', { qty: q }) : `qty ${q}`);
@@ -231,21 +255,32 @@ function partLines(r: RfqForMail, hints: SubmitHints, lang?: CustomerLanguage): 
   const lines = r.parts.map((p, i) => {
     const said = (k: 'process' | 'material'): string | null => (lang && p.shown?.language === lang ? p.shown[k] : null) ?? p[k];
     const bits = onceEach([said('process'), said('material'), p.quantity !== null ? qtyText(p.quantity) : null]).join(', ');
-    const files = p.files.length ? ` (${filesText(p.files)})` : '';
+    const own = filesOf(p, hints);
+    const files = own.length ? ` (${filesText(own)})` : '';
     return `${i + 1}. ${p.name}${bits ? ` - ${bits}` : ''}${files}`;
   });
   const listed = new Set(r.parts.flatMap((p) => p.files));
-  const extra = (hints.files ?? []).filter((f) => !listed.has(f));
+  const extra = [...new Set(hints.uploads ? hints.uploads.stored.map((f) => f.name) : hints.files ?? [])].filter((f) => !listed.has(f));
   if (extra.length) lines.push(filesLine(extra));
   return lines;
 }
 
-/** Every file the visitor attached with a link that opens it in the dashboard, behind the sign-in. The address names the
- *  request and the file only; it is no download link and opens nothing without a staff session. */
+/** Every stored file (every attached one while nothing is known) with a link that opens it in the dashboard, behind the
+ *  sign-in. The address names the request and the file only, by its name or, when two files have the same one, by its id
+ *  (src/pages/RfqDetails.tsx); it is no download link and opens nothing without a staff session. */
 function fileLinks(r: RfqForMail, hints: SubmitHints): Array<{ name: string; url: string }> {
-  const names = [...new Set([...r.parts.flatMap((p) => p.files), ...(hints.files ?? [])])];
-  return names.map((name) => ({ name, url: `${SITE_ORIGIN}/dashboard/requests/${r.id}?file=${encodeURIComponent(name)}` }));
+  const link = (name: string, key = name) => ({ name, url: `${SITE_ORIGIN}/dashboard/requests/${r.id}?file=${encodeURIComponent(key)}` });
+  if (!hints.uploads) return [...new Set([...r.parts.flatMap((p) => p.files), ...(hints.files ?? [])])].map((name) => link(name));
+  const { stored } = hints.uploads;
+  return stored.map((f) => {
+    if (stored.filter((x) => x.name === f.name).length === 1) return link(f.name);
+    const part = r.parts.find((p) => p.id !== undefined && p.id === f.part_id);
+    return { ...link(f.name, f.id), name: part ? `${f.name} (${part.name})` : f.name };
+  });
 }
+
+/** Staff read which attached files never arrived; '' when none is known to be missing. */
+const missingLine = (hints: SubmitHints): string => (hints.uploads?.missing.length ? `Files that did not arrive: ${hints.uploads.missing.join(', ')}` : '');
 
 const ASSISTANT_LINE = 'Sent through an AI assistant. The address is not proven and got no confirmation: read the request before you answer.';
 
@@ -271,6 +306,7 @@ export function adminMail(r: RfqForMail, hints: SubmitHints, to: string[]): Para
     '',
     'Parts:',
     ...partLines(r, hints),
+    ...(missingLine(hints) ? ['', `${missingLine(hints)}.${r.contact_email ? ' The confirmation asks the customer to send them as a reply.' : ''} A file that arrives later is on the request page.`] : []),
     ...(r.replacement?.comments ? ['', 'From the visitor:', ...r.replacement.comments.split('\n')] : []),
     ...(r.description ? ['', 'Notes:', r.description] : []),
     '',
@@ -303,6 +339,7 @@ export function customerMail(r: RfqForMail, hints: SubmitHints, portalUrl?: stri
   const lang = customerLanguage(hints.language);
   const tx = (key: CustomerKey<'rfq_received'>) => customerText(lang, 'rfq_received', key, { number: r.rfq_number });
   const name = [r.contact_first_name, r.contact_last_name].filter(Boolean).join(' ');
+  const missing = hints.uploads?.missing ?? [];
   const lines = [
     greeting(lang, name),
     '',
@@ -310,6 +347,7 @@ export function customerMail(r: RfqForMail, hints: SubmitHints, portalUrl?: stri
     '',
     tx('sent_heading'),
     ...partLines(r, hints, lang),
+    ...(missing.length ? ['', customerText(lang, 'rfq_received', 'files_missing', { files: missing.join(', ') })] : []),
     '',
     tx('next_heading'),
     // No response-time or staffing promise until the owner confirms one (docs/rebuild/FACTS.md F-13).
@@ -390,8 +428,9 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     if (!mail) return 'skipped';
     try {
       const out = await deps.mailer.send(mail);
-      if (out.ok) return 'sent';
+      if (out.ok || (out.status === 409 && !out.retryable)) return 'sent';
       log('rfq notify failed', { rfq_id: rfqId, step: kind, status: out.status });
+      if (out.retryable) result.retry = true;
       return 'failed';
     } catch {
       log('rfq notify failed', { rfq_id: rfqId, step: kind, status: 'throw' });
@@ -406,23 +445,25 @@ export async function notifyNewRfq(deps: NotifyDeps, rfqId: string, hints: Submi
     : null;
   result.customer = hints.assistant ? 'skipped' : await send('customer', customerMail(r, hints, link?.url));
 
-  const fileCount = r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
+  const fileCount = hints.uploads ? hints.uploads.stored.length : r.parts.reduce((n, p) => n + p.files.length, 0) || (hints.files?.length ?? 0);
+  const atFirst = result.retry ? ' at the first try' : '';
   const tg = [
     r.replacement ? `URGENT: replacement part, request ${r.rfq_number}` : `New quote request ${r.rfq_number}`,
     hints.reorder_of ? reorderLine(hints) : null,
     ...replacementLines(r).slice(1),
     `${r.company_name}${r.country ? ` (${r.country})` : ''}`,
     `${r.parts.length} part(s), ${fileCount} file(s)`,
+    missingLine(hints) || null,
     r.delivery_speed ? `Lead time: ${SPEED_LABEL[r.delivery_speed] ?? r.delivery_speed}` : null,
     r.quality_docs?.length ? `Quality documents: ${docNames(r)}` : null,
     r.target_price ? `Customer's target price: ${targetPriceText(r.target_price)}` : null,
     hints.assistant ? 'Sent through an AI assistant; the address is not proven and got no confirmation.' : null,
     hints.assistant?.last ? 'Further requests of this kind today come by e-mail only.' : null,
-    result.admin === 'failed' ? 'Admin e-mail could not be sent.' : null,
-    result.customer === 'failed' ? 'Customer confirmation could not be sent.' : null,
+    result.admin === 'failed' ? `Admin e-mail could not be sent${atFirst}.` : null,
+    result.customer === 'failed' ? `Customer confirmation could not be sent${atFirst}.` : null,
     `${SITE_ORIGIN}/dashboard/rfq/${r.id}`,
   ].filter(Boolean).join('\n');
-  if (!hints.assistant || hints.assistant.telegram || result.admin === 'failed') result.telegram = await sendTelegram(deps, r.id, tg, Boolean(r.replacement));
+  if (!hints.told && (!hints.assistant || hints.assistant.telegram || result.admin === 'failed')) result.telegram = await sendTelegram(deps, r.id, tg, Boolean(r.replacement));
   log('rfq notify', { rfq_id: rfqId, admin: result.admin, customer: result.customer, telegram: result.telegram });
   return result;
 }

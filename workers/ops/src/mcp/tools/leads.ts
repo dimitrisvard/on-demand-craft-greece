@@ -3,6 +3,7 @@
 // list-only in stage 1 (the full tools are opt-in).
 
 import { z } from 'zod';
+import { plainLead } from '../../../../shared/src/business/post-text';
 import type { McpContext } from '../context';
 import { daysAgoIso, formatLead, isoDate, isoTime } from '../format';
 import { tool, type ToolDef, type ToolResult } from '../registry';
@@ -55,7 +56,7 @@ export const getLeadDetail = tool({
       sb.from('lead_activity').select('*').eq('lead_id', lead_id).order('created_at', { ascending: false }),
     ]);
     if (leadRes.error || !leadRes.data) return { text: `Lead not found: ${lead_id}` };
-    const lead = leadRes.data;
+    const lead = plainLead(leadRes.data);
     const activity = activityRes.data || [];
     const text = [
       '=== LEAD DETAIL ===',

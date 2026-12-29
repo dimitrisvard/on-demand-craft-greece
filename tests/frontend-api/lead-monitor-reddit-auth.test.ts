@@ -47,13 +47,14 @@ describe('LeadMonitorPage source', () => {
 const leads = vi.hoisted(() => ({
   // Built at run time: a made-up session token, never valid anywhere.
   token: ['staff', 'session', 'token'].join('-') as string | null,
+  rows: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock('@/integrations/supabase/client', () => {
   function query(table: string): Record<string, unknown> {
     const chain: Record<string, unknown> = {};
     for (const name of ['select', 'eq', 'gte', 'or', 'contains', 'order', 'range', 'insert', 'update', 'delete']) chain[name] = () => chain;
-    const rows = table === 'monitored_subreddits' ? [{ id: 1, subreddit: 'hobbycnc', tier: 1, is_active: true }] : [];
+    const rows = table === 'monitored_subreddits' ? [{ id: 1, subreddit: 'hobbycnc', tier: 1, is_active: true }] : table === 'leads' ? leads.rows : [];
     chain.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) =>
       Promise.resolve({ data: rows, error: null, count: rows.length }).then(ok, ko);
     return chain;
@@ -72,7 +73,7 @@ vi.mock('@/components/dashboard/PersistentDashboardLayout', async () => {
   const react = await import('react');
   return { default: ({ children }: { children: ReactNode }) => react.createElement('div', null, children) };
 });
-for (const path of ['LeadCard', 'LeadFilters', 'LeadStatsBar', 'KeywordManager', 'SubredditManager']) {
+for (const path of ['LeadFilters', 'LeadStatsBar', 'KeywordManager', 'SubredditManager']) {
   vi.doMock(`@/components/leads/${path}`, () => ({ default: () => null }));
 }
 // These two need a QueryClient and have tests of their own (chat-contacts.test.tsx, directory-list.test.tsx).
@@ -143,6 +144,27 @@ async function scan(subreddit: string) {
   });
   return fetched.calls.filter((c) => c.url.includes('/functions/v1/reddit-collector'));
 }
+
+describe('LeadMonitorPage lead texts', () => {
+  it('a lead stored with HTML entities is shown as text: no codes, and no HTML from it', async () => {
+    leads.rows = [{
+      id: 'l1', source: 'hackernews', source_url: 'https://news.example.test/1', author: 'a&amp;b', auto_score: 'high', manual_score: null, status: 'new', notes: null, suggested_response: null,
+      title: 'I&#x27;m looking for a CNC shop &amp; a quote', body: 'Files: https:&#x2F;&#x2F;example.test, twice &amp;quot;encoded&amp;quot; &lt;img src=x onerror=alert(1)&gt;',
+      matched_keywords: ['CNC'], matched_categories: [], discovered_at: '2026-12-01T10:00:00Z', post_created_at: '2026-12-01T10:00:00Z',
+    }];
+    stubFetch(() => jsonResponse(200, {}));
+    mounted = await render(createElement(LeadMonitorPage));
+    await act(async () => {
+      await flush();
+    });
+    leads.rows = [];
+    const text = mounted.container.textContent ?? '';
+    expect(text).toContain("I'm looking for a CNC shop & a quote");
+    expect(text).toContain('Files: https://example.test, twice "encoded" <img src=x onerror=alert(1)>');
+    expect(text).not.toMatch(/&(?:#x?[0-9a-f]+|amp|quot|lt|gt);/i);
+    expect(mounted.container.querySelector('img')).toBeNull();
+  });
+});
 
 describe('LeadMonitorPage subreddit scan', () => {
   it('same-origin build on www: the scan goes to the page origin with the session token and the public apikey', async () => {

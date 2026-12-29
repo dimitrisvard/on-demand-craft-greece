@@ -9,16 +9,23 @@
 //   - Once per state of a request: the draft's key is the request and a hash of its missing points. The same gaps are
 //     never asked twice, whatever became of the first draft. A draft that never got its card is finished by the next
 //     call, with its stored text and without a second model call; so is a run that ended 'failed'.
+//   - Not before the uploads are over: the form creates the request first and sends the files after it, so while a file the
+//     visitor attached is not stored yet the question waits, at most FILES_WAIT_MS after the request came in. The answer
+//     is then 'files_pending' and the caller asks again after FILES_CHECK_S (queues/agent-events.ts). What is still not there
+//     is asked for by its name.
 //   - Not for a request that was quoted already, not for one that is an order or was declined (a direct order of the form
 //     needs no quote; its customer gets the mails about the order), and not for an automatic sender.
 //   - Together with the acknowledgement of a mail (mail-out/rfq-ack.ts): that one goes out at once, says that questions may
 //     follow, and asks nothing. The questions are a second reply in the same thread, only after an approval.
+//   - Lost files are asked for once: the confirmation of a web request names them already (data-plane/rfq-notify-wait.ts), so
+//     this mail waits for the confirmation and leaves out what that one asked. A reorder has the files of the earlier
+//     request; when a copy failed, staff look there (customer-area/files.ts), the customer sent nothing and is not asked.
 //   - Not for a replacement part that needs a person's check (business/replacement.ts): a person writes to that customer.
 //   - The model words the questions only. Off, capped, failed or refused by the checks: the fixed text is used.
 //   - Runs, results and logs hold ids, point codes and outcomes only.
 
-import { factsOfRequest, type FactFile, type RequestFacts } from '../../../shared/src/business/request-facts';
-import { missingPoints, missingState, missingText, type MissingPoint } from '../../../shared/src/business/missing-info';
+import { factsOfRequest, type PartFacts, type RequestFacts } from '../../../shared/src/business/request-facts';
+import { missingPoints, missingState, missingText, type MissingCode, type MissingPoint } from '../../../shared/src/business/missing-info';
 import { requestLanguage, type CustomerLanguage } from '../../../shared/src/mail/customer-messages.js';
 import { UUID_RE } from '../../../shared/src/agent-api';
 import { maskEmail } from '../agents/cards/index';
@@ -40,26 +47,44 @@ import type { OpsEnv } from '../env';
 import type { JsonSchemaObject, Ports } from '../ports/index';
 import { requestState } from '../outcomes/request-state';
 import { automaticMail, contactOf, recipientProblem, threadHeaders, wroteIt } from './recipient';
-import { MISSING_INFO_FLAG, recipientHash, RFQ_COLUMNS } from './send';
+import { FILES_WAIT_MS } from '../rfq-suggest/index';
+import { storedFiles } from './files';
+import { lostCount, MISSING_INFO_FLAG, recipientHash, RFQ_COLUMNS } from './send';
 import { checkedQuestions, mailBody, mailSubject, pointsForText, questionsInput, type Point } from './text';
 
 registerPromptSource('missing_info.questions@v1', questionsPrompt, questionsSchema as Record<string, unknown>);
 
 export type AskOutcome =
   | 'bad_input' | 'flag_off' | 'request_gone' | 'needs_person' | 'already_quoted' | 'request_closed' | 'complete' | 'asked_before' | 'daily_cap' | 'drafted'
-  | 'no_recipient' | 'automatic_address' | 'automatic_mail' | 'mail_gone';
+  | 'files_pending' | 'no_recipient' | 'automatic_address' | 'automatic_mail' | 'mail_gone';
 
-/** Files of a request: those of its mail (the copies may not be stored yet), else the uploaded ones. The numbers of the
- *  mail's attachments say which parts name a file; a stored row holds only the first of them. */
-async function filesOf(ports: Ports, rfq: Record<string, unknown>, inbound: InboundEmailRow | null): Promise<FactFile[]> {
-  const stored = await ports.db.select<Record<string, unknown>>('rfq_files', { columns: 'id,file_name,part_id', filters: [['rfq_id', 'eq', String(rfq.id)]], limit: 500 });
-  const files: FactFile[] = stored.map((f) => ({ id: String(f.id), name: String(f.file_name ?? ''), part_id: typeof f.part_id === 'string' ? f.part_id : null }));
-  for (const a of (inbound?.attachments ?? []).filter((x) => !x.inline)) {
-    const same = files.filter((f) => f.name === a.filename);
-    if (same.length === 0) files.push({ name: a.filename, refs: [a.n] });
-    for (const f of same) f.refs = [...(f.refs ?? []), a.n];
-  }
-  return files;
+/** Seconds until a request whose files are still on the way is looked at again. */
+export const FILES_CHECK_S = 180;
+/** The confirmation of a request leaves at the latest 30 minutes after it came in (rfq-notify-wait.ts). */
+const CONFIRMATION_WAIT_MS = 35 * 60_000;
+
+/** Files the visitor attached are not there, and the visitor may still be sending them. */
+function filesOnTheWay(now: Date, rfq: Record<string, unknown>, parts: readonly PartFacts[]): boolean {
+  const age = now.getTime() - Date.parse(String(rfq.created_at));
+  return parts.some((p) => p.files_missing?.length) && age < FILES_WAIT_MS;
+}
+
+/** The confirmation of this request: 'waiting' while it still waits for files, 'asked' when it named the lost ones. */
+async function confirmation(db: Ports['db'], now: Date, rfq: Record<string, unknown>): Promise<'waiting' | 'asked' | null> {
+  const [run] = await db.select<{ status: string; output: { customer?: string; missing?: number } | null }>('agent_runs', {
+    columns: 'status,output', filters: [['agent', 'eq', 'rfq_notice'], ['idempotency_key', 'eq', String(rfq.id)]], limit: 1,
+  });
+  if (run?.status === 'running') return now.getTime() - Date.parse(String(rfq.created_at)) < CONFIRMATION_WAIT_MS ? 'waiting' : null;
+  return run?.output?.customer === 'sent' && Number(run.output.missing) > 0 ? 'asked' : null;
+}
+
+/** Points that are no question to this customer. */
+async function notToAsk(db: Ports['db'], now: Date, rfq: Record<string, unknown>, facts: RequestFacts): Promise<MissingCode[] | 'wait'> {
+  const [reorder] = await db.select<{ from_rfq_id: string | null }>('reorders', { columns: 'from_rfq_id', filters: [['rfq_id', 'eq', String(rfq.id)]], limit: 1 });
+  if (reorder?.from_rfq_id) return ['files', 'drawing'];
+  if (!facts.parts.some((p) => p.files_missing?.length)) return [];
+  const sent = await confirmation(db, now, rfq);
+  return sent === 'waiting' ? 'wait' : sent === 'asked' ? ['files'] : [];
 }
 
 async function languageFor(ports: Ports, rfq: Record<string, unknown>, inbound: InboundEmailRow | null): Promise<CustomerLanguage> {
@@ -67,8 +92,11 @@ async function languageFor(ports: Ports, rfq: Record<string, unknown>, inbound: 
   return requestLanguage({ language: source?.language ?? inbound?.parsed?.language, partsDetails: rfq.parts_details, country: rfq.country });
 }
 
-async function wording(env: OpsEnv, ports: Ports, flag: AgentFlag, run_id: string, tenant: string, language: CustomerLanguage, points: readonly Point[]) {
+/** Lost files are asked for in the fixed words: a file name looks like a link too easily to trust it to checkedQuestions(). */
+async function wording(env: OpsEnv, ports: Ports, flag: AgentFlag, run_id: string, tenant: string, language: CustomerLanguage, all: readonly Point[]) {
   let usage: UsageAcc = { ...EMPTY_USAGE, by_step: {} };
+  const points = all.filter((p) => p.code !== 'files');
+  if (points.length === 0) return { questions: null, usage, by: 'fixed' };
   try {
     if (await monthlyCapReached(env, ports, MISSING_INFO_FLAG, flag)) return { questions: null, usage, by: 'fixed_cap' };
     const prompt = await loadPrompt(selectPrompt('missing_info.questions', flag));
@@ -92,7 +120,7 @@ async function wording(env: OpsEnv, ports: Ports, flag: AgentFlag, run_id: strin
 /** The other agent reads the drawings of a web request for the same open fields (src/rfq-suggest/): the owner looks there
  *  first. A mail's drawing was read already. */
 async function readFromDrawing(env: OpsEnv, tenant: string, missing: readonly MissingPoint[], facts: RequestFacts, inbound: InboundEmailRow | null): Promise<boolean> {
-  if (inbound || missing.some((p) => p.code === 'drawing') || !missing.some((p) => p.code === 'material' || p.code === 'quantity')) return false;
+  if (inbound || missing.some((p) => p.code === 'drawing' || p.code === 'files') || !missing.some((p) => p.code === 'material' || p.code === 'quantity')) return false;
   return (await readFlag(env, 'agent.rfq_suggest', tenant)).enabled;
 }
 
@@ -117,8 +145,11 @@ export async function askForMissing(env: OpsEnv, ports: Ports, rfqId: string, o:
   if (await isPersonOnly(db, rfqId)) return 'needs_person';
 
   const inbound = typeof rfq.inbound_email_id === 'string' ? await getInboundEmail(db, rfq.inbound_email_id) : null;
-  const facts: RequestFacts = factsOfRequest(rfq, await filesOf(ports, rfq, inbound));
-  const missing = missingPoints(facts);
+  const facts: RequestFacts = factsOfRequest(rfq, await storedFiles(ports.db, rfqId, inbound));
+  if (filesOnTheWay(ports.clock.now(), rfq, facts.parts)) return 'files_pending';
+  const leaveOut = await notToAsk(db, ports.clock.now(), rfq, facts);
+  if (leaveOut === 'wait') return 'files_pending';
+  const missing = missingPoints(facts).filter((p) => !leaveOut.includes(p.code));
   if (missing.length === 0) return 'complete';
   const key = `${rfqId}:${(await sha256hex(missingState(missing))).slice(0, 16)}`;
   const known = await draftByKey(db, 'missing_info', key);
@@ -175,7 +206,7 @@ export async function askForMissing(env: OpsEnv, ports: Ports, rfqId: string, o:
       ],
       subject_type: 'rfq',
       subject_id: rfqId,
-      meta: { thread: inThread, recipient: await recipientHash(key, contact.email) },
+      meta: { thread: inThread, recipient: await recipientHash(key, contact.email), points: missing.map((p) => p.code), files_asked: lostCount(missing) },
       parent_run_id: run.run_id,
       trigger: 'queue',
       tenant_id: tenant,

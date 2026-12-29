@@ -38,6 +38,8 @@ afterAll(() => {
   vi.restoreAllMocks();
 });
 
+const EMPTY_HIT = { objectID: '42000001', author: 'hn_text', url: null, points: 1, num_comments: 0, created_at: '2026-10-08T09:55:00.000Z', created_at_i: T0 / 1000 - 300, _tags: ['story'] };
+
 type Seed = (db: P5MemoryDb) => void;
 const OLDER_LEAD = { source: 'hackernews', external_id: '40999999', title: 'older lead', posted_at: '2026-10-08T08:00:00.000Z', source_url: null };
 const standardSeed: Seed = (db) => {
@@ -161,6 +163,20 @@ describe('parity with the live hn-collector', () => {
     expect(urls(h.sources)).toEqual([...HN_SEARCH_TERMS.map((t) => hnSearchUrl(ALGOLIA_BASE, t, since)), hnShowUrl(ALGOLIA_BASE, since)].map((u) => new Request(u).url));
     expect(h.sources.requests[3].url).toContain('query=3D%20printing%20service&tags=story&numericFilters=created_at_i%3E');
     expect(h.sleeps).toEqual(Array(15).fill(200));
+  });
+});
+
+describe('text of a post', () => {
+  it('is stored, matched and announced as plain text, not as HTML with codes', async () => {
+    const hit = { ...EMPTY_HIT, title: 'Q&amp;A: machining quote', story_text: 'I&#x27;m <i>looking for manufacturer</i> partners.<p>See https:&#x2F;&#x2F;example.test, gap &lt; 1 mm, wall &gt; 3 mm, &amp;quot;soon&amp;quot;' };
+    const h = portHarness(standardSeed, (s) => scriptAlgolia(s, { queries: { 'CNC machining': { hits: [hit] } }, show_hn: { hits: [] } } as never));
+    await runPort(h);
+    expect(leadRows(h.db).find((r) => r.external_id === hit.objectID)).toMatchObject({ title: 'Q&A: machining quote', body: 'I\'m looking for manufacturer partners.See https://example.test, gap < 1 mm, wall > 3 mm, "soon"' });
+    const [alert] = alertTexts(h.telegram);
+    expect(alert).toContain('Title: Q&A: machining quote');
+    expect(alert).toContain("I'm looking for manufacturer partners.");
+    expect(alert).toContain('gap < 1 mm, wall > 3 mm, "soon"');
+    expect(alert).not.toMatch(/&[#\w]+;/);
   });
 });
 

@@ -8,7 +8,8 @@ import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/
 import { decide } from '../../src/agents/decision';
 import { dbFromEnv } from '../../src/db/factory';
 import type { OpsEnv } from '../../src/env';
-import { askForMissing } from '../../src/missing-info/index';
+import { askForMissing, FILES_CHECK_S } from '../../src/missing-info/index';
+import { FILES_WAIT_MS } from '../../src/rfq-suggest/index';
 import { sendRfqAck } from '../../src/mail-out/rfq-ack';
 import { isAutomaticAddress, threadHeaders } from '../../src/missing-info/recipient';
 import { checkedQuestions, mailBody, mailSubject, partLabel, questionsInput, type Point } from '../../src/missing-info/text';
@@ -63,7 +64,13 @@ afterEach(() => {
 
 const setFlag = (enabled: boolean, value: Record<string, unknown> = {}) => flags.setJson('agent.missing_info', { enabled, value });
 const part = (o: Record<string, unknown> = {}, more: Record<string, unknown> = {}) => ({ id: '0d000000-0000-4000-8000-000000000001', product_name: 'Winkel', quantity: 5, original_values: { process: 'sheet-metal', material: 'steel', thickness: '', files: ['winkel.pdf'], language: 'de', ...o }, ...more });
+/** The files of the part were stored, as they are once the visitor's uploads have ended. */
+const store = (n = 1, name = 'winkel.pdf') => ports.db.insert('rfq_files', { id: `0f000000-0000-4000-8000-00000000000${n}`, rfq_id: RFQ, file_name: name, file_path: `x/${n}/${name}`, file_type: 'application/pdf', file_size: 1, part_id: `0d000000-0000-4000-8000-00000000000${n}`, tenant_id: TENANT });
 async function request(o: Record<string, unknown> = {}) {
+  await uploading(o);
+  for (let n = 1; n <= ((o.parts_details as unknown[] | undefined)?.length ?? 1); n++) await store(n);
+}
+async function uploading(o: Record<string, unknown> = {}) {
   await ports.db.insert('rfqs', { id: RFQ, tenant_id: TENANT, rfq_number: NUMBER, company_name: 'Beispiel GmbH', contact_first_name: 'Erika', contact_last_name: 'Beispiel', contact_email: CUSTOMER, country: 'Germany', status: 'draft', source: 'web', due_date: '2027-01-10T00:00:00Z', parts_details: [part()], ...o });
 }
 async function mail(o: { from?: string; headers?: string[]; row?: Record<string, unknown> } = {}) {
@@ -134,7 +141,7 @@ describe('from the request to the mail', () => {
 
   it('files of the mail count although their copies are not stored yet', async () => {
     await mail({ row: { attachments: [{ n: 1, filename: 'w.step', kind: 'step' }] } });
-    await request({ source: 'email', inbound_email_id: MAIL, parts_details: [part({ files: undefined, attachment_refs: [1] })] });
+    await uploading({ source: 'email', inbound_email_id: MAIL, parts_details: [part({ files: undefined, attachment_refs: [1] })] });
     expect(await askForMissing(env, ports, RFQ)).toBe('complete');
   });
 });
@@ -143,10 +150,110 @@ it('one drawing for two parts of a mail is not asked for again, before and after
   await mail({ row: { attachments: [{ n: 1, filename: 'assembly.pdf', kind: 'pdf' }] } });
   const p = (id: string) => part({ thickness: '2', files: undefined, attachment_refs: [1] }, { id });
   const [a, b] = ['0d000000-0000-4000-8000-000000000001', '0d000000-0000-4000-8000-000000000002'];
-  await request({ source: 'email', inbound_email_id: MAIL, parts_details: [p(a), p(b)] });
+  await uploading({ source: 'email', inbound_email_id: MAIL, parts_details: [p(a), p(b)] });
   expect(await askForMissing(env, ports, RFQ)).toBe('complete');
   await ports.db.insert('rfq_files', { id: '0f000000-0000-4000-8000-000000000001', rfq_id: RFQ, file_name: 'assembly.pdf', file_path: 'x/assembly.pdf', file_type: 'application/pdf', file_size: 1, part_id: a, tenant_id: TENANT });
   expect(await askForMissing(env, ports, RFQ)).toBe('complete');
+});
+
+describe('files the visitor attached (browser test, F3)', () => {
+  const clock = () => ports.clock as unknown as FakeClock;
+
+  it('while they are on the way nothing is asked; the look is repeated, and once they are there they are no question', async () => {
+    await uploading();
+    expect((await deliver(event())).acked).toBe(true);
+    expect([drafts().length, llm.calls.length]).toEqual([0, 0]);
+    expect(queue.sent.map((m) => [m.body, m.options])).toEqual([[{ v: 1, type: 'missing-info', rfq_id: RFQ }, { contentType: 'json', delaySeconds: FILES_CHECK_S }]]);
+    await store();
+    await deliver(queue.sent.splice(0)[0].body);
+    expect(queue.sent.filter((m) => m.body.type === 'missing-info')).toEqual([]);
+    expect(drafts()).toHaveLength(1);
+    expect(drafts()[0].body).toContain(customerText('de', 'missing_info', 'thickness'));
+    expect(drafts()[0].body).not.toContain(customerText('de', 'missing_info', 'files'));
+  });
+
+  it('those that never arrive are asked for by name, in the fixed words, and the drawing not a second time', async () => {
+    await uploading({ parts_details: [part({ thickness: '2', files: ['winkel.pdf', 'winkel.step', 'siehe www.example.net.pdf'] })] });
+    clock().advance(FILES_WAIT_MS + 1000);
+    llm.answer = { questions: [{ point: 'files', question: 'Welche Dateien?' }] };
+    await deliver({ v: 1, type: 'missing-info', rfq_id: RFQ });
+    expect(drafts()[0].body).toContain(`${customerText('de', 'missing_info', 'files')} (winkel.pdf, winkel.step)`);
+    expect(drafts()[0].body).not.toContain(customerText('de', 'missing_info', 'drawing'));
+    expect(llm.calls).toEqual([]);
+    expect(queue.sent.filter((m) => m.body.type === 'missing-info')).toEqual([]);
+  });
+
+  it('a file that arrives before the approval is not asked for', async () => {
+    await uploading({ parts_details: [part({ thickness: '2' })] });
+    clock().advance(FILES_WAIT_MS + 1000);
+    await deliver({ v: 1, type: 'missing-info', rfq_id: RFQ });
+    await store();
+    await approve();
+    expect(ports.mailer.sent).toEqual([]);
+    expect(JSON.stringify(ports.telegram.cards.at(-1))).toContain('Not sent (files_arrived)');
+  });
+
+  it('nor is one of several: the mail names them all, so it does not leave', async () => {
+    await uploading({ parts_details: [part({ thickness: '2', files: ['winkel.pdf', 'winkel.step'] })] });
+    clock().advance(FILES_WAIT_MS + 1000);
+    await deliver({ v: 1, type: 'missing-info', rfq_id: RFQ });
+    expect(drafts()[0].body).toContain('(winkel.pdf, winkel.step)');
+    // The names stand in the text of the mail only.
+    expect([drafts()[0].meta, ...sqlite.rows('SELECT output FROM agent_runs').map((r) => r.output)].join()).not.toContain('winkel');
+    await store();
+    await approve();
+    expect(ports.mailer.sent).toEqual([]);
+    expect(JSON.stringify(ports.telegram.cards.at(-1))).toContain('Not sent (files_arrived)');
+  });
+
+  it('nothing has arrived until the approval: the mail leaves with the names', async () => {
+    await uploading({ parts_details: [part({ thickness: '2', files: ['winkel.pdf', 'winkel.step'] })] });
+    clock().advance(FILES_WAIT_MS + 1000);
+    await deliver({ v: 1, type: 'missing-info', rfq_id: RFQ });
+    await approve();
+    expect(ports.mailer.sent.map((m) => String(m.text).includes('(winkel.pdf, winkel.step)'))).toEqual([true]);
+  });
+});
+
+describe('files that the confirmation asked for already, and those of a reorder', () => {
+  const clock = () => ports.clock as unknown as FakeClock;
+  const confirmation = (status: string, output: Record<string, unknown>) => ports.db.insert('agent_runs', { id: '0a000000-0000-4000-8000-000000000001', agent: 'rfq_notice', trigger: 'queue', idempotency_key: RFQ, subject_type: 'rfq', subject_id: RFQ, tenant_id: TENANT, status, output, ...(status === 'running' ? {} : { finished_at: '2026-12-24T08:10:00Z' }) });
+  const asked = () => JSON.parse(String(drafts().at(-1)?.meta ?? '{}')).points;
+
+  it.each<[string, Record<string, unknown>, string, unknown]>([
+    ['the confirmation named them', { missing: 1, customer: 'sent' }, 'drafted', ['thickness']],
+    ['the confirmation could not be sent', { missing: 1, customer: 'failed' }, 'drafted', ['files', 'thickness']],
+    ['a file was lost after it', { missing: 0, customer: 'sent' }, 'drafted', ['files', 'thickness']],
+  ])('%s', async (_name, output, outcome, points) => {
+    await uploading({ parts_details: [part({ files: ['winkel.pdf'] })] });
+    await confirmation('succeeded', output);
+    clock().advance(FILES_WAIT_MS + 1000);
+    expect([await askForMissing(env, ports, RFQ), asked()]).toEqual([outcome, points]);
+  });
+
+  it('nothing else is open: no mail at all', async () => {
+    await uploading({ parts_details: [part({ thickness: '2' })] });
+    await confirmation('succeeded', { missing: 1, customer: 'sent' });
+    clock().advance(FILES_WAIT_MS + 1000);
+    expect(await askForMissing(env, ports, RFQ)).toBe('complete');
+  });
+
+  it('while the confirmation waits for files this mail waits too, but not for ever', async () => {
+    await uploading();
+    await confirmation('running', { language: 'de' });
+    clock().advance(FILES_WAIT_MS + 1000);
+    expect(await askForMissing(env, ports, RFQ)).toBe('files_pending');
+    clock().advance(FILES_WAIT_MS + 6 * 60_000);
+    expect([await askForMissing(env, ports, RFQ), asked()]).toEqual(['drafted', ['files', 'thickness']]);
+  });
+
+  it('a reorder whose files could not be copied: the customer is not asked for them, and for no drawing', async () => {
+    await uploading({ parts_details: [part({ files: ['winkel.pdf'] }), part({ files: [], thickness: '2' }, { id: '0d000000-0000-4000-8000-000000000002' })] });
+    await ports.db.insert('rfqs', { id: '0b000000-0000-4000-8000-000000000003', tenant_id: TENANT, rfq_number: `${NUMBER}-0`, company_name: 'Beispiel GmbH', status: 'approved', source: 'web', due_date: '2026-10-10T00:00:00Z', parts_details: [] });
+    await ports.db.insert('reorders', { id: '0b000000-0000-4000-8000-000000000001', rfq_id: RFQ, request_id: '0b000000-0000-4000-8000-000000000002', from_rfq_id: '0b000000-0000-4000-8000-000000000003', user_id: '0b000000-0000-4000-8000-000000000004', files_state: 'done', files_missing: 1, created_at: '2026-12-24T08:00:00Z' });
+    clock().advance(FILES_WAIT_MS + 1000);
+    expect([await askForMissing(env, ports, RFQ), asked()]).toEqual(['drafted', ['thickness']]);
+  });
 });
 
 describe('beside the other mails and agents of a request', () => {
@@ -184,6 +291,7 @@ describe('beside the other mails and agents of a request', () => {
     await deliver(event());
     expect(JSON.stringify(drafts()[0].details)).toContain('see the suggestion on the request page');
     await ports.db.update('rfqs', { parts_details: [part({ thickness: '2', files: [] })] }, { filters: [['id', 'eq', RFQ]] });
+    sqlite.exec('DELETE FROM rfq_files');
     expect(await askForMissing(env, ports, RFQ)).toBe('drafted');
     expect(drafts().filter((d) => String(d.details).includes('see the suggestion'))).toHaveLength(1);
   });
@@ -384,10 +492,10 @@ describe('the model words, nothing else', () => {
   });
 
   it.each(CUSTOMER_LANGUAGES)('fixed text in %s: every question, the number, no digit beyond it', (language) => {
-    const points: Point[] = (['drawing', 'material', 'thickness', 'quantity', 'country'] as const).map((code) => ({ code, parts: [] }));
+    const points: Point[] = (['files', 'drawing', 'material', 'thickness', 'quantity', 'country'] as const).map((code) => ({ code, parts: [] }));
     const body = mailBody({ language, name: '', number: NUMBER, points, questions: null });
     expect(body).toContain(NUMBER);
-    expect(body.match(/\?/g)).toHaveLength(5);
+    expect(body.match(/\?/g)).toHaveLength(6);
     expect(body.replace(NUMBER, '').replace(/^\d\. /gm, '')).not.toMatch(/\d/);
     expect(mailSubject(language, NUMBER, null)).toContain(NUMBER);
   });

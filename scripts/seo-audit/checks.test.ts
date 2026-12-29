@@ -37,6 +37,14 @@ test('pageFacts reads head and body', () => {
   assert.equal(f.anchors.find((a) => a.href === '/en/blog/z')?.dataLink, 'article:abc');
 });
 
+test('the header of the first picture changes no count of the page itself', () => {
+  const header = '<div id="mh-first-header" class="mh contents"><div><a href="/login">Sign in</a></div><header><a href="/en"><img src="/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png" alt=""></a><nav><a href="/en/services">Capabilities</a></nav></header></div>';
+  const without = pageFacts(PAGE);
+  const { anchors, ...rest } = pageFacts(PAGE.replace('<body>', () => `<body>${header}`));
+  assert.deepEqual(rest, Object.fromEntries(Object.entries(without).filter(([k]) => k !== 'anchors')));
+  assert.deepEqual(anchors.filter((a) => a.inBody), without.anchors.filter((a) => a.inBody));
+});
+
 test('a template link to the same address as a body link is not a body link', () => {
   const page = `<html><head><title>t</title></head><body><article id="seo-content"><article><header><p>Topic: <a href="/en/blog/category/casting">Casting</a></p></header>
 <div><p>See <a href="/en/blog/category/casting" data-link="page:blog/category/casting">casting articles</a>.</p></div></article></article></body></html>`;

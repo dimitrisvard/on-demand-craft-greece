@@ -15,6 +15,7 @@
 //   - Thickness: the CAD result's thickness, else the part's thickness value or its 'Thickness: <n> mm' line.
 //   - The embedded text carries technical fields only (no customer, company or file name).
 
+import { britishMetal } from '../../../shared/src/business/part-text';
 import { isAddedPart } from '../../../shared/src/business/quality-docs';
 import { SURCHARGE_SOURCE } from '../../../shared/src/business/quote-options';
 import { cadKindOf, isFinalCadStatus, type CadResultV1 } from '../cad/types';
@@ -88,12 +89,13 @@ export function partProcess(p: PartRow): LineProcess | null {
   return 'other';
 }
 
+/** The material as people read it on the price card, in the partner's offer and in order mails; the grade is recognised from it. */
 function materialText(p: PartRow): string {
   const ov = p.original_values ?? {};
   const label = str(ov['materialLabel']) ?? str(ov['material']);
   const subtype = str(ov['materialSubtypeLabel']) ?? str(ov['materialSubtype']);
-  if (label) return subtype ? `${label} (${subtype})` : label;
-  return descriptionField(String(p.description ?? ''), 'Material') ?? '';
+  if (label) return britishMetal(subtype ? `${label} (${subtype})` : label);
+  return britishMetal(descriptionField(String(p.description ?? ''), 'Material') ?? '');
 }
 
 function finishCode(p: PartRow): string | null {

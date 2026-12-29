@@ -3,12 +3,15 @@
 // workers/ops/test/helpers/memory-rpc.ts, with the same clock; every result and every listed table must be equal
 // after the parity runner's normalisation (generated ids by position, timestamps as whole minutes from the start,
 // numerics as numbers, object keys unordered). The oracle models plain `numeric`; D1 follows the live numeric(p,s)
-// types (§4.3.1), so the oracle's values are rounded to the column's scale before they are compared.
+// types (§4.3.1), so the oracle's values are rounded to the column's scale before they are compared. One deliberate
+// difference: the SQL function dated an order 14 calendar days ahead, D1 counts the working days of the offer.
 
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { roundNumeric } from '../../../src/data/codec';
 import { SCHEMA } from '../../../src/data/schema.generated';
+import { STANDARD_WORKING_DAYS } from '../../../src/business/quote-options';
+import { addWorkingDays } from '../../../src/business/working-days';
 import * as M from '../../../../ops/test/helpers/memory-rpc';
 import { addTenant, addUser, attempt, makeWorld, T1, T2, type Failure, type World } from './harness';
 
@@ -89,6 +92,7 @@ function asD1(table: string, row: Record<string, unknown>): Record<string, unkno
     if (meta && !col) continue;
     out[k] = col && col.kind === 'real' && col.scale !== undefined && typeof v === 'number' ? roundNumeric(col, v) : v;
   }
+  if (table === 'orders' && typeof out.delivery_date === 'string') out.delivery_date = `${addWorkingDays(new Date(out.start_date as string), STANDARD_WORKING_DAYS)}T12:00:00.000Z`;
   return out;
 }
 

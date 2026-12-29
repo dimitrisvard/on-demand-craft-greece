@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getRfqFiles, deleteRfqFile, downloadAndSaveRfqFile } from '@/utils/rfqFileStorage';
 import { getSignedUrl } from '@/utils/awsS3Storage';
 import PictureThumb from '@/components/rfq/PictureThumb';
+import { isModelFile } from '@/components/shared/partFiles';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ThreeDViewerModal from '@/components/ThreeDViewerModal';
 
@@ -23,12 +24,15 @@ interface FileItem {
 interface RfqFileListProps {
   rfqId: string;
   partId?: string;
+  /** Another number reads the list again. The list stays on the page meanwhile, and with it a 3D view opened from it. */
+  refresh?: number;
   onRefreshRequest?: () => void;
 }
 
 const RfqFileList: React.FC<RfqFileListProps> = ({ 
   rfqId, 
   partId, 
+  refresh,
   onRefreshRequest 
 }) => {
   const [files, setFiles] = useState<FileItem[]>([]);
@@ -38,12 +42,6 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerFile, setViewerFile] = useState<FileItem | null>(null);
   const { toast } = useToast();
-
-  // Helper: Check if file is a 3D model
-  const is3DFile = (name: string) => {
-    const ext = name.toLowerCase();
-    return ext.endsWith('.stl') || ext.endsWith('.obj') || ext.endsWith('.glb') || ext.endsWith('.gltf') || ext.endsWith('.step') || ext.endsWith('.stp') || ext.endsWith('.dxf');
-  };
 
   // Helper: Open 3D viewer modal for a file
   const handleOpen3DViewer = async (file: FileItem) => {
@@ -72,10 +70,9 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
 
   useEffect(() => {
     fetchFiles();
-  }, [rfqId, partId]);
+  }, [rfqId, partId, refresh]);
 
   const fetchFiles = async () => {
-    setLoading(true);
     try {
       console.log(`Fetching files for rfqId=${rfqId}, partId=${partId || 'none'}`);
       const data = await getRfqFiles(rfqId, partId);
@@ -213,8 +210,8 @@ const RfqFileList: React.FC<RfqFileListProps> = ({
                   )}
                 </Button>
 
-                {/* 3D Viewer Button */}
-                {is3DFile(file.file_name) && (
+                {/* 3D Viewer Button; a DXF is a 2D drawing and has the download button only */}
+                {isModelFile(file.file_name) && (
                   <Button
                     variant="outline"
                     size="icon"

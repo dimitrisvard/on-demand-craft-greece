@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useStoredFiles } from './storedFiles';
 import { isAssistantNote } from '../../../workers/shared/src/business/assistant-quote';
 import { QUALITY_DOC_NAMES, qualityDocsOf } from '../../../workers/shared/src/business/quality-docs';
 
@@ -31,39 +32,15 @@ const FIELDS: Array<{ label: string; rfq: string; customer: string }> = [
 
 const norm = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v));
 
-/** File names the form declared per part (parts_details[].original_values.files). */
-function declaredFiles(parts: unknown): string[] {
-  let list: unknown = parts;
-  if (typeof list === 'string') {
-    try { list = JSON.parse(list); } catch { return []; }
-  }
-  if (!Array.isArray(list)) return [];
-  return list.flatMap((p: any) => (Array.isArray(p?.original_values?.files) ? p.original_values.files.filter((f: unknown) => typeof f === 'string') : []));
-}
-
 /**
  * What the visitor submitted with this request, next to the linked customer record (rebuild Phase 1, item 7), and a
  * warning when files the visitor attached were never stored.
  */
 const SubmittedDetailsCard: React.FC<Props> = ({ rfq, customer, onCustomerUpdated }) => {
   const { toast } = useToast();
-  const [storedNames, setStoredNames] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    if (!rfq?.id) return;
-    supabase.from('rfq_files').select('file_name').eq('rfq_id', rfq.id).then(({ data }) => {
-      if (!cancelled) setStoredNames((data || []).map((r: any) => String(r.file_name)));
-    });
-    return () => { cancelled = true; };
-  }, [rfq?.id]);
-
-  const missing = useMemo(() => {
-    if (storedNames === null) return [];
-    const stored = new Set(storedNames);
-    return declaredFiles(rfq?.parts_details).filter((f) => !stored.has(f));
-  }, [rfq?.parts_details, storedNames]);
+  const { missing, arriving } = useStoredFiles(rfq?.id ? rfq : null);
 
   const differences = customer
     ? FIELDS.filter((f) => norm(rfq?.[f.rfq]) !== '' && norm(rfq?.[f.rfq]) !== norm(customer[f.customer]))
@@ -91,7 +68,12 @@ const SubmittedDetailsCard: React.FC<Props> = ({ rfq, customer, onCustomerUpdate
         <CardTitle className="text-[15px] font-bold text-mh-graphite">Submitted with this request</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 px-4 pt-3">
-        {missing.length > 0 && (
+        {arriving && (
+          <p role="status" className="m-0 rounded-lg border border-mh-rule border-l-4 border-l-[#B45309] bg-[#FFFBEB] p-3 text-sm text-mh-graphite [overflow-wrap:anywhere]">
+            Not stored yet: {missing.join(', ')}. The request is new, so the visitor may still be uploading.
+          </p>
+        )}
+        {missing.length > 0 && !arriving && (
           <div className="rounded-lg border border-red-200 border-l-4 border-l-[#B91C1C] bg-[#FEF2F2] p-3 text-sm" role="alert">
             <p className="font-semibold text-[#B91C1C]">Files not received</p>
             <p className="text-mh-graphite">The visitor attached {missing.join(', ')}, but {missing.length === 1 ? 'it was' : 'they were'} not stored. Ask the customer to send {missing.length === 1 ? 'it' : 'them'} again.</p>

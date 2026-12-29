@@ -1,4 +1,6 @@
 import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
+import { drawingOf, isModelFile, modelOf, specsOfPart, thumbOf } from '@/components/shared/partFiles';
+import { materialOfValues } from '../../workers/shared/src/business/part-text';
 import React, { useState, useEffect, Suspense, useRef, lazy } from 'react';
 import { choiceNet, choiceOf, CREATE_ORDER_PARAM, createOrder, offerWithChoices, OrderChoice, OrderChoiceError } from '@/components/quotes/OrderChoice';
 import type { Picks, PortalRfq, QuoteOffer } from '@/components/customer-portal/portalQuote';
@@ -19,6 +21,8 @@ const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D')
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RequestFitCard } from '@/components/rfq/FitBlock';
 import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
+import { refreshStoredFiles, useStoredFiles } from '@/components/rfq/storedFiles';
+import { useQueryClient } from '@tanstack/react-query';
 import ReplacementCard from '@/components/rfq/ReplacementCard';
 import NdaCard from '@/components/rfq/NdaCard';
 import ReorderCard from '@/components/rfq/ReorderCard';
@@ -112,6 +116,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const { id } = useParams();
   const { toast } = useToast();
   const apiUnauthorized = useApiUnauthorized();
+  const queryClient = useQueryClient();
   
   const [rfq, setRfq] = useState<any>(null);
   useDashboardCrumb(rfq?.rfq_number || null);
@@ -169,15 +174,15 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendWarning, setSendWarning] = useState(false);
-  // The new-request mail links each file here (?file=<name>, workers/ops/src/data-plane/rfq-notify.ts).
+  // The new-request mail links each file here (?file=<name>, or its id when two have the same name; workers/ops/src/data-plane/rfq-notify.ts).
   const fileAsked = quoteFiles.length > 0 ? searchParams.get('file') : null;
   useEffect(() => {
     if (!fileAsked) return;
     setSearchParams((p) => { p.delete('file'); return p; }, { replace: true });
-    const file = quoteFiles.find((f) => f.file_name === fileAsked);
+    const file = quoteFiles.find((f) => f.id === fileAsked) ?? quoteFiles.find((f) => f.file_name === fileAsked);
     if (!file) {
       toast({ title: 'File not found', description: `"${fileAsked}" is not stored with this request.`, variant: 'destructive' });
-    } else if (is3DRenderable(file.file_name)) {
+    } else if (isModelFile(file.file_name)) {
       void getSignedUrl(file.file_path).then((url) => {
         if (!url) return;
         setViewerFile({ url, type: 'model', name: file.file_name });
@@ -195,10 +200,6 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const [productionPartners, setProductionPartners] = useState<any[]>([]);
   const [isLoadingPartners, setIsLoadingPartners] = useState(false);
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
-
-  const is3DFile = (name: string) => /\.(stl|obj|glb|gltf|step|stp|dxf)$/i.test(name);
-  const is3DRenderable = (name: string) => /\.(step|stp|stl|obj|glb|gltf)$/i.test(name);
-  const findBest3DFile = (files: any[]) => files.find(f => is3DRenderable(f.file_name)) || files.find(f => is3DFile(f.file_name));
 
   /** The specification in the edit dialog (src/components/rfq/partSpec.ts). */
   const [spec, setSpec] = useState<PartSpec | null>(null);
@@ -231,6 +232,17 @@ const RfqDetails = (props: RfqDetailsProps) => {
     }
   }, [id, rfqItems]);
 
+  // Files that arrive while the page is open (the visitor still uploads): the part cards show them as well. Only a change of
+  // the stored list reads again, and only once this page has read its own.
+  const storedIds = useStoredFiles(rfq).files.data?.map((f) => f.id).sort().join() ?? null;
+  const loadedIds = useRef<string | null>(null);
+  useEffect(() => {
+    if (storedIds !== null && loadedIds.current !== null && storedIds !== loadedIds.current) {
+      setFilesRefreshTrigger((n) => n + 1);
+      fetchQuoteFiles();
+    }
+  }, [storedIds]);
+
   // Fetch files associated with this RFQ
   const fetchQuoteFiles = async () => {
     if (!id) return;
@@ -239,6 +251,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
       console.log('Fetching quote files for RFQ:', id);
       const files = await getRfqFiles(id);
       console.log('Files retrieved:', files);
+      loadedIds.current = files.map((f) => f.id).sort().join();
       setQuoteFiles(files);
       
       // Organize files by parts
@@ -372,7 +385,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
 
       // Generate signed URLs for 3D files
       const allFiles = [...general, ...Object.values(byPart).flat()];
-      const threeDFiles = allFiles.filter(f => is3DFile(f.file_name));
+      const threeDFiles = allFiles.filter(f => isModelFile(f.file_name));
       const urlMap: Record<string, string> = {};
       await Promise.all(threeDFiles.map(async (f) => {
         const url = await getSignedUrl(f.file_path);
@@ -1259,7 +1272,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
         partsMetadata.push({
           fileIndex: dxfContents.length - 1,
           name: item.product_name || file.file_name.replace(/\.dxf$/i, ''),
-          material: (ov?.materialSubtypeLabel || ov?.materialLabel || ov?.material || 'unknown').trim(),
+          material: (ov && materialOfValues(ov)) || 'unknown',
           thickness: parseFloat(ov?.thickness) || 1.0,
           quantity: item.quantity || 1,
         });
@@ -1309,7 +1322,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
     const ov = item?.original_values as Record<string, any> | undefined;
     return {
       name: file.file_name.replace(/\.[^.]+$/, ''),
-      material: ov?.materialSubtypeLabel || ov?.materialLabel || ov?.material || '',
+      material: (ov && materialOfValues(ov)) || '',
       process: ov?.processLabel || ov?.process || '',
       thickness: ov?.thickness || '',
       tolerance: ov?.toleranceLabel || ov?.tolerance || '',
@@ -1364,35 +1377,22 @@ const RfqDetails = (props: RfqDetailsProps) => {
     }
   };
 
-  const parseSpecsFromDescription = (description: string) => {
-    const specs: Record<string, string | boolean> = {};
-    if (!description) return specs;
-    const lines = description.split('\n').map(l => l.trim()).filter(Boolean);
-    for (const line of lines) {
-      const lower = line.toLowerCase();
-      if (lower.startsWith('process:') || lower.startsWith('manufacturing process:')) specs.process = line.split(':').slice(1).join(':').trim();
-      else if (lower.startsWith('material:')) specs.material = line.split(':').slice(1).join(':').trim();
-      else if (lower.startsWith('surface roughness:') || lower.startsWith('roughness:')) specs.surfaceRoughness = line.split(':').slice(1).join(':').trim();
-      else if (lower.startsWith('surface treatment:') || lower.startsWith('treatment:') || lower.startsWith('finishing:')) specs.surfaceTreatment = line.split(':').slice(1).join(':').trim();
-      else if (lower.startsWith('tolerance:') || lower.startsWith('tolerances:')) specs.tolerance = line.split(':').slice(1).join(':').trim();
-      else if (lower.startsWith('thickness:')) specs.thickness = line.split(':').slice(1).join(':').trim().replace(/\s*mm\s*$/i, '');
-      else if (lower.startsWith('bending:')) specs.needsBending = line.split(':').slice(1).join(':').trim().toLowerCase() === 'yes';
+  /** With a fresh address: the ones the thumbnails were loaded with expire after an hour, and this page stays open longer. */
+  const handleView3DFile = async (file: { file_path: string; file_name: string }) => {
+    const url = await getSignedUrl(file.file_path).catch(() => null);
+    if (!url) {
+      toast({ title: 'Error', description: `${file.file_name} could not be opened. Please try again.`, variant: 'destructive' });
+      return;
     }
-    return specs;
-  };
-
-  const handleView3DFile = (fileId: string, fileName: string) => {
-    const url = signedUrls[fileId];
-    if (url) {
-      setViewerFile({ url, type: 'model', name: fileName });
-      setViewerOpen(true);
-    }
+    setViewerFile({ url, type: 'model', name: file.file_name });
+    setViewerOpen(true);
   };
 
   const refreshFiles = () => {
     console.log('Refreshing files...');
     setFilesRefreshTrigger(prev => prev + 1);
     fetchQuoteFiles();
+    if (id) refreshStoredFiles(queryClient, id); // the fit and "Files not received" read them too
   };
 
   const handleFileUploadComplete = (success: boolean) => {
@@ -1718,29 +1718,17 @@ const RfqDetails = (props: RfqDetailsProps) => {
                     </Card>
                   ) : (
                     rfqItems.map((item, index) => {
-                      const specs = item.original_values
-                        ? (() => {
-                            const ov = item.original_values as Record<string, any>;
-                            return {
-                              process: ov.processLabel || ov.process || '',
-                              material: ov.materialSubtypeLabel || ov.materialLabel || ov.material || '',
-                              surfaceRoughness: ov.surfaceRoughnessLabel || ov.surfaceRoughness || '',
-                              surfaceTreatment: ov.surfaceTreatmentLabel || ov.surfaceTreatment || '',
-                              tolerance: ov.toleranceLabel || ov.tolerance || '',
-                              thickness: ov.thickness || '',
-                              needsBending: ov.needsBending === true || ov.needsBending === 'true',
-                            } as Record<string, string | boolean>;
-                          })()
-                        : parseSpecsFromDescription(item.description || '');
+                      const specs = specsOfPart(item);
                       const itemPartFiles = partFiles[item.id] || [];
-                      const threeDFile = findBest3DFile(itemPartFiles);
-                      const has3DFile = !!threeDFile;
+                      const threeDFile = modelOf(itemPartFiles);
+                      const drawing = drawingOf(itemPartFiles);
+                      const thumb = thumbOf(itemPartFiles, signedUrls);
 
                       return (
                         <div key={item.id} className="flex gap-3 items-start">
                           {/* 3D Thumbnail */}
                           <div className="hidden sm:block flex-shrink-0">
-                            {threeDFile && signedUrls[threeDFile.id] ? (
+                            {thumb ? (
                               <Suspense
                                 fallback={
                                   <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex items-center justify-center">
@@ -1748,7 +1736,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                                   </div>
                                 }
                               >
-                                <PartThumbnail3D fileUrl={signedUrls[threeDFile.id]} fileName={threeDFile.file_name} />
+                                <PartThumbnail3D fileUrl={thumb.url} fileName={thumb.name} />
                               </Suspense>
                             ) : (
                               <PictureThumb
@@ -1775,18 +1763,13 @@ const RfqDetails = (props: RfqDetailsProps) => {
                                 quantity: item.quantity,
                                 unit_price: item.unit_price,
                                 total_price: item.total_price,
-                                material: specs.material as string | undefined,
-                                process: specs.process as string | undefined,
-                                tolerance: specs.tolerance as string | undefined,
-                                surfaceRoughness: specs.surfaceRoughness as string | undefined,
-                                surfaceTreatment: specs.surfaceTreatment as string | undefined,
-                                thickness: specs.thickness as string | undefined,
-                                needsBending: specs.needsBending as boolean | undefined,
+                                ...specs,
                                 dimensions: item.original_values?.dimensions || item.dimensions,
                                 volume: item.original_values?.volume || item.volume,
                                 fileCount: itemPartFiles.length,
                               }}
-                              onView3D={has3DFile ? () => handleView3DFile(threeDFile!.id, threeDFile!.file_name) : undefined}
+                              onView3D={threeDFile ? () => void handleView3DFile(threeDFile) : undefined}
+                              onDownloadDrawing={drawing ? () => void handleFileDownload(drawing) : undefined}
                               onEdit={() => {
                                 setSelectedItem(item);
                                 setIsEditItemDialogOpen(true);
@@ -1800,9 +1783,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
                               onPriceChange={(unitPrice) => handlePriceChange(item.id, unitPrice)}
                             />
                             {/* Flat pattern and shop drawing, for sheet metal parts */}
-                            {itemPartFiles.filter(f => canUnfold(f.file_name, specs.process as string)).length > 0 && (
+                            {itemPartFiles.filter(f => canUnfold(f.file_name, specs.process)).length > 0 && (
                               <div className="mt-2 flex flex-wrap gap-2">
-                                {itemPartFiles.filter(f => canUnfold(f.file_name, specs.process as string)).map(file => (
+                                {itemPartFiles.filter(f => canUnfold(f.file_name, specs.process)).map(file => (
                                   <div key={file.id} className="flex flex-wrap gap-1.5">
                                     <Button
                                       variant="outline"
@@ -1917,7 +1900,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                           <RfqFileList 
                             rfqId={rfq.id}
                             partId={item.id}
-                            key={`part-files-${item.id}-${filesRefreshTrigger}`}
+                            refresh={filesRefreshTrigger}
                             onRefreshRequest={refreshFiles}
                           />
                         ) : (
@@ -2071,7 +2054,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
                 <RfqFileList 
                   rfqId={rfq.id}
                   partId={selectedPartIdForFiles || undefined}
-                  key={`upload-files-${filesRefreshTrigger}-${selectedPartIdForFiles || 'general'}`}
+                  key={selectedPartIdForFiles || 'general'}
+                  refresh={filesRefreshTrigger}
                   onRefreshRequest={refreshFiles}
                 />
               </div>

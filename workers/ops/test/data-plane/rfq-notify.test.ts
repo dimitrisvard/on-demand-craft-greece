@@ -50,7 +50,7 @@ function recordingMailer(fail: Partial<Record<'admin' | 'customer', boolean>> = 
 describe('rfq-notify', () => {
   it('reads parts, processes, materials and file names from parts_details', () => {
     expect(partsOf(ROW.parts_details)).toEqual([
-      { name: 'Part 1 RFQ-11122026-2-1', quantity: 4, process: 'CNC Milling', material: 'Aluminum 6082', files: ['bracket.step'], shown: { language: null, process: null, material: null } },
+      { name: 'Part 1 RFQ-11122026-2-1', quantity: 4, process: 'CNC Milling', material: 'Aluminium 6082', files: ['bracket.step'], shown: { language: null, process: null, material: null } },
     ]);
     const [twice] = partsOf(JSON.stringify([{ product_name: 'x', original_values: { materialLabel: 'Aluminum', materialSubtypeLabel: 'Aluminium 5754' } }]));
     expect(twice.material).toBe('Aluminium 5754');
@@ -145,7 +145,7 @@ describe('rfq-notify', () => {
   it('reports failures without throwing and skips Telegram without a token', async () => {
     const mailer = recordingMailer({ customer: true });
     const out = await notifyNewRfq({ env: {}, driver: driverWith(ROW), mailer }, ID);
-    expect(out).toEqual({ admin: 'sent', customer: 'failed', telegram: 'skipped' });
+    expect(out).toEqual({ admin: 'sent', customer: 'failed', telegram: 'skipped', retry: true });
     expect(mailer.sent[0].to).toEqual(['info@micronshub.eu']);
   });
 

@@ -2,6 +2,7 @@
 // head tag, the contact page and the microphone header; the checks of POST /api/call before microns-ops.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGES } from '../../../middleware/types';
+import { renderFirstHeader } from '../../../middleware/renderers/firstHeader';
 import { localizedPath } from '../../../middleware/slugs';
 import type { OpsCall } from '../../shared/src/http/rpc';
 import { VOICE_OPENING } from '../../shared/src/flags/registry';
@@ -49,12 +50,14 @@ describe('pages', () => {
     expect(plain.headers.map(([k]) => k)).not.toContain('permissions-policy');
   });
 
-  it('on: every page gets one head tag and nothing else', async () => {
+  it('on: every page gets one head tag and the words of the button in the header, and nothing else', async () => {
     const plain = (await runWorker('/en/materials')).outcome!;
     const on = (await runWorker('/en/materials', { flags: flagsOf(button({ ways: [] })) })).outcome!;
     const tag = callHead({ number: NUMBER, display: '+44 1632 960011', answers: 'person', browser: false });
     expect(on.body.split(tag)).toHaveLength(2);
-    expect(firstDiff(on.body.replace(`${tag}  `, ''), plain.body)).toBeNull();
+    const header = (call: boolean) => renderFirstHeader('en', { path: '/en/materials', call });
+    expect(on.body.split(header(true))).toHaveLength(2);
+    expect(firstDiff(on.body.replace(`${tag}  `, '').replace(header(true), header(false)), plain.body)).toBeNull();
     expect(on.headers.map(([k]) => k)).not.toContain('permissions-policy');
   });
 

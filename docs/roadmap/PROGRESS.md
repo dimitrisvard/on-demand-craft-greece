@@ -171,8 +171,8 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   language? })`** (`workers/ops/src/data-plane/auth/access-link.ts`), gives `{ id, url, expires_at }` or null and never
   throws: null = write the mail without the link. A new kind of link = one entry in `ACCESS_PURPOSES` (days, flag,
   `customersOnly`, page) and its own page, which checks with `readAccessLink()` on GET and uses it up with
-  `consumeAccessLink()` on POST. The secret stands behind `#` in the address and as a hash in `customer_access_links`; never
-  log the url. Only `portal` starts a session; `portal` with `subject: { type: 'rfq', id }` opens that request. An address
+  `consumeAccessLink()` on POST. The secret stands in the query parameter `token` of the address (behind `#` until December 2026, which
+  mail programs cut off) and as a hash in `customer_access_links`; never log the url. Only `portal` starts a session; `portal` with `subject: { type: 'rfq', id }` opens that request. An address
   with a staff, admin, partner or tenant role gets null for `customersOnly` purposes: never show the difference.
 - **Reading drawings and photos = `readDrawings(ports, { parts, files, meta })`** (`workers/ops/src/rfq-suggest/read.ts`): one
   model call, values with a confidence, cleaned; the caller owns run, flag and caps. Reads PDF, PNG, JPEG, WebP by their bytes.
@@ -500,7 +500,11 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `workers/ops/src/quote-share/page.ts` lays it out. A design office that wants its own margin or logo needs its own answer and its own table, not more fields here.
 - **Is the customer in a text?** `customerDataIn()`, `customerNames()` moved to `workers/shared/src/business/customer-data.ts` (RPCs may load it); `partner-cost.ts` still exports them.
 - **Token behind '#':** a page whose address holds a secret can be an empty document whose script sends the part after '#' in a POST body (`quote-share/page.ts`,
-  site door `workers/site/src/quote-share.ts`): no request log, referrer or link preview gets it.
+  site door `workers/site/src/quote-share.ts`): no request log, referrer or link preview gets it. Not for a link in a mail: mail programs that rewrite
+  links drop the part after '#'. There the secret is a query parameter and only a button's POST uses it up (`auth/access-page.ts`).
+- **Mails about a new request** wait for its files: `workers/ops/src/data-plane/rfq-notify-wait.ts` (`notifyWhenReady()`, `agent_runs` agent `rfq_notice`, queue message
+  `rfq-notice`; the upload page calls `/functions/v1/rfq-uploads` when the visitor goes on without a failed file). `notifyNewRfq()` with the hint `uploads` names what arrived and what did not; without it, it claims nothing about files.
+- **The portal link in the quote mail** of the dashboard: `workers/site/src/api/emails.ts` asks `OPS.quoteLink()` (`workers/ops/src/mail-out/quote-link.ts`); null = mail without it.
 - **Target price** (WP 9.4, `quote.target_price`): table `rfq_target_prices`, staff read, written by `create_public_rfq` only. `targetPriceText()`,
   `parseAmount(typed, lang)` in `workers/shared/src/business/target-price.ts`. `rpc/target-price.test.ts` lists the files that may name it: no pricing, draft or partner file.
 

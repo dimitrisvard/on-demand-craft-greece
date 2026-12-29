@@ -2,6 +2,7 @@
 // account named in the state, refresh never returns a token. Roadmap WP 7.2: the state works once and only in the browser
 // that started it, Search Console, permissions and the status step. Google and PostgREST are fakes on the global fetch.
 
+import { tampered } from '../../shared/test/helpers/tamper';
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { allows, allowsOne, GOOGLE_PERMISSIONS, permissionsOf, requestedScopes } from '../../shared/src/google/permissions';
@@ -127,7 +128,7 @@ describe('state', () => {
     const forged = btoa(JSON.stringify({ v: 1, aid: 'new', uid: 'x', origin: 'https://evil.example', n: 'n', exp: 9_999_999_999 })).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
     const now = Math.floor(Date.now() / 1000);
     expect(await verifyState(CLIENT_SECRET, `${forged}.${signature}`, now)).toBeNull();
-    expect(await verifyState(CLIENT_SECRET, `${payload}.${signature.slice(0, -2)}AA`, now)).toBeNull();
+    expect(await verifyState(CLIENT_SECRET, `${payload}.${tampered(signature)}`, now)).toBeNull();
     expect(await verifyState('another-secret', token, now)).toBeNull();
     expect(await verifyState(CLIENT_SECRET, await validState({ exp: now - 1 }), now)).toBeNull();
     for (const junk of [undefined, '', 'a', 'a.b.c', btoa('{"account_id":"new"}')]) expect(await verifyState(CLIENT_SECRET, junk, now)).toBeNull();

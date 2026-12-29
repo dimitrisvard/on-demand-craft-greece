@@ -3,18 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { getSlugT, isLanguage } from '@/i18n';
+import { googleEvent } from '@/lib/googleTag';
 import { LAST_SHOWN_KEY } from './quotePopupRules';
-
-// Same events as before the redesign, so the GA4 reports keep working.
-function track(event: string) {
-  const w = window as unknown as { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
-  if (typeof w.gtag === 'function') {
-    w.gtag('event', event);
-  } else {
-    w.dataLayer = w.dataLayer || [];
-    w.dataLayer.push({ event });
-  }
-}
 
 /**
  * Small, non-blocking quote card in the bottom-right corner (desktop only; QuotePopupSlot
@@ -25,21 +15,23 @@ export default function QuotePopup({ onDone }: { onDone: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : 'en';
   const quoteSlug = getSlugT(lang)('url_slug_quote', { defaultValue: 'quote' });
-  const to = `/${lang}/${quoteSlug}?utm_source=site&utm_medium=popup&utm_campaign=order_part_eu`;
+  // No utm_ values on a link inside the site: they would replace the campaign (an ad click) that brought the visitor.
+  // The click itself is measured with quote_popup_cta_click.
+  const to = `/${lang}/${quoteSlug}`;
   const cardRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     try { localStorage.setItem(LAST_SHOWN_KEY, String(Date.now())); } catch { /* storage blocked */ }
-    track('quote_popup_shown');
+    googleEvent('quote_popup_shown');
   }, []);
 
   const close = useCallback(() => {
-    track('quote_popup_closed');
+    googleEvent('quote_popup_closed');
     onDone();
   }, [onDone]);
 
   const convert = useCallback(() => {
-    track('quote_popup_cta_click');
+    googleEvent('quote_popup_cta_click');
     onDone();
   }, [onDone]);
 

@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Box, Ruler, Weight, Layers, ChevronDown, ChevronUp,
-  Maximize2, FileText, Eye, Copy, Trash2
+  Maximize2, FileText, Eye, Copy, Trash2, Download
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatVolume, formatWeight, calculateWeight } from '@/utils/materialDensity';
 import { formatMoney } from '@/components/customer-portal/portalQuote';
 import { processText, type Translate } from '@/components/partner-portal/partnerLabels';
+import { britishMetal, shownDescription } from '../../../workers/shared/src/business/part-text';
 
 export interface PartSpecs {
   product_name?: string;
@@ -36,7 +37,10 @@ interface PartSpecsCardProps {
   part: PartSpecs;
   index: number;
   currency?: string;
+  /** Only for a part with a 3D model (modelOf in ./partFiles). */
   onView3D?: () => void;
+  /** For a part with a 2D drawing (drawingOf in ./partFiles). */
+  onDownloadDrawing?: () => void;
   onEdit?: () => void;
   onDuplicate?: () => void;
   onDelete?: () => void;
@@ -64,6 +68,7 @@ export default function PartSpecsCard({
   index,
   currency = 'EUR',
   onView3D,
+  onDownloadDrawing,
   onEdit,
   onDuplicate,
   onDelete,
@@ -79,8 +84,9 @@ export default function PartSpecsCard({
   const [editPrice, setEditPrice] = useState(String(part.unit_price || 0));
   const priceInputRef = useRef<HTMLInputElement>(null);
 
-  const estimatedWeight = part.weight ?? (part.volume && part.material
-    ? calculateWeight(part.volume, part.material)
+  const material = part.material ? britishMetal(part.material) : undefined;
+  const estimatedWeight = part.weight ?? (part.volume && material
+    ? calculateWeight(part.volume, material)
     : null);
 
   const formatCurrency = (value: number) => formatMoney(value, currency, i18n.language || 'en');
@@ -110,7 +116,8 @@ export default function PartSpecsCard({
                   {processText(tr, part.process)}
                 </Badge>
               )}
-              {part.quantity && part.quantity > 1 && (
+              {/* Every quantity, 1 as well: a card without one reads as if the customer had not said it. */}
+              {part.quantity != null && part.quantity > 0 && (
                 <Badge variant="outline" className="text-xs">
                   {t('mh_part_qty', 'Qty: {{count}}', { count: part.quantity })}
                 </Badge>
@@ -119,10 +126,10 @@ export default function PartSpecsCard({
 
             {/* Quick stats row - always visible */}
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              {part.material && (
+              {material && (
                 <span className="flex items-center gap-1">
                   <Layers className="h-3.5 w-3.5" />
-                  {part.material}
+                  {material}
                 </span>
               )}
               {part.dimensions && (
@@ -237,10 +244,10 @@ export default function PartSpecsCard({
                   <span className="font-medium">{processText(tr, part.process)}</span>
                 </div>
               )}
-              {part.material && (
+              {material && (
                 <div>
                   <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_q_material', 'Material')}</span>
-                  <span className="font-medium">{part.material}</span>
+                  <span className="font-medium">{material}</span>
                 </div>
               )}
               {part.tolerance && (
@@ -309,7 +316,7 @@ export default function PartSpecsCard({
             {part.description && (
               <div className="mt-3">
                 <span className="text-muted-foreground text-xs uppercase tracking-wide">{t('mh_part_notes', 'Notes')}</span>
-                <p className="text-sm text-gray-700 mt-1">{part.description}</p>
+                <p className="text-sm text-gray-700 mt-1">{shownDescription(part.description)}</p>
               </div>
             )}
 
@@ -319,6 +326,11 @@ export default function PartSpecsCard({
                 {onView3D && (
                   <Button variant="outline" size="sm" className="gap-1.5" onClick={onView3D}>
                     <Eye className="h-3.5 w-3.5" /> {t('mh_part_view_3d', 'View the 3D model')}
+                  </Button>
+                )}
+                {onDownloadDrawing && (
+                  <Button variant="outline" size="sm" className="gap-1.5" onClick={onDownloadDrawing}>
+                    <Download className="h-3.5 w-3.5" /> {t('mh_part_download_drawing', 'Download the drawing')}
                   </Button>
                 )}
                 {onEdit && (

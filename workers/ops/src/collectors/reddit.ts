@@ -15,10 +15,11 @@
 //      b. GET <pullpush>/reddit/search/submission?subreddit=<name>&sort=new&sort_type=created_utc&size=100
 //         [&after=<epoch seconds of last_scanned_at>] with User-Agent MicronsHubLeadMonitor/1.0; a non-2xx answer
 //         is 0 posts (status counted in pullpush_status)
-//      c. per post: live keyword scoring (reddit variant); noise is skipped; the live leads row is upserted with
-//         on_conflict=source_url, ignore-duplicates, return=representation; an upsert error is counted and the
-//         next post follows (a post an alert mail brought first is known by its id, no error); the live Telegram text is sent for a 'high' row only when the upsert inserted it
-//         (D-14: a re-read post never alerts twice)
+//      c. per post: entities become plain text (plainPost); live keyword scoring (reddit variant); noise is skipped;
+//         the live leads row is upserted with on_conflict=source_url, ignore-duplicates, return=representation; an
+//         upsert error is counted and the next post follows (a post an alert mail brought first is known by its id,
+//         no error); the live Telegram text is sent for a 'high' row only when the upsert inserted it (D-14: a re-read
+//         post never alerts twice)
 //      d. monitored_subreddits.last_scanned_at = now; then a 500 ms pause
 //      A subreddit whose fetch, answer or re-check throws is counted in errors; its last_scanned_at stays as it was
 //      (as live).
@@ -34,6 +35,7 @@
 // the output counts matched posts and carries shadow: true.
 // Dropped from live: the call to the RPC increment_keyword_match_count (the function does not exist live).
 
+import { plainPostText } from '../../../shared/src/business/post-text';
 import { readFlag } from '../agents/flags';
 import type { Db } from '../db/postgrest';
 import { redditCollectorOn } from '../cron/schedule';
@@ -120,7 +122,13 @@ export function pullpushUrl(base: string, subreddit: string, lastScannedAt: stri
   return `${base}/reddit/search/submission?${params.toString()}`;
 }
 
-/** Pure: the leads row the live collector upserts for a scored post. */
+/** Pure: the post with title and text as plain text (the source sends &amp;, &#x27; and the like, sometimes twice encoded). */
+export function plainPost(post: RedditPost): RedditPost {
+  const plain = (v: unknown): unknown => (typeof v === 'string' ? plainPostText(v) : v);
+  return { ...post, title: plain(post.title), selftext: plain(post.selftext) };
+}
+
+/** Pure: the leads row the live collector upserts for a scored post (after plainPost). */
 export function redditLeadRow(post: RedditPost, m: ReturnType<typeof matchKeywords>): Record<string, unknown> {
   const permalink = (post.permalink as string) || `/r/${post.subreddit}/comments/${post.id}/`;
   const sourceUrl = `https://reddit.com${permalink}`;
@@ -189,7 +197,8 @@ async function collectSubreddit(c: ScanContext, subreddit: string, lastScannedAt
   }
   const json = (await response.json()) as { data?: unknown };
   const posts = (json.data ?? []) as Iterable<RedditPost>;
-  for (const post of posts) {
+  for (const raw of posts) {
+    const post = plainPost(raw);
     // shadow writes nothing, so only the writing modes check the budget per post
     if (!c.shadow && pastBudget(c)) throw new WallTimeStop();
     c.out.fetched++;

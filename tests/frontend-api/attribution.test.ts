@@ -63,6 +63,17 @@ describe('first visit', () => {
     expect([b.firstVisit()?.landing_path, sessionStorage.length]).toEqual(['/en/quote', 0]);
   });
 
+  it('a click id that only the referrer of our own site still holds counts after consent, and is stored only then', async () => {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${window.location.origin}/de?gclid=abc_1&utm_source=google`);
+    window.history.replaceState({}, '', '/en/quote');
+    const a = await load();
+    a.captureFirstVisit();
+    expect([a.firstVisit(), sessionStorage.length]).toEqual([{ landing_path: '/en/quote', first_seen_at: expect.any(String) }, 0]);
+    localStorage.setItem('cookie_consent_choice', 'accepted');
+    a.applyVisitConsent();
+    expect(a.firstVisit()).toMatchObject({ landing_path: '/en/quote', gclid: 'abc_1', utm_source: 'google' });
+  });
+
   it('blocked or broken storage never throws', async () => {
     localStorage.setItem('cookie_consent_choice', 'accepted');
     sessionStorage.setItem('mh_first_visit', '{broken');

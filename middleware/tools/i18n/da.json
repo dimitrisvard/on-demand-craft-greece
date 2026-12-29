@@ -569,7 +569,7 @@
     "price-break": {
       "name": "Mængdepris",
       "title": "Pris pr. emne efter antal",
-      "description": "Se, hvordan prisen pr. emne falder, når opstillingen fordeles på en større serie. Med dine egne tal, intet bliver gemt.",
+      "description": "Se, hvordan prisen pr. emne falder, når opstillingen fordeles på en større serie. Du bruger dine egne tal, og intet bliver gemt.",
       "h1": "Pris pr. emne efter antal",
       "lead": "Opstillingen koster det samme for ét emne som for hundrede. Indtast dine egne tal, og se, hvad en større serie sparer.",
       "formula": "k er prisen pr. emne, R opstillingen, n antallet af emner og e prisen for ét emne uden opstilling.",

@@ -6,6 +6,7 @@ import { LOG_PREFIX } from '../env';
 import { getFlag } from '../flags';
 import type { Lang } from '../../../../middleware/types';
 import { rewriteNotFoundHtml } from '../../../../middleware/inject';
+import { renderFirstHeader } from '../../../../middleware/renderers/firstHeader';
 import { renderNotFound } from '../../../../middleware/renderers/notFound';
 
 export interface Shell {
@@ -57,7 +58,8 @@ export async function fetchShell(env: Env, url: URL): Promise<Shell | null> {
 
 // The 404 document (seo.strict_404 on): the shell with the localized not-found body (links to services, quote,
 // blog, home), robots noindex, no canonical or hreflang. The shell's ETag and length no longer describe the body.
-export function notFoundResponse(doc: Shell, lang: Lang): Response {
+// `own`: the address is our own site (own-site.ts); on a tenant's domain our header would be the one of another company.
+export function notFoundResponse(doc: Shell, lang: Lang, own: boolean): Response {
   const nf = renderNotFound(lang);
   const headers = new Headers(doc.headers);
   headers.delete('etag');
@@ -65,6 +67,6 @@ export function notFoundResponse(doc: Shell, lang: Lang): Response {
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
   headers.set('X-Robots-Tag', 'noindex');
-  return new Response(rewriteNotFoundHtml(doc.html, { lang, ...nf }), { status: 404, headers });
+  return new Response(rewriteNotFoundHtml(doc.html, { lang, ...nf, headerHtml: own ? renderFirstHeader(lang) : '' }), { status: 404, headers });
 }
 

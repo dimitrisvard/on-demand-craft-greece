@@ -13,6 +13,10 @@
 //   - A replacement part (roadmap WP 10.7) comes without a drawing because there is none: `drawing` is then null, and its
 //     material and quantity were asked for or left to us on the page, so they count as open.
 //   - A file that belongs to no part may belong to any of them, so it counts for each part without a file of its own.
+//   - Only a stored file is a file. The names the visitor attached (original_values.files) are written when the request is
+//     created, before a single upload has ended, so they prove nothing: they say which part a stored file belongs to, and
+//     which files never arrived (`files_missing`). A file added later under another name takes the place of a lost one,
+//     but not a flat pattern of our own (isOwnFlatPattern): nobody sent that one.
 
 import { docOfPart } from './quality-docs';
 import { isReplacementPart } from './replacement-part';
@@ -52,6 +56,8 @@ export interface PartFacts {
   drawing: boolean | null;
   /** One of them is a 3D file, which carries the thickness and the size. */
   model_3d: boolean;
+  /** Names of files the visitor attached to the part that were never stored (untrusted text); absent when all arrived. */
+  files_missing?: string[];
 }
 
 export interface RequestFacts {
@@ -111,6 +117,17 @@ export function isDrawingFile(name: string): boolean {
   return MODEL_3D.test(name.trim()) || DRAWING.test(name.trim());
 }
 
+/**
+ * A DXF our own nesting made from a STEP file and stored with the request (src/pages/RfqDetails.tsx): it has the name of
+ * that file and the type only that code writes; a browser gives a DXF another type or an empty one. Where the type
+ * was not read (null) the name decides.
+ */
+export function isOwnFlatPattern(name: string, type: string | null | undefined, names: readonly string[]): boolean {
+  if (!/\.dxf$/i.test(name) || (type != null && type !== 'application/dxf')) return false;
+  const stem = (n: string): string => n.replace(/\.[^.]+$/, '');
+  return names.some((n) => /\.(step|stp)$/i.test(n) && stem(n) === stem(name));
+}
+
 function materialOf(words: readonly unknown[]): Pick<PartFacts, 'material' | 'material_known' | 'material_named' | 'material_open'> {
   const all = words.map(text).filter(Boolean);
   // The form's own code comes first; its label is in the visitor's language.
@@ -146,25 +163,61 @@ function filesOf(own: readonly string[], loose: readonly string[]): Pick<PartFac
   return { drawing: names.some(isDrawingFile), model_3d: names.some(isModel3d) };
 }
 
-/** Facts of a stored request (rfqs row, its rfq_files, sizes from the CAD analysis when they are known). */
-export function factsOfRequest(rfq: { country?: unknown; parts_details?: unknown }, files: readonly FactFile[] = [], sizes: readonly FileSize[] = []): RequestFacts {
-  let raw: unknown = rfq.parts_details;
-  if (typeof raw === 'string') {
+/** The parts of a stored request; quality documents are no parts. */
+function partsOf(raw: unknown): Rec[] {
+  let list: unknown = raw;
+  if (typeof list === 'string') {
     try {
-      raw = JSON.parse(raw);
+      list = JSON.parse(list);
     } catch {
-      raw = [];
+      list = [];
     }
   }
-  const list = (Array.isArray(raw) ? raw : []).slice(0, PARTS_MAX).map(rec).filter((p) => docOfPart(p) === null);
-  const namesOf = (p: Rec): string[] => {
+  return (Array.isArray(list) ? list : []).slice(0, PARTS_MAX).map(rec).filter((p) => docOfPart(p) === null);
+}
+
+/** Which stored file belongs to which part, by the names the visitor attached to each. */
+function namedFiles(list: readonly Rec[]) {
+  const names = list.map((p) => {
     const f = rec(p.original_values).files;
-    return Array.isArray(f) ? f.filter((x): x is string => typeof x === 'string') : [];
+    return new Set(Array.isArray(f) ? f.filter((x): x is string => typeof x === 'string') : []);
+  });
+  const partOf = (f: FactFile): number => (f.part_id ? list.findIndex((p) => p.id === f.part_id) : -1);
+  /** The stored file is the one part `i` names. Two parts may name different files alike: each has its own then. */
+  const isNamed = (f: FactFile, i: number): boolean => {
+    if (!names[i].has(f.name)) return false;
+    const at = partOf(f);
+    return at < 0 || at === i || !names[at].has(f.name);
   };
-  const names = list.map((p) => new Set(namesOf(p)));
+  return { names, partOf, isNamed };
+}
+
+/** Per part the names of the files that were attached but never stored. */
+function lostFiles(list: readonly Rec[], files: readonly FactFile[]): string[][] {
+  const { names, partOf, isNamed } = namedFiles(list);
+  const stored = files.map((f) => f.name);
+  const extra = files.filter((f) => !list.some((_, i) => isNamed(f, i)) && !isOwnFlatPattern(f.name, null, stored));
+  const lost = names.map((own, i) => {
+    const gone = [...own].filter((n) => !files.some((f) => f.name === n && isNamed(f, i)));
+    return extra.filter((f) => partOf(f) === i).length >= gone.length ? [] : gone;
+  });
+  const loose = extra.filter((f) => partOf(f) < 0).length;
+  return loose > 0 && loose >= lost.flat().length ? lost.map(() => []) : lost;
+}
+
+/** Names of all files that were attached to a request but never stored, each once. */
+export function filesNotStored(partsDetails: unknown, files: readonly FactFile[]): string[] {
+  return [...new Set(lostFiles(partsOf(partsDetails), files).flat())];
+}
+
+/** Facts of a stored request (rfqs row, all its rfq_files, sizes from the CAD analysis when they are known). */
+export function factsOfRequest(rfq: { country?: unknown; parts_details?: unknown }, files: readonly FactFile[] = [], sizes: readonly FileSize[] = []): RequestFacts {
+  const list = partsOf(rfq.parts_details);
+  const { isNamed } = namedFiles(list);
+  const lost = lostFiles(list, files);
   const refs = list.map((p) => refsOf(rec(p.original_values)));
   const belongs = (f: FactFile, i: number): boolean =>
-    (Boolean(f.part_id) && f.part_id === list[i].id) || names[i].has(f.name) || Boolean(f.refs?.some((n) => refs[i].includes(n)));
+    (Boolean(f.part_id) && f.part_id === list[i].id) || isNamed(f, i) || Boolean(f.refs?.some((n) => refs[i].includes(n)));
   const shares = (f: FactFile, i: number): boolean => {
     if (!f.part_id || f.refs || refs[i].length === 0) return false;
     const first = list.findIndex((p) => p.id === f.part_id);
@@ -194,7 +247,8 @@ export function factsOfRequest(rfq: { country?: unknown; parts_details?: unknown
         thickness_mm: positive(ov.thickness),
         size_mm: sizeOf(ov.dimensions) ?? sizeOf(p.dimensions) ?? box,
         tolerance_mm: toleranceMm(ov.tolerance),
-        ...filesOf([...names[i], ...[...own, ...shared].map((f) => f.name)], loose),
+        ...filesOf([...own, ...shared].map((f) => f.name), loose),
+        ...(lost[i].length ? { files_missing: lost[i] } : {}),
         ...(old ? { drawing: null, material_open: !material.material_named, ...(quantity === null ? { quantity_open: true as const } : {}) } : {}),
       };
     }),

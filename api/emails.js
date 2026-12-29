@@ -10,6 +10,9 @@
  * workers/shared/src/mail/customer-messages.js (rebuild step i18n-emails): body field `language` (the page
  * language for the contact form; the stored request language for rfq-pdf), else `country`, else English. They
  * carry no reply-time promise (docs/rebuild/FACTS.md F-13).
+ *
+ * rfq-pdf: the body field `quoteLink` is the customer's link to the quote in the portal, where it can be accepted. microns-site
+ * adds it when there is one; without it the mail says to reply, as before.
  */
 
 import { Resend } from 'resend';
@@ -40,6 +43,12 @@ async function sendCopy(mail) {
     console.error('Confirmation mail not sent:', error.message);
     return {};
   }
+}
+
+/** The portal link of a quote mail. Only microns-site sets it (workers/site/src/api/emails.ts); any other address is dropped,
+ *  so this mail can never carry a link of a caller's choice. */
+function portalLink(value) {
+  return typeof value === 'string' && /^https:\/\/([a-z0-9-]+\.)*micronshub\.eu\/auth\/v1\/access\?[A-Za-z0-9_=&-]+$/.test(value) ? value : null;
 }
 
 /** Largest PDF of a quote mail, as sent (base64 is a third larger than the file). */
@@ -335,6 +344,12 @@ async function handleRfqPdf(req, res) {
   const safeNumber = escText(rfqNumber);
   const q = (key, vars) => ct(lang, 'quote_sent', key, vars);
   const vars = { number: safeNumber };
+  const link = portalLink(req.body.quoteLink);
+  const portal = link
+    ? `<p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 15px 0;">${q('portal')}</p>
+            <p style="margin: 0 0 20px 0;"><a href="${escText(link)}" style="display: inline-block; padding: 12px 20px; background: #007C7C; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">${q('portal_button')}</a></p>
+            `
+    : '';
   const emailResult = await sendMail({
     from: 'MicronsHub Quotations <info@micronshub.eu>',
     to: [customerEmail],
@@ -349,7 +364,7 @@ async function handleRfqPdf(req, res) {
             <h2 style="color: #1f2937; font-size: 20px; margin: 0 0 15px 0;">${greetingHtml(lang, safeName)}</h2>
             <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 15px 0;">${q('intro', vars)}</p>
             <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 15px 0;">${q('accept')}</p>
-            <p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">${q('questions')}</p>
+            ${portal}<p style="color: #374151; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">${q('questions')}</p>
           </div>
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 20px 0;">
             <h3 style="color: #1e40af; font-size: 18px; margin: 0 0 15px 0; font-weight: bold;">${q('details')}</h3>
@@ -364,7 +379,7 @@ async function handleRfqPdf(req, res) {
         </div>
         <div style="background: #1f2937; color: #9ca3af; padding: 20px; text-align: center; border-radius: 0 0 8px 8px;">
           <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Microns Hub</strong></p>
-          <p style="margin: 0; font-size: 12px;">Industrial Area Street B Number 4, Heraklion, Greece 71601 | VAT ID: EL803129638</p>
+          <p style="margin: 0; font-size: 12px;">Industrial Area, Street B 4, 71601 Heraklion, Greece | VAT ID: EL803129638</p>
           <p style="margin: 10px 0 0 0; font-size: 12px;"><a href="https://micronshub.eu" style="color: #3b82f6; text-decoration: none;">www.micronshub.eu</a></p>
         </div>
       </div>

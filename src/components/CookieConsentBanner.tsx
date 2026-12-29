@@ -3,35 +3,15 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { applyVisitConsent } from '@/lib/attribution';
+import { cookieChoice, storeCookieChoice, watchCookieChoice, type CookieChoice } from '@/lib/cookieConsent';
+import { applyGoogleConsent } from '@/lib/googleTag';
 import { legalPath } from '../../middleware/legal';
 
-const COOKIE_CONSENT_KEY = 'cookie_consent_choice';
 const OPEN_SETTINGS_EVENT = 'mh:cookie-settings';
 
 /** Shows the banner again (the cookie policy's "Change cookie settings" button). */
 export function openCookieSettings(): void {
   window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT));
-}
-
-/**
- * Tells the Google tag the visitor's choice (consent mode). index.html sets the default from the stored choice before
- * the tag loads: all four signals denied unless the visitor accepted. Accept grants all four; Decline denies them.
- */
-function updateGoogleConsent(choice: 'accepted' | 'declined'): void {
-  const w = window as unknown as { gtag?: (...args: unknown[]) => void };
-  if (typeof w.gtag !== 'function') return;
-  const v = choice === 'accepted' ? 'granted' : 'denied';
-  w.gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
-}
-
-/** After "Decline" the Google cookies of an earlier "Accept" go as well (_ga, _ga_<id>, _gcl_*), on every parent domain. */
-export function removeGoogleCookies(): void {
-  const parts = window.location.hostname.split('.');
-  const domains = ['', ...parts.slice(0, -1).map((_, i) => `; domain=.${parts.slice(i).join('.')}`)];
-  for (const name of document.cookie.split(';').map((c) => c.split('=')[0].trim())) {
-    if (!/^(_ga($|_)|_gid$|_gat|_gcl_)/.test(name)) continue;
-    for (const domain of domains) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
-  }
 }
 
 // Navy bar with the white primary and the outline-light secondary button (redesign, 14 Dec 2026).
@@ -98,14 +78,15 @@ export const CookieConsentBanner: React.FC = () => {
   const { currentLanguage } = useLanguage();
 
   useEffect(() => {
-    let consent: string | null = null;
-    try { consent = localStorage.getItem(COOKIE_CONSENT_KEY); } catch { /* storage blocked: ask */ }
-    if (!consent) {
-      setVisible(true);
-    }
+    if (cookieChoice() === null) setVisible(true);
     const open = () => setVisible(true);
     window.addEventListener(OPEN_SETTINGS_EVENT, open);
-    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open);
+    // Chosen elsewhere: the question is answered here too.
+    const stop = watchCookieChoice(() => { if (cookieChoice() !== null) setVisible(false); });
+    return () => {
+      window.removeEventListener(OPEN_SETTINGS_EVENT, open);
+      stop();
+    };
   }, []);
 
   // What else sits at the bottom of the screen (messages, the "Continue" bar of the quote form) stays above the banner.
@@ -123,11 +104,10 @@ export const CookieConsentBanner: React.FC = () => {
     };
   }, [visible]);
 
-  const handleConsent = (choice: 'accepted' | 'declined') => {
-    try { localStorage.setItem(COOKIE_CONSENT_KEY, choice); } catch { /* storage blocked */ }
-    updateGoogleConsent(choice);
-    if (choice === 'declined') removeGoogleCookies();
+  const handleConsent = (choice: CookieChoice) => {
+    storeCookieChoice(choice);
     applyVisitConsent();
+    applyGoogleConsent();
     setVisible(false);
   };
 
@@ -148,4 +128,4 @@ export const CookieConsentBanner: React.FC = () => {
   );
 };
 
-export default CookieConsentBanner; 
+export default CookieConsentBanner;

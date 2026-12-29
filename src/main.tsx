@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { captureServerContent } from './lib/serverContent';
 import { captureFirstVisit } from './lib/attribution';
+import { startGoogleTag } from './lib/googleTag';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/fira-code';
 import './index.css'
@@ -16,6 +17,8 @@ import './styles/blog-content.css'
 captureServerContent();
 // Note where the visit began before the router changes the address (src/lib/attribution.ts; stored only after consent).
 captureFirstVisit();
+// Google Analytics and Google Ads: only for a visitor who accepted the cookies; otherwise their cookies are deleted.
+startGoogleTag();
 
 i18nReady.finally(() => {
   createRoot(document.getElementById("root")!).render(<App />);

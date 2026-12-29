@@ -95,6 +95,10 @@ describe('order PDF', () => {
     expect(own.length).toBeLessThan(1024 * 1024);
     const out = await textOf(own);
     for (const s of ['PO-1', 'Bracket', 'a.step', '4500 <1>', '14 days net', 'Example Metall GmbH', '2026-11-05']) expect(out).toContain(s);
+    // The date of the order is the delivery time; the standard time stands only where there is no date.
+    expect(out).toContain('By 2026-11-05');
+    expect(out).not.toContain('21 working days');
+    expect(await textOf(await renderOrderPdf({ ...order, delivery_date: null, buyer: null }))).toContain('21 working days');
     expect(await textOf(await renderOrderPdf({ ...order, buyer: null }))).not.toContain('Example Metall');
   });
 });

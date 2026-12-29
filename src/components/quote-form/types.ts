@@ -41,8 +41,6 @@ export interface FormValues {
   /** Target price as typed, and what it is for ('piece' or 'total'); shown only while quote.target_price is on. */
   targetPrice?: string;
   targetBasis?: string;
-  /** The form has suggested a country, or the visitor has chosen one (also "Choose"): never suggest again. */
-  countryAsked?: boolean;
   captchaToken: string;
 }
 

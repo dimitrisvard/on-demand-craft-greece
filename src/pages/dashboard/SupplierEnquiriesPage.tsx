@@ -16,6 +16,7 @@ import { CARD, DT, EMPTY, ICON_TILE, INPUT_FULL, PAGE_H1, PAGE_HEAD, PAGE_LEAD, 
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { createAuthUserForPartner } from '@/utils/partnerAuthUtils';
+import { britishMetal } from '../../../workers/shared/src/business/part-text';
 import { SUPPLIER_KEEP_MONTHS, type SupplierItem, type SupplierList, type SupplierState } from '../../../workers/shared/src/business/supplier-enquiry';
 
 const URL_BASE = '/functions/v1/supplier-enquiries';
@@ -148,7 +149,7 @@ function Enquiry({ item, onChange }: { item: SupplierItem; onChange: (message: s
             <Row label="Phone">{item.phone}</Row>
             <Row label="Website">{item.website && <a href={item.website} target="_blank" rel="noopener noreferrer nofollow" className="text-mh-teal underline">{item.website}</a>}</Row>
             <Row label="Processes">{item.processes.map((p) => <span key={p} className={`${TAG} mr-1 inline-block`}>{p}</span>)}</Row>
-            <Row label="Materials">{item.materials.length > 0 && item.materials.map((m) => <span key={m} className={`${TAG} mr-1 inline-block`}>{m}</span>)}</Row>
+            <Row label="Materials">{item.materials.length > 0 && item.materials.map((m) => <span key={m} className={`${TAG} mr-1 inline-block`}>{britishMetal(m)}</span>)}</Row>
             <Row label="Machines and largest part size">{item.machine_sizes}</Row>
             <Row label="Free capacity">{item.capacity}</Row>
             <Row label="Certificates: claimed, not checked">{item.certificates_claimed}</Row>

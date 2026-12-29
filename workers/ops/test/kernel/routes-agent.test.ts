@@ -3,6 +3,7 @@
 // errors mapped to HTTP; signed partner file links (sign/verify, expiry window, key patterns, partner order
 // required, attachment headers). Also one request through OpsApi.handle to prove the route is registered.
 
+import { tampered } from '../../../shared/test/helpers/tamper';
 import { createHmac, hkdfSync } from 'node:crypto';
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
@@ -157,7 +158,7 @@ describe('signed partner file links', () => {
     expect(ok.headers.get('x-robots-tag')).toBe('noindex');
     expect(await ok.text()).toBe('PDF-BYTES');
 
-    const bad = await fileApp.request(`https://x/api/agent/file?k=${encodeURIComponent(key)}&exp=${exp}&sig=${sig.slice(0, -2)}AA`, { method: 'GET' }, env);
+    const bad = await fileApp.request(`https://x/api/agent/file?k=${encodeURIComponent(key)}&exp=${exp}&sig=${tampered(sig)}`, { method: 'GET' }, env);
     expect([bad.status, await bad.json()]).toEqual([403, { error: 'forbidden' }]);
 
     // A CAD drawing of an RFQ that has no order yet (the object exists).

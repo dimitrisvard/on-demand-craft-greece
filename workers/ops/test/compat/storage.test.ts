@@ -5,6 +5,7 @@
 // token; download and sign under the read rules of §4.10.1 (staff; a customer or partner only for the file_path of an
 // rfq_files row it may select that starts with that row's RFQ number).
 
+import { tampered as withOtherSignature } from '../../../shared/test/helpers/tamper';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { seedRows } from './chain';
@@ -173,7 +174,7 @@ describe('list, signed URLs and downloads (read rules of §4.10.1)', () => {
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
 
     const token = new URL(data!.signedUrl).searchParams.get('token')!;
-    const tampered = await world.fetch(`${BASE}/storage/v1/object/sign/rfq-files/${path}?token=${token.slice(0, -2)}xx`);
+    const tampered = await world.fetch(`${BASE}/storage/v1/object/sign/rfq-files/${path}?token=${withOtherSignature(token)}`);
     expect([tampered.status, await tampered.json()]).toEqual([400, { statusCode: '400', error: 'InvalidJWT', message: 'invalid signature' }]);
     world.r2.seed('rfq-files/RFQ-01012026-2/part-1/other.pdf', '%PDF other', { contentType: 'application/pdf' });
     const otherKey = await world.fetch(`${BASE}/storage/v1/object/sign/rfq-files/RFQ-01012026-2/part-1/other.pdf?token=${token}`);

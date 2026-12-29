@@ -1,10 +1,9 @@
 // The site's part of the quote request without an account (roadmap WP 2.1): the security check of the quote form's RPC
-// (src/data/route.ts) and the visitor's country (src/visitor-country.ts). Synthetic data; siteverify is a stub.
+// (src/data/route.ts). Synthetic data; siteverify is a stub.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleDataPlane } from '../src/data/route';
 import type { SiteDataEnv } from '../src/data/env';
-import { handleVisitorCountry } from '../src/visitor-country';
 
 const BASE = 'https://www.micronshub.eu';
 const RPC = `${BASE}/rest/v1/rpc/create_public_rfq`;
@@ -84,20 +83,5 @@ describe('create_public_rfq and the security check', () => {
     const r = post({}, `${BASE}/rest/v1/rpc/quote_accept`);
     await handleDataPlane(r, env(['quote.turnstile_enforce']), ctx);
     expect(seen[0]).toBe(r);
-  });
-});
-
-describe('GET /api/visitor-country', () => {
-  const ask = (country: unknown, flags = ['quote.no_account'], method = 'GET'): Promise<Response | null> => {
-    const r = new Request(`${BASE}/api/visitor-country`, { method });
-    Object.defineProperty(r, 'cf', { value: { country } });
-    return handleVisitorCountry(r, env(flags));
-  };
-  it('the country, or null when it is unknown; never cached; nothing while the flag is off', async () => {
-    const de = (await ask('DE')) as Response;
-    expect([de.status, de.headers.get('cache-control'), await de.json()]).toEqual([200, 'no-store', { country: 'DE' }]);
-    for (const v of ['XX', 'T1', undefined, 5]) expect(await ((await ask(v)) as Response).json()).toEqual({ country: null });
-    expect(await ask('DE', [])).toBeNull();
-    expect(await ask('DE', ['quote.no_account'], 'POST')).toBeNull();
   });
 });

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { CONTACT } from '../facts';
+import { CONTACT, phoneOf } from '../facts';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
 import { toolLinks } from '@/lib/tools';
 import { usePageCorner } from '@/lib/pageCorner';
@@ -13,6 +13,7 @@ import { supplierFormPath } from '../../../middleware/supplier-form/slugs';
 import type { Lang } from '../../../middleware/types';
 import { materialsIndexPath, materialsLangFor } from '../../../middleware/data/materialSlugs';
 import { legalCopy } from '../../../middleware/labels/legalLabels';
+import { COMPANY } from '../../../middleware/company';
 
 const LOGO = '/lovable-uploads/a27a8329-2c4a-4b05-b1c4-b200b903617e.png';
 
@@ -28,7 +29,7 @@ export function SiteFooter() {
   const { chatButton } = usePageCorner();
   const year = new Date().getFullYear();
   const email = tenant?.contactEmail || CONTACT.email;
-  const phone = tenant?.contactPhone || CONTACT.phoneDisplay;
+  const phone = phoneOf(tenant?.contactPhone).display;
 
   // `href` is a finished path (the material pages); `path` goes through getLocalizedPath.
   const col = (title: string, links: { path: string; label: string; href?: string; hrefLang?: string; note?: string }[]) => (
@@ -79,7 +80,7 @@ export function SiteFooter() {
         <div className="mt-12 pt-6 border-t border-mh-rule flex flex-wrap items-center justify-between gap-4 text-[13.5px] leading-[21px] text-mh-muted">
           <div>
             <p className="m-0">{t('mh_footer_rights', '© {{year}} Microns Hub. All rights reserved.', { year })}</p>
-            {!(isTenantSubdomain || isCustomDomain) && <p className="m-0 mh-muted">MICRONS HUB DV Ε.Ε., VAT EL803129638, GEMI 190254227000, Industrial Area, Street B 4, 71601 Heraklion, Greece</p>}
+            {!(isTenantSubdomain || isCustomDomain) && <p className="m-0 mh-muted">{COMPANY.legalName}, VAT {COMPANY.vatId}, GEMI {COMPANY.gemi}, {COMPANY.streetAddress}, {COMPANY.postalCode} {COMPANY.locality}, {COMPANY.countryName}</p>}
           </div>
           <LanguageSwitcher placement="top" />
         </div>

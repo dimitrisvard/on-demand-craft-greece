@@ -8,7 +8,6 @@
 //   2 sitemap routes (src/sitemap.ts)              vercel.json rewrites to api/sitemap.js, and /api/sitemap
 //   3 /api/* (src/api/forward.ts)                  Phase 1: forwarded to Vercel production
 //   3a /api/site-flags (src/site-flags.ts)         state of the quote.*, site.* and portal.* flags that are on
-//      /api/visitor-country (src/visitor-country.ts)   country for the quote form, while quote.no_account is on
 //   3a /api/quote-reason/* (src/api/quote-reason.ts) answer links of a quote's closing question, from ops over OPS
 //      /api/case-study/* (src/api/case-study.ts)   answer page of a case study, from ops over OPS
 //      /case-study-photos/* (src/api/case-study.ts)   photos of a published case study
@@ -77,6 +76,7 @@ import { installSiteData } from './data/inprocess';
 import type { Env } from './env';
 import { LOG_PREFIX } from './env';
 import { handleNda, NDA_PATH } from './nda';
+import { ownSite } from './own-site';
 import { handlePartnerCostPage } from './partner-cost';
 import { finalise } from './preview';
 import { handleQuoteShare, QUOTE_SHARE_PATH } from './quote-share';
@@ -87,7 +87,6 @@ import { fetchShell, notFoundResponse, strict404Enabled } from './seo/not-found'
 import { canonicalRedirect, isAppPath, isLanguageLessUnknown } from './seo-routing';
 import { handleSitemap, isPublicSitemapPath } from './sitemap';
 import { handleSiteFlags, SITE_FLAGS_PATH } from './site-flags';
-import { handleVisitorCountry, VISITOR_COUNTRY_PATH } from './visitor-country';
 import { hasStaticFile, serveStatic } from './static';
 import { handleTools, TOOLS_PATH } from './tools';
 
@@ -169,11 +168,6 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     }
     // 3a2. State of the public page flags for the React pages (src/site-flags.ts).
     if (url.pathname === SITE_FLAGS_PATH) return await handleSiteFlags(request, env);
-    // 3a3. Country for the quote form (src/visitor-country.ts); the path continues below while its flag is off.
-    if (url.pathname === VISITOR_COUNTRY_PATH) {
-      const country = await handleVisitorCountry(request, env);
-      if (country) return country;
-    }
     // 3a4. Live calculators and the rates of the cost estimate for the React pages (src/tools.ts).
     if (url.pathname === TOOLS_PATH) return await handleTools(request, env);
     // 3a5. Website assistant (src/api/chat.ts); with the flag off the path is an unknown /api path like any other.
@@ -252,7 +246,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if ((request.method === 'GET' || request.method === 'HEAD') && isLanguageLessUnknown(url.pathname)
       && (await strict404Enabled(env, url.pathname)) && !(await hasStaticFile(url, env))) {
       const shell = await fetchShell(env, url);
-      if (shell) return notFoundResponse(shell, 'en');
+      if (shell) return notFoundResponse(shell, 'en', ownSite(env, url));
     }
     const res = request.method === 'HEAD' ? await headFromAssets(request, env) : await serveFromAssets(request, env);
     if (!isAppPath(url.pathname)) return res;

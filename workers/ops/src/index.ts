@@ -1,7 +1,8 @@
 // microns-ops entry module.
 //
 //   OpsApi (named entrypoint)      RPC target of the site's service binding OPS: handle(request, call); fetch(request)
-//                                  serves the Phase 7 data plane (/rest/v1, /auth/v1, /storage/v1, /functions/v1)
+//                                  serves the Phase 7 data plane (/rest/v1, /auth/v1, /storage/v1, /functions/v1);
+//                                  quoteLink(input): the portal link of a quote mail (mail-out/quote-link.ts)
 //   MailIngest (named entrypoint)  RPC target of the mail Worker's service binding OPS (Phase 4)
 //   Workflows                      RfqIntakeWorkflow, QuoteWorkflow, PostOrderWorkflow (Phase 4);
 //                                  ContentDailyWorkflow, SitemapWorkflow, OpsDigestWorkflow (Phase 5);
@@ -42,10 +43,11 @@
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { describeError } from '../../shared/src/compat/vercel-node';
-import type { OpsApiRpc, OpsCall, PrincipalClass } from '../../shared/src/http/rpc';
+import type { OpsApiRpc, OpsCall, PrincipalClass, QuoteLinkInput } from '../../shared/src/http/rpc';
 import { textResponse } from '../../shared/src/http/json';
 import { formatLogLine } from '../../shared/src/http/log';
 import { AUTH_PREFIX, FUNCTIONS_PREFIX, REST_PREFIX, STORAGE_PREFIX, T2_ADMIN_PATH } from '../../shared/src/data/constants';
+import { d1Driver } from '../../shared/src/data/driver';
 import { app, registerCall } from './app';
 import { dispatcherTick } from './cron/dispatcher';
 import { flagsSyncTick } from './cron/flags-sync';
@@ -53,6 +55,7 @@ import { runSchedule } from './cron/run-schedule';
 import { LOG_PREFIX, type OpsEnv } from './env';
 import { handleDataPlane } from './data-plane/app';
 import { installOpsData } from './data-plane/inprocess';
+import { quoteLink } from './mail-out/quote-link';
 import { handleMcp } from './mcp/index';
 import { handleVoice, isVoiceRequest } from './phone/handler';
 import { installLegacyNotices } from './notify/legacy';
@@ -144,6 +147,11 @@ export class OpsApi extends WorkerEntrypoint<OpsEnv> implements OpsApiRpc {
     const inner = new Request(new URL(call.functionUrl, request.url), request);
     registerCall(inner, call);
     return app.fetch(inner, this.env, this.ctx);
+  }
+
+  async quoteLink(input: QuoteLinkInput): Promise<string | null> {
+    const { DB } = this.env as { DB?: D1Database };
+    return DB ? quoteLink({ env: this.env, driver: d1Driver(DB) }, input) : null;
   }
 }
 

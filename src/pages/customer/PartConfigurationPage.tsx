@@ -15,7 +15,8 @@ import { ArrowLeft, Plus, Minus, Upload, Rocket, Box, Save, Loader2, FileText, D
 import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { preparedForUpload, SKETCH_EXTENSIONS, uniqueNames } from '@/lib/pictures';
 import { useSiteFlag } from '@/lib/siteFlags';
-import { uploadRfqFile, deleteRfqFile } from '@/utils/rfqFileStorage';
+import { uploadRfqFile, deleteRfqFile, downloadAndSaveRfqFile } from '@/utils/rfqFileStorage';
+import { drawingOf, isModelFile, modelOf, thumbOf } from '@/components/shared/partFiles';
 import {
   materialOptions,
   surfaceRoughnessOptions,
@@ -26,8 +27,9 @@ import type { RFQ, RfqItem } from '@/types/customer';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 import { CONTACT } from '@/design/facts';
+import { materialText } from '../../../workers/shared/src/business/part-text';
 import { keepSource } from '../../../workers/shared/src/business/replacement-part';
-import { canEditParts, keptValues, partsWithoutPrices, portalErrorText, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
+import { canEditParts, customerFiles, keptValues, partsWithoutPrices, portalErrorText, requestName, type PortalRfq } from '@/components/customer-portal/portalQuote';
 import {
   finishLabel, gradeLabel, materialLabel, processLabel, speedHint, speedLabel, toleranceLabel, type Translate,
 } from '@/components/quote-form/quoteOptions';
@@ -45,10 +47,6 @@ interface RfqFile {
   file_size: number;
   created_at: string;
 }
-
-const is3DFile = (name: string) => /\.(stl|obj|glb|gltf|step|stp|dxf)$/i.test(name);
-const is3DRenderable = (name: string) => /\.(step|stp|stl|obj|glb|gltf)$/i.test(name);
-const findBest3DFile = (files: any[]) => files.find(f => is3DRenderable(f.file_name)) || files.find(f => is3DFile(f.file_name));
 
 const thicknessOptions = [
   { value: '0.5', label: '0.5 mm' },
@@ -165,17 +163,14 @@ export default function PartConfigurationPage() {
         }
       }
 
-      // Filter files for this part
-      const allFiles = (filesRes.data as unknown as RfqFile[]) || [];
-      const partId = (part as { part_id?: string } | undefined)?.part_id;
-      const filesForPart = partId
-        ? allFiles.filter((f) => f.part_id === partId)
-        : allFiles;
+      // The files of this part, and those that belong to no part: this page stored its uploads without one until 29 Dec 2026
+      const allFiles = customerFiles((filesRes.data as unknown as RfqFile[]) || [], parts);
+      const filesForPart = part?.id ? allFiles.filter((f) => !f.part_id || f.part_id === part.id) : allFiles;
       setPartFiles(filesForPart);
 
       // Generate signed URLs for 3D files
       const urlMap: Record<string, string> = {};
-      const threeDFiles = filesForPart.filter((f) => is3DFile(f.file_name));
+      const threeDFiles = filesForPart.filter((f) => isModelFile(f.file_name));
       await Promise.all(
         threeDFiles.map(async (f) => {
           const url = await getSignedUrl(f.file_path);
@@ -195,11 +190,16 @@ export default function PartConfigurationPage() {
   const selectedMaterial = materialOptions.find((m) => m.value === materialCategory);
 
   // Find the primary 3D file for this part
-  const threeDFile = findBest3DFile(partFiles);
+  const threeDFile = modelOf(partFiles);
+  const drawing = drawingOf(partFiles);
+  const thumb = thumbOf(partFiles, signedUrls);
   // Sketches and photos (roadmap WP 2.6).
   const sketches = useSiteFlag('quote.sketch_upload').on;
-  const photo = threeDFile ? undefined : firstPicture(partFiles);
+  const photo = thumb || threeDFile ? undefined : firstPicture(partFiles);
   const threeDFileUrl = threeDFile ? signedUrls[threeDFile.id] : null;
+
+  const downloadDrawing = (f: RfqFile) => downloadAndSaveRfqFile(f.file_path, f.file_name).catch(() =>
+    toast({ title: t('mh_area_file_failed', 'This file could not be opened. It may no longer be stored.'), variant: 'destructive' }));
 
   // File upload handlers
   const handleFileDrag = (e: React.DragEvent) => {
@@ -238,7 +238,7 @@ export default function PartConfigurationPage() {
         return;
       }
     }
-    const partId = (part as { part_id?: string } | undefined)?.part_id || undefined;
+    const partId = part?.id || undefined;
     let successCount = 0;
     for (const file of files) {
       const result = await uploadRfqFile(file, quoteId, partId);
@@ -277,18 +277,27 @@ export default function PartConfigurationPage() {
     try {
       setSaving(true);
       // Only an unpriced request reaches this point (canEditParts); prices are never sent from the browser.
+      const labels = {
+        processLabel: manufacturingProcessOptions.find(p => p.value === process)?.label || process,
+        materialLabel: materialOptions.find(m => m.value === materialCategory)?.label || materialCategory,
+        materialSubtypeLabel: selectedMaterial?.subtypes.find(s => s.value === materialSubtype)?.label || materialSubtype,
+        surfaceTreatmentLabel: surfaceTreatmentOptions.find(o => o.value === surfaceTreatment)?.label || surfaceTreatment,
+        toleranceLabel: toleranceOptions.find(o => o.value === tolerance)?.label || tolerance,
+        surfaceRoughnessLabel: surfaceRoughnessOptions.find(o => o.value === surfaceRoughness)?.label || surfaceRoughness,
+      };
       const updatedParts = partsWithoutPrices((rfq.parts_details || []) as never) as unknown as RfqItem[];
       updatedParts[idx] = {
         ...updatedParts[idx],
         quantity,
-        // Staff read this summary in the dashboard: it stays English like the other stored labels.
+        // Staff read this summary in the dashboard, and the offer prints it: words, not codes, and in English like the
+        // other stored labels.
         /* i18n-ignore-start */
         description: [
-          process && `Manufacturing Process: ${process}`,
-          materialCategory && `Material: ${materialCategory}${materialSubtype ? ` / ${materialSubtype}` : ''}`,
-          surfaceTreatment && surfaceTreatment !== 'none' && `Surface Treatment: ${surfaceTreatment}`,
-          tolerance && `Tolerance: ${tolerance}`,
-          surfaceRoughness && `Surface Roughness: ${surfaceRoughness}`,
+          process && `Manufacturing Process: ${labels.processLabel}`,
+          materialCategory && `Material: ${materialText(labels.materialLabel, labels.materialSubtypeLabel, materialSubtype)}`,
+          surfaceTreatment && surfaceTreatment !== 'none' && `Surface Treatment: ${labels.surfaceTreatmentLabel}`,
+          tolerance && `Tolerance: ${labels.toleranceLabel}`,
+          surfaceRoughness && `Surface Roughness: ${labels.surfaceRoughnessLabel}`,
           thickness && `Thickness: ${thickness} mm`,
           needsBending && `Requires Bending: Yes`,
           partMarking.length > 0 && `Part Marking: ${partMarking.join(', ')}`,
@@ -299,17 +308,12 @@ export default function PartConfigurationPage() {
           // What this page does not ask for stays with the part.
           ...keptValues(updatedParts[idx]),
           process,
-          processLabel: manufacturingProcessOptions.find(p => p.value === process)?.label || process,
           material: materialCategory,
-          materialLabel: materialOptions.find(m => m.value === materialCategory)?.label || materialCategory,
           materialSubtype,
-          materialSubtypeLabel: selectedMaterial?.subtypes.find(s => s.value === materialSubtype)?.label || materialSubtype,
           surfaceTreatment,
-          surfaceTreatmentLabel: surfaceTreatmentOptions.find(o => o.value === surfaceTreatment)?.label || surfaceTreatment,
           tolerance,
-          toleranceLabel: toleranceOptions.find(o => o.value === tolerance)?.label || tolerance,
           surfaceRoughness,
-          surfaceRoughnessLabel: surfaceRoughnessOptions.find(o => o.value === surfaceRoughness)?.label || surfaceRoughness,
+          ...labels,
           thickness,
           needsBending,
           partMarking: partMarking.join(', '),
@@ -709,10 +713,10 @@ export default function PartConfigurationPage() {
             {/* 3D Preview */}
             <Card className="rounded-[10px] border-mh-rule shadow-none">
               <CardHeader className="pb-3">
-                <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{sketches && photo ? t('mh_pc_preview_photo', 'Preview') : t('mh_pc_preview', '3D preview')}</CardTitle>
+                <CardTitle className="text-[16px] font-bold tracking-[-0.01em] text-mh-graphite">{(sketches && photo) || (drawing && !threeDFile) ? t('mh_pc_preview_photo', 'Preview') : t('mh_pc_preview', '3D preview')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                {threeDFile && threeDFileUrl ? (
+                {thumb ? (
                   <div className="flex justify-center">
                     <Suspense
                       fallback={
@@ -722,8 +726,8 @@ export default function PartConfigurationPage() {
                       }
                     >
                       <PartThumbnail3D
-                        fileUrl={threeDFileUrl}
-                        fileName={threeDFile.file_name}
+                        fileUrl={thumb.url}
+                        fileName={thumb.name}
                       />
                     </Suspense>
                   </div>
@@ -741,15 +745,23 @@ export default function PartConfigurationPage() {
                     }
                   />
                 )}
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  size="sm"
-                  disabled={!threeDFile || !threeDFileUrl}
-                  onClick={() => setViewerOpen(true)}
-                >
-                  {t('mh_pc_open_viewer', 'Open the 3D viewer')}
-                </Button>
+                {(threeDFile || !drawing) && (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    size="sm"
+                    disabled={!threeDFile || !threeDFileUrl}
+                    onClick={() => setViewerOpen(true)}
+                  >
+                    {t('mh_pc_open_viewer', 'Open the 3D viewer')}
+                  </Button>
+                )}
+                {drawing && (
+                  <Button variant="outline" className="w-full gap-1.5" size="sm" onClick={() => void downloadDrawing(drawing)}>
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    {t('mh_part_download_drawing', 'Download the drawing')}
+                  </Button>
+                )}
               </CardContent>
             </Card>
 

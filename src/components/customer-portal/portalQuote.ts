@@ -22,6 +22,7 @@
 
 import { vatAmountOf, vatTreatment, type VatTreatment } from '../../../workers/shared/src/business/vat';
 import { docOfPart, isAddedPart, type QualityDoc } from '../../../workers/shared/src/business/quality-docs';
+import { isOwnFlatPattern } from '../../../workers/shared/src/business/request-facts';
 import { partsWithChoice, pricedChoice, quoteSums, requestedLines, roundMoney, surchargePartOf, type ChosenLine, type OfferLine, type QuoteChoice, type QuoteSpeed } from '../../../workers/shared/src/business/quote-options';
 
 export { euCountryCode, vatTreatment, type VatTreatment } from '../../../workers/shared/src/business/vat';
@@ -117,13 +118,13 @@ export function keptValues(part: unknown): Record<string, unknown> {
 }
 
 /**
- * The files of the request a customer sees: all of them, except a DXF our own nesting made from a STEP file (same name,
- * not named by any part). That one is a working file, and older ones can be wrong.
+ * The files of the request a customer sees: all of them, except a DXF our own nesting made from a STEP file (isOwnFlatPattern,
+ * and not named by any part). That one is a working file, and older ones can be wrong.
  */
-export function customerFiles<T extends { file_name: string }>(files: readonly T[], parts: readonly PortalPart[]): T[] {
+export function customerFiles<T extends { file_name: string; file_type?: string | null }>(files: readonly T[], parts: readonly PortalPart[]): T[] {
   const sent = new Set(parts.flatMap((p) => (Array.isArray(p.original_values?.files) ? (p.original_values.files as unknown[]) : [])));
-  const models = new Set(files.filter((f) => /\.(step|stp)$/i.test(f.file_name)).map((f) => f.file_name.replace(/\.[^.]+$/, '')));
-  return files.filter((f) => sent.has(f.file_name) || !/\.dxf$/i.test(f.file_name) || !models.has(f.file_name.replace(/\.[^.]+$/, '')));
+  const names = files.map((f) => f.file_name);
+  return files.filter((f) => sent.has(f.file_name) || !isOwnFlatPattern(f.file_name, f.file_type, names));
 }
 
 /** The parts of a request (parts_details may arrive as JSON text). */

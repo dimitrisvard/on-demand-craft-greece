@@ -43,7 +43,7 @@ describe('create_order_from_quote', () => {
       from_rfq_number: 'RFQ-06122026-4', tenant_id: T1,
       // 30.015 + 20 + 0 + 5 = 55.015 → numeric(10,2); a customer in Greece pays 24% on it
       sale_net: 55.02, sale_vat_rule: 'greek', sale_vat_rate: 0.24, sale_vat_amount: 13.2, total_amount: 68.22,
-      start_date: '2026-12-06T10:00:01+00:00', delivery_date: '2026-12-20T10:00:01+00:00', created_at: '2026-12-06T10:00:01+00:00',
+      start_date: '2026-12-06T10:00:01+00:00', delivery_date: '2027-01-07T12:00:00+00:00', created_at: '2026-12-06T10:00:01+00:00',
     })]);
     expect(w.rows('order_items').map((i) => [i.order_id, i.product_name, i.description, i.quantity, i.unit_price, i.total_price, i.tenant_id])).toEqual([
       [r.order_id, 'Bracket', 'Laser cut', 3, 10.01, 30.02, T1],
@@ -51,6 +51,18 @@ describe('create_order_from_quote', () => {
       [r.order_id, '', '', 0, 0, 0, T1],
     ]);
     expect(w.rows('rfqs', '"id" = ?', RFQ)[0]).toMatchObject({ status: 'approved', updated_at: '2026-12-06T10:00:01+00:00' });
+  });
+
+  it.each([
+    [null, '2027-01-07'], // the 21 working days of the offer, without 25 December, 1 and 6 January
+    ['standard', '2027-01-07'],
+    ['express', '2026-12-24'],
+    ['urgent', '2026-12-15'],
+  ])('the delivery date counts working days: speed %s', async (delivery_speed, day) => {
+    const w = await quoteWorld();
+    await w.update('rfqs', { delivery_speed }, { id: RFQ });
+    await create(w);
+    expect(String(w.rows('orders')[0].delivery_date).slice(0, 10)).toBe(day);
   });
 
   it.each([

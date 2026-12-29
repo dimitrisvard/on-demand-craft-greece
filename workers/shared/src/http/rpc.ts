@@ -76,6 +76,15 @@ export interface OpsCall {
   assistantQuote?: { ipKey: string };
 }
 
+/** What a quote mail knows of the request (OpsApi.quoteLink). language: the stored one of the request; unknown = English. */
+export interface QuoteLinkInput { rfq_number: string; email: string; language: string | null }
+
 export interface OpsApiRpc {
   handle(request: Request, call: OpsCall): Promise<Response>;
+  /**
+   * The portal link for a quote mail (workers/ops/src/mail-out/quote-link.ts), or null = the mail goes out without one.
+   * Called by workers/site/src/api/emails.ts only, after the gate of the action rfq-pdf. A method of its own instead of an
+   * action of handle(), so that no request from outside can ever be routed to it: the answer signs a customer in.
+   */
+  quoteLink?(input: QuoteLinkInput): Promise<string | null>;
 }

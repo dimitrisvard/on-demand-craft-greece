@@ -113,7 +113,8 @@ const StepPartDetails: React.FC<StepComponentProps & { underUpload?: React.React
     const index = uid ? parts.findIndex((p) => p.uid === uid) : position;
     const part = parts[index];
     if (!part) return;
-    const files = sketches ? uniqueNames(chosen, part.files.map((f) => f.name)) : chosen;
+    // Two files of one name in a part would count as one stored file (workers/shared/src/business/request-facts.ts).
+    const files = uniqueNames(chosen, part.files.map((f) => f.name));
     const names = files.map((f) => f.name);
     const next = { ...part, files: [...part.files, ...files], draftFileNames: (part.draftFileNames ?? []).filter((n) => !names.includes(n)) };
     if (!part.process && part.files.length === 0) next.process = suggestProcess(files[0].name);

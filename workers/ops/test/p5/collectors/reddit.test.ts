@@ -196,6 +196,18 @@ describe('parity with the live reddit-collector', () => {
   });
 });
 
+describe('text of a post', () => {
+  it('is stored, matched and announced as plain text, also when it was encoded twice', async () => {
+    const post = { id: 'ent1', title: 'I&#x27;m looking for manufacturer support in Germany &amp; a quote', selftext: 'R&amp;amp;D parts, gap &lt;1 mm.&amp;#x200B;', author: 'user_text', score: 1, num_comments: 0, created_utc: T0 / 1000 - 600, subreddit: 'machining', permalink: '/r/machining/comments/ent1/x/' };
+    const h = portHarness(standardSeed, { machining: { posts: [post] } } as never);
+    await runPort(h, 1);
+    expect(leadRows(h.db)).toMatchObject([{ title: "I'm looking for manufacturer support in Germany & a quote", body: 'R&D parts, gap <1 mm.' }]);
+    const text = (JSON.parse(h.telegram[0].body) as { text: string }).text;
+    expect(text).toContain("I'm looking for manufacturer support in Germany & a quote");
+    expect(text).toContain('"R&D parts, gap <1 mm."');
+  });
+});
+
 describe('D-14: a row that already exists never alerts and is not counted', () => {
   const existing: Seed = (db) => {
     standardSeed(db);

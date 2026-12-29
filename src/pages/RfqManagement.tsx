@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { RFQ, RfqItem } from "@/types/customer";
+import { britishMetal, materialOfValues } from '../../workers/shared/src/business/part-text';
 import { docOfPart } from '../../workers/shared/src/business/quality-docs';
 import { Database } from '@/integrations/supabase/types';
 import { getSignedUrl } from '@/utils/awsS3Storage';
@@ -35,6 +36,9 @@ import {
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import type { PartThumbnail3DMetrics } from '@/components/shared/PartThumbnail3D';
 const is3DFile = (name: string) => /\.(stl|obj|glb|gltf|step|stp)$/i.test(name);
+
+/** Family and grade in one line and in our spelling; the part card of the request shows the same words. */
+const shownMaterial = (part: any): string => materialOfValues(part?.original_values ?? {}) ?? britishMetal(part?.material ?? '');
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -621,8 +625,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
     const rfqThumb = rfqThumbnails[rfq.id];
     // Get material from first part for weight calculation
     const firstPart = (rfq.parts_details || [])[0] as any;
-    const firstOv = firstPart?.original_values || {};
-    const rfqMaterial = firstOv.materialSubtypeLabel || firstOv.materialLabel || firstOv.material || firstPart?.material || '';
+    const rfqMaterial = shownMaterial(firstPart);
     const rfqVolume = rfqVolumes[rfq.id];
     const rfqWeight = rfqVolume && rfqMaterial ? calculateWeight(rfqVolume, rfqMaterial) : null;
 
@@ -793,7 +796,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
             const currentIdx = partIndexes[rfq.id] || 0;
             const part = pd[currentIdx] as any;
             const ov = part?.original_values || {};
-            const material = ov.materialSubtypeLabel || ov.materialLabel || ov.material || part?.material || '';
+            const material = shownMaterial(part);
             const process = ov.processLabel || ov.process || part?.process || '';
             const thickness = ov.thickness || part?.thickness || '';
             const surfaceTreatment = ov.surfaceTreatmentLabel || ov.surfaceTreatment || '';
@@ -840,7 +843,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                       {material && <span><Layers className="h-3 w-3 inline mr-0.5" aria-hidden="true" />{material}</span>}
                       {process && <span>{process}</span>}
                       {thickness && <span>t: {thickness}mm</span>}
-                      {part?.quantity > 1 && <span>Qty: {part.quantity}</span>}
+                      {part?.quantity > 0 && <span>Qty: {part.quantity}</span>}
                       {part?.dimensions && <span>{part.dimensions.x?.toFixed(1)}x{part.dimensions.y?.toFixed(1)}x{part.dimensions.z?.toFixed(1)}mm</span>}
                       {estWeight != null && estWeight > 0 && <span><Weight className="h-3 w-3 inline mr-0.5" />{formatWeight(estWeight)}</span>}
                     </div>
@@ -893,8 +896,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
     const orderThumb = order.rfq_id ? rfqThumbnails[order.rfq_id] : null;
     const orderFirstPart = partsDetails[0] as any;
-    const orderFirstOv = orderFirstPart?.original_values || {};
-    const orderMaterial = orderFirstOv.materialSubtypeLabel || orderFirstOv.materialLabel || orderFirstOv.material || orderFirstPart?.material || '';
+    const orderMaterial = shownMaterial(orderFirstPart);
     const orderRfqId = order.rfq_id || order.id;
     const orderVolume = rfqVolumes[orderRfqId];
     const orderWeight = orderVolume && orderMaterial ? calculateWeight(orderVolume, orderMaterial) : null;
@@ -1059,7 +1061,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
             const currentIdx = partIndexes[order.id] || 0;
             const part = pd[currentIdx] as any;
             const ov = part?.original_values || {};
-            const material = ov.materialSubtypeLabel || ov.materialLabel || ov.material || part?.material || '';
+            const material = shownMaterial(part);
             const process = ov.processLabel || ov.process || part?.process || '';
             const thickness = ov.thickness || part?.thickness || '';
             const surfaceTreatment = ov.surfaceTreatmentLabel || ov.surfaceTreatment || '';
@@ -1103,7 +1105,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                       {material && <span><Layers className="h-3 w-3 inline mr-0.5" aria-hidden="true" />{material}</span>}
                       {process && <span>{process}</span>}
                       {thickness && <span>t: {thickness}mm</span>}
-                      {part?.quantity > 1 && <span>Qty: {part.quantity}</span>}
+                      {part?.quantity > 0 && <span>Qty: {part.quantity}</span>}
                       {part?.dimensions && <span>{part.dimensions.x?.toFixed(1)}x{part.dimensions.y?.toFixed(1)}x{part.dimensions.z?.toFixed(1)}mm</span>}
                       {estWeight != null && estWeight > 0 && <span><Weight className="h-3 w-3 inline mr-0.5" />{formatWeight(estWeight)}</span>}
                     </div>

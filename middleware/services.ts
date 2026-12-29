@@ -25,7 +25,7 @@ export const SERVICES: Record<ServiceId, EdgeService> = {
     capabilities: [
       'Precision machining with tolerances as tight as ±0.01mm',
       '3-axis, 4-axis, and 5-axis capabilities',
-      'Materials include aluminum, steel, copper, plastics, and more',
+      'Materials include aluminium, steel, copper, plastics, and more',
       'Prototype to production quantities',
       'Complex geometries and features',
       'Advanced surface finishes',
@@ -40,7 +40,7 @@ export const SERVICES: Record<ServiceId, EdgeService> = {
       'Laser cutting, punching, and nibbling',
       'CNC press brake bending up to 4m length',
       'MIG, TIG, and spot welding capabilities',
-      'Various metal types including steel, aluminum, and stainless steel',
+      'Various metal types including steel, aluminium, and stainless steel',
       'Surface finishing options including powder coating and plating',
       'Complete assemblies with hardware insertion',
     ],
@@ -79,7 +79,7 @@ export const SERVICES: Record<ServiceId, EdgeService> = {
     translationKey: 'surface-finish',
     seoKeyBase: 'surface_finishes',
     capabilities: [
-      'Anodizing for aluminum parts',
+      'Anodizing for aluminium parts',
       'Powder coating in various colors',
       'Electroplating (zinc, nickel, chrome)',
       'Passivation for stainless steel',

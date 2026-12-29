@@ -16,6 +16,7 @@ import SectionRenderer, { SectionBody } from './SectionRenderer';
 import { contentHeadMeta, contentPageView, type ContentRowLike, type ViewSection } from '../../../middleware/labels/contentPageLabels';
 import { labelsFor } from '../../../middleware/labels/servicePageLabels';
 import { LANGUAGES, type ContentPageSlug, type Lang } from '../../../middleware/types';
+import PagePlaceholder from '@/components/PagePlaceholder';
 
 
 interface Props {
@@ -38,7 +39,7 @@ const ContentPageLayout: React.FC<Props> = ({ slug, messageSlot, fallbackH1, fal
   const lang = ((LANGUAGES as readonly string[]).includes(currentLanguage) ? currentLanguage : 'en') as Lang;
   const { data, isLoading } = useContentPage(slug);
 
-  if (isLoading) return <ContentSkeleton />;
+  if (isLoading) return <PagePlaceholder><ContentSkeleton /></PagePlaceholder>;
 
   const row = (data ?? null) as (ContentRowLike & { localized_slug?: string | null }) | null;
   const view = contentPageView(slug, row, lang, (k, d) => t(k, d) as string, fallbackH1 ? { fallbackH1 } : {});

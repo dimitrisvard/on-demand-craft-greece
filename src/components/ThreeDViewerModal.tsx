@@ -1,37 +1,22 @@
+// The large 3D viewer: one part file in a window, with its size, volume and surface.
+//
+//   file                         src/lib/viewer3d/loadPart.ts (STEP, STL, OBJ, GLB; read once per visit)
+//   picture, mouse and finger    src/components/shared/PartCanvas.tsx, src/lib/viewer3d/partView.ts
+//
+// The buttons only change what is shown (view, display mode, projection, cut); none of them loads the file again.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import React, { Suspense, useEffect, useState, useMemo, useRef } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Canvas, useThree, useFrame, extend } from '@react-three/fiber';
-import { useGLTF, GizmoHelper, GizmoViewcube, ContactShadows } from '@react-three/drei';
-// @ts-expect-error: no types for TrackballControls
-import { TrackballControls } from 'three/examples/jsm/controls/TrackballControls';
-import { shadedGeometry } from '@/lib/meshNormals';
-import { StudioLight } from '@/components/shared/StudioLight';
-import {
-  BufferGeometry,
-  Float32BufferAttribute,
-  MeshStandardMaterial,
-  EdgesGeometry,
-  LineBasicMaterial,
-  LineSegments,
-  Vector3,
-  Box3,
-  Color,
-  ACESFilmicToneMapping,
-  Group,
-  Plane,
-  DoubleSide,
-  GridHelper,
-} from 'three';
-// @ts-expect-error: no types for OBJLoader
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
-// @ts-expect-error: no types for STLLoader
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
-import { useLoader } from '@react-three/fiber';
-import { EffectComposer, SSAO } from '@react-three/postprocessing';
-import { BlendFunction } from 'postprocessing';
-
-// ── Types ──────────────────────────────────────────────────────────────────────
+import type { TFunction } from 'i18next';
+import { Box, FileText, FlipHorizontal2, Loader2, Maximize, Rotate3d, RotateCcw, SquareSplitHorizontal, type LucideIcon } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import PartCanvas, { usePart } from '@/components/shared/PartCanvas';
+import ViewCube, { type ViewCubeHandle } from '@/components/shared/ViewCube';
+import type { ViewName } from '@/lib/cameraFit';
+import { cn } from '@/lib/utils';
+import { partKind } from '@/lib/viewer3d/loadPart';
+import type { PartModel } from '@/lib/viewer3d/partModel';
+import type { DisplayMode, Frame, PartView, Section } from '@/lib/viewer3d/partView';
 
 interface ThreeDViewerModalProps {
   open: boolean;
@@ -39,905 +24,266 @@ interface ThreeDViewerModalProps {
   fileUrl: string | null;
   fileType: string | null;
   fileName: string | null;
-  glbUrl?: string | null; // Pre-converted GLB URL (Phase 2)
 }
 
-type RenderMode = 'solid' | 'wireframe' | 'xray' | 'wireframe_shaded';
-type ProjectionMode = 'perspective' | 'orthographic';
+// ── Buttons ────────────────────────────────────────────────────────────────────
 
-interface ViewerState {
-  wireframe: boolean;
-  clipping: boolean;
-  renderMode: RenderMode;
-  projection: ProjectionMode;
-  showDimensions: boolean;
-  dimensions: { x: number; y: number; z: number } | null;
-  volume: number | null; // mm³
-  surfaceArea: number | null; // mm²
-}
+const BUTTON = cn(
+  'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-mh-slate transition-colors duration-150 sm:h-10 sm:w-10',
+  'hover:bg-mh-desk hover:text-mh-graphite data-[state=open]:bg-mh-tint data-[state=open]:text-mh-teal aria-pressed:bg-mh-tint aria-pressed:text-mh-teal',
+);
+const PANEL = cn('border border-mh-rule bg-white/95 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.35)] backdrop-blur-sm');
 
-// ── File type helpers ──────────────────────────────────────────────────────────
+/** Converging lines for the perspective picture, parallel ones for the orthographic one. */
+const ProjectionIcon = ({ orthographic }: { orthographic: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" aria-hidden="true">
+    {orthographic ? <path d="M4 8h12v12H4zM8 4h12v12M4 8l4-4M16 8l4-4M16 20l4-4" /> : <path d="M3 7h13v13H3zM10 4h9v9M3 7l7-3M16 7l3-3M16 20l3-7" />}
+  </svg>
+);
 
-const isSTL = (name: string) => name.toLowerCase().endsWith('.stl');
-const isOBJ = (name: string) => name.toLowerCase().endsWith('.obj');
-const isGLB = (name: string) => name.toLowerCase().endsWith('.glb');
-const isGLTF = (name: string) => name.toLowerCase().endsWith('.gltf');
-const isSTEP = (name: string) => name.toLowerCase().endsWith('.step') || name.toLowerCase().endsWith('.stp');
-const isDXF = (name: string) => name.toLowerCase().endsWith('.dxf');
-
-// ── Materials ──────────────────────────────────────────────────────────────────
-
-// MeshStandardMaterial with environment map — produces the professional "studio"
-// look used by Fusion 360 and OnShape. The environment map provides ambient PBR
-// lighting; metalness/roughness tuned for a brushed-metal/machined-part appearance.
-function createCADMaterial(wireframe = false, renderMode: RenderMode = 'solid') {
-  if (renderMode === 'xray') {
-    return new MeshStandardMaterial({
-      color: new Color('#90caf9'),
-      metalness: 0.0,
-      roughness: 0.8,
-      side: DoubleSide,
-      wireframe: false,
-      flatShading: false,
-      transparent: true,
-      opacity: 0.35,
-      depthWrite: false,
-      envMapIntensity: 0.4,
-    });
-  }
-  return new MeshStandardMaterial({
-    color: new Color('#546e7a'),
-    metalness: 0.15,
-    roughness: 0.55,
-    side: DoubleSide,
-    wireframe: wireframe || renderMode === 'wireframe',
-    flatShading: false,
-    envMapIntensity: 0.8,
-  });
-}
-
-function createEdgeMaterial() {
-  return new LineBasicMaterial({
-    color: new Color('#263238'),
-    transparent: true,
-    opacity: 0.3,
-    depthTest: true,
-  });
-}
-
-// ── OCCT WASM loader ──────────────────────────────────────────────────────────
-
-let occtPromise: Promise<any> | null = null;
-function loadOcct() {
-  if (!occtPromise) {
-    occtPromise = new Promise((resolve, reject) => {
-      if ((window as any).occtimportjs) {
-        resolve((window as any).occtimportjs());
-        return;
-      }
-      const existingScript = document.querySelector('script[src="/occt-import-js.js"]');
-      if (existingScript) {
-        const check = setInterval(() => {
-          if ((window as any).occtimportjs) { clearInterval(check); resolve((window as any).occtimportjs()); }
-        }, 50);
-        setTimeout(() => { clearInterval(check); reject(new Error('occt-import-js timeout')); }, 10000);
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = '/occt-import-js.js';
-      script.onload = () => {
-        const check = setInterval(() => {
-          if ((window as any).occtimportjs) { clearInterval(check); resolve((window as any).occtimportjs()); }
-        }, 50);
-        setTimeout(() => { clearInterval(check); reject(new Error('occt-import-js timeout')); }, 10000);
-      };
-      script.onerror = () => reject(new Error('occt-import-js.js did not load')); // i18n-ignore (logged, not shown)
-      document.body.appendChild(script);
-    });
-  }
-  return occtPromise;
-}
-
-// ── Register TrackballControls ─────────────────────────────────────────────────
-
-extend({ TrackballControls });
-
-// ── Scene internals ────────────────────────────────────────────────────────────
-
-function FreeControls({ targetRef }: { targetRef: React.MutableRefObject<Vector3> }) {
-  const { camera, gl } = useThree();
-  const controlsRef = useRef<any>(null);
-
-  useEffect(() => {
-    const controls = new TrackballControls(camera, gl.domElement);
-    controls.rotateSpeed = 2.5;
-    controls.zoomSpeed = 1.2;
-    controls.panSpeed = 0.8;
-    controls.dynamicDampingFactor = 0.12;
-    controls.noPan = false;
-    controls.noZoom = false;
-    controls.noRotate = false;
-    controls.minDistance = 0.01;
-    controls.maxDistance = 50000;
-    controls.target.copy(targetRef.current);
-    controlsRef.current = controls;
-    return () => controls.dispose();
-  }, [camera, gl, targetRef]);
-
-  useFrame(() => { controlsRef.current?.update(); });
-  return null;
-}
-
-function AutoFrame({ children, onReady }: {
-  children: React.ReactNode;
-  onReady?: (info: { size: number; center: Vector3; dims: Vector3; volume: number; surfaceArea: number }) => void;
-}) {
-  const groupRef = useRef<Group>(null);
-  const { camera } = useThree();
-  const done = useRef(false);
-
-  useFrame(() => {
-    if (done.current || !groupRef.current) return;
-    const box = new Box3().setFromObject(groupRef.current);
-    if (box.isEmpty()) return;
-    done.current = true;
-
-    const size = box.getSize(new Vector3());
-    const center = box.getCenter(new Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z);
-
-    groupRef.current.position.set(-center.x, -center.y, -center.z);
-
-    const dist = maxDim * 1.8;
-    camera.position.set(dist * 0.65, dist * 0.5, dist * 0.65);
-    camera.lookAt(0, 0, 0);
-    camera.updateProjectionMatrix();
-
-    // Calculate volume and surface area from all meshes in the scene
-    let totalVolume = 0;
-    let totalSurfaceArea = 0;
-    groupRef.current.traverse((child: any) => {
-      if (child.isMesh && child.geometry) {
-        const geo = child.geometry;
-        const pos = geo.getAttribute('position');
-        if (!pos) return;
-        const idx = geo.getIndex();
-        const v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3();
-        const e1 = new Vector3(), e2 = new Vector3(), cr = new Vector3();
-        const count = idx ? idx.count : pos.count;
-        for (let i = 0; i < count; i += 3) {
-          const a = idx ? idx.getX(i) : i;
-          const b = idx ? idx.getX(i + 1) : i + 1;
-          const c = idx ? idx.getX(i + 2) : i + 2;
-          v0.fromBufferAttribute(pos, a);
-          v1.fromBufferAttribute(pos, b);
-          v2.fromBufferAttribute(pos, c);
-          // Signed volume of triangle
-          totalVolume += (v0.x * (v1.y * v2.z - v1.z * v2.y) + v0.y * (v1.z * v2.x - v1.x * v2.z) + v0.z * (v1.x * v2.y - v1.y * v2.x)) / 6.0;
-          // Surface area
-          e1.subVectors(v1, v0);
-          e2.subVectors(v2, v0);
-          cr.crossVectors(e1, e2);
-          totalSurfaceArea += cr.length() * 0.5;
-        }
-      }
-    });
-
-    onReady?.({ size: maxDim, center: new Vector3(0, size.y * 0.35, 0), dims: size, volume: Math.abs(totalVolume), surfaceArea: totalSurfaceArea });
-  });
-
-  return <group ref={groupRef}>{children}</group>;
-}
-
-// Line-based grid — renders behind everything via renderOrder, no shader bleeding
-function SimpleGrid({ modelSize }: { modelSize: number }) {
-  const gridRef = useRef<any>(null);
-
-  const grid = useMemo(() => {
-    const gridSize = modelSize * 4;
-    const divisions = 20;
-    const g = new GridHelper(gridSize, divisions, '#a0a8b0', '#d0d4d8');
-    g.renderOrder = -1;
-    g.material.forEach ? g.material.forEach((m: any) => { m.depthWrite = false; }) : ((g.material as any).depthWrite = false);
-    return g;
-  }, [modelSize]);
-
-  return <primitive ref={gridRef} object={grid} position={[0, 0, 0]} />;
-}
-
-// CAD mesh with edge lines
-function CADMesh({ geometry, wireframe, clippingPlanes }: {
-  geometry: BufferGeometry;
-  wireframe: boolean;
-  clippingPlanes?: Plane[];
-}) {
-  const edges = useMemo(() => new EdgesGeometry(geometry, 20), [geometry]);
-
-  const material = useMemo(() => {
-    const mat = createCADMaterial(wireframe);
-    if (clippingPlanes?.length) mat.clippingPlanes = clippingPlanes;
-    return mat;
-  }, [wireframe, clippingPlanes]);
-
-  const edgeMat = useMemo(() => {
-    const mat = createEdgeMaterial();
-    if (clippingPlanes?.length) mat.clippingPlanes = clippingPlanes;
-    return mat;
-  }, [clippingPlanes]);
-
+function ToolButton({ icon: Icon, label, pressed, onClick, children }: { icon?: LucideIcon; label: string; pressed?: boolean; onClick: () => void; children?: ReactNode }) {
   return (
-    <group>
-      <mesh geometry={geometry}>
-        <primitive object={material} attach="material" />
-      </mesh>
-      {!wireframe && (
-        <lineSegments geometry={edges}>
-          <primitive object={edgeMat} attach="material" />
-        </lineSegments>
-      )}
-    </group>
-  );
-}
-
-function applyCADMaterialToObj(obj: any, wireframe: boolean, clippingPlanes?: Plane[]) {
-  obj.traverse((child: any) => {
-    if (child.isMesh) {
-      const mat = createCADMaterial(wireframe);
-      if (clippingPlanes?.length) mat.clippingPlanes = clippingPlanes;
-      child.material = mat;
-      if (!wireframe) {
-        const edgesGeo = new EdgesGeometry(child.geometry, 20);
-        const edgeMat = createEdgeMaterial();
-        if (clippingPlanes?.length) edgeMat.clippingPlanes = clippingPlanes;
-        child.add(new LineSegments(edgesGeo, edgeMat));
-      }
-    }
-  });
-}
-
-// ── Model components ───────────────────────────────────────────────────────────
-
-function STLModel({ url, wireframe, clippingPlanes }: { url: string; wireframe: boolean; clippingPlanes?: Plane[] }) {
-  const geometry = useLoader(STLLoader, url);
-  const smooth = useMemo(() => shadedGeometry(geometry), [geometry]);
-  return <CADMesh geometry={smooth} wireframe={wireframe} clippingPlanes={clippingPlanes} />;
-}
-
-function OBJModel({ url, wireframe, clippingPlanes }: { url: string; wireframe: boolean; clippingPlanes?: Plane[] }) {
-  const obj = useLoader(OBJLoader, url);
-  useMemo(() => applyCADMaterialToObj(obj, wireframe, clippingPlanes), [obj, wireframe, clippingPlanes]);
-  return <primitive object={obj} />;
-}
-
-function GLTFModel({ url, wireframe, clippingPlanes }: { url: string; wireframe: boolean; clippingPlanes?: Plane[] }) {
-  const { scene } = useGLTF(url);
-  useMemo(() => applyCADMaterialToObj(scene, wireframe, clippingPlanes), [scene, wireframe, clippingPlanes]);
-  return <primitive object={scene} />;
-}
-
-// ── Toolbar ────────────────────────────────────────────────────────────────────
-
-const toolbarStyle: React.CSSProperties = {
-  position: 'absolute',
-  left: 10,
-  top: '50%',
-  transform: 'translateY(-50%)',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 4,
-  background: 'rgba(15, 23, 42, 0.82)',
-  backdropFilter: 'blur(8px)',
-  borderRadius: 8,
-  padding: '6px 5px',
-  zIndex: 20,
-  boxShadow: '0 2px 12px rgba(0,0,0,0.18)',
-};
-
-const btnBase: React.CSSProperties = {
-  width: 34,
-  height: 34,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  background: 'transparent',
-  border: 'none',
-  borderRadius: 6,
-  color: '#d1d5db',
-  cursor: 'pointer',
-  fontSize: 16,
-};
-
-function ToolBtn({ active, onClick, title, children }: {
-  active?: boolean; onClick: () => void; title: string; children: React.ReactNode;
-}) {
-  return (
-    <button
-      style={{ ...btnBase, ...(active ? { background: 'rgba(56,189,248,0.25)', color: '#38BDF8' } : {}) }}
-      onClick={onClick}
-      title={title}
-      onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
-      onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent'; }}
-    >
-      {children}
+    <button type="button" className={BUTTON} title={label} aria-label={label} aria-pressed={pressed} onClick={onClick}>
+      {Icon ? <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" /> : children}
     </button>
   );
 }
 
-function ViewerToolbar({ state, onStateChange, onResetView, onSetViewPreset }: {
-  state: ViewerState;
-  onStateChange: (s: Partial<ViewerState>) => void;
-  onResetView: () => void;
-  onSetViewPreset: (preset: string) => void;
-}) {
-  const { t } = useTranslation();
-  const [showViewMenu, setShowViewMenu] = useState(false);
-  const [showRenderMenu, setShowRenderMenu] = useState(false);
-
+function ToolMenu({ icon: Icon, label, layout, children }: { icon: LucideIcon; label: string; layout: Layout; children: ReactNode }) {
+  // After a choice with the mouse the focus does not go back to the button: it would get the mark of the keyboard.
+  const mouse = useRef(false);
   return (
-    <div style={toolbarStyle}>
-      {/* Reset View */}
-      <ToolBtn onClick={onResetView} title={t('mh_3d_reset', 'Reset the view')}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-      </ToolBtn>
-      {/* Fit to Screen */}
-      <ToolBtn onClick={onResetView} title={t('mh_3d_fit', 'Fit to the window')}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
-      </ToolBtn>
-
-      <div style={{ height: 1, background: 'rgba(255,255,255,0.1)', margin: '2px 4px' }} />
-
-      {/* View Presets */}
-      <div style={{ position: 'relative' }}>
-        <ToolBtn onClick={() => { setShowViewMenu(!showViewMenu); setShowRenderMenu(false); }} title={t('mh_3d_views', 'Standard views')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        </ToolBtn>
-        {showViewMenu && (
-          <div style={{
-            position: 'absolute', left: 42, top: -10, background: 'rgba(15, 23, 42, 0.95)',
-            borderRadius: 8, padding: 8, zIndex: 30, minWidth: 140, boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
-          }}>
-            <div style={{ fontSize: 11, color: '#9ca3af', padding: '2px 8px', marginBottom: 4 }}>{t('mh_3d_views', 'Standard views')}</div>
-            {([
-              ['front', t('mh_3d_view_front', 'Front')],
-              ['back', t('mh_3d_view_back', 'Back')],
-              ['top', t('mh_3d_view_top', 'Top')],
-              ['bottom', t('mh_3d_view_bottom', 'Bottom')],
-              ['left', t('mh_3d_view_left', 'Left')],
-              ['right', t('mh_3d_view_right', 'Right')],
-              ['isometric', t('mh_3d_view_iso', 'Isometric')],
-            ] as [string, string][]).map(([preset, v]) => (
-              <button key={preset} onClick={() => { onSetViewPreset(preset); setShowViewMenu(false); }}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '5px 8px', background: 'transparent', border: 'none', color: '#d1d5db', fontSize: 12, cursor: 'pointer', borderRadius: 4 }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >{v}</button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Render Mode */}
-      <div style={{ position: 'relative' }}>
-        <ToolBtn onClick={() => { setShowRenderMenu(!showRenderMenu); setShowViewMenu(false); }} title={t('mh_3d_render', 'Display mode')}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-        </ToolBtn>
-        {showRenderMenu && (
-          <div style={{
-            position: 'absolute', left: 42, top: -10, background: 'rgba(15, 23, 42, 0.95)',
-            borderRadius: 8, padding: 8, zIndex: 30, minWidth: 160, boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
-          }}>
-            <div style={{ fontSize: 11, color: '#9ca3af', padding: '2px 8px', marginBottom: 4 }}>{t('mh_3d_render', 'Display mode')}</div>
-            {([
-              ['solid', t('mh_3d_mode_solid', 'Solid')],
-              ['wireframe', t('mh_3d_mode_wire', 'Wireframe')],
-              ['xray', t('mh_3d_mode_xray', 'Transparent')],
-              ['wireframe_shaded', t('mh_3d_mode_wire_shaded', 'Shaded with edges')],
-            ] as [RenderMode, string][]).map(([mode, label]) => (
-              <button key={mode} onClick={() => {
-                onStateChange({ renderMode: mode, wireframe: mode === 'wireframe' || mode === 'wireframe_shaded' });
-                setShowRenderMenu(false);
-              }}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 6, width: '100%', textAlign: 'left', padding: '5px 8px',
-                  background: state.renderMode === mode ? 'rgba(56,189,248,0.2)' : 'transparent',
-                  border: 'none', color: state.renderMode === mode ? '#38BDF8' : '#d1d5db', fontSize: 12, cursor: 'pointer', borderRadius: 4,
-                }}
-                onMouseEnter={e => { if (state.renderMode !== mode) e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
-                onMouseLeave={e => { if (state.renderMode !== mode) e.currentTarget.style.background = 'transparent'; }}
-              >
-                {state.renderMode === mode && <span style={{ fontSize: 10 }}>&#10003;</span>}
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div style={{ height: 1, background: 'rgba(255,255,255,0.1)', margin: '2px 4px' }} />
-
-      {/* Cross Section */}
-      <ToolBtn active={state.clipping} onClick={() => onStateChange({ clipping: !state.clipping })} title={t('mh_3d_section', 'Section view')}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.12 8.12 17 17"/><path d="M16 2l6 6"/><path d="M2 16l6 6"/></svg>
-      </ToolBtn>
-
-      {/* Projection Toggle */}
-      <ToolBtn active={state.projection === 'orthographic'} onClick={() => onStateChange({ projection: state.projection === 'perspective' ? 'orthographic' : 'perspective' })} title={state.projection === 'perspective' ? t('mh_3d_to_ortho', 'Switch to orthographic view') : t('mh_3d_to_persp', 'Switch to perspective view')}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18"/></svg>
-      </ToolBtn>
-    </div>
+    <DropdownMenu modal={false} onOpenChange={(open) => { if (open) mouse.current = false; }}>
+      <DropdownMenuTrigger className={BUTTON} title={label} aria-label={label}>
+        <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side={layout === 'under' ? 'top' : 'right'} align={layout === 'under' ? 'center' : 'start'} sideOffset={10} collisionPadding={8} className="max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[180px] overflow-y-auto" onPointerDown={() => { mouse.current = true; }} onCloseAutoFocus={(e) => { if (mouse.current) e.preventDefault(); }}>
+        {children}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-// ── Clipping ───────────────────────────────────────────────────────────────────
+// ── Section view ───────────────────────────────────────────────────────────────
 
-function ClipPlaneHelper({ plane, size }: { plane: Plane; size: number }) {
-  return (
-    <mesh position={[0, plane.constant * -plane.normal.y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[size * 2, size * 2]} />
-      <meshBasicMaterial color="#ef4444" transparent opacity={0.06} side={DoubleSide} depthWrite={false} />
-    </mesh>
-  );
-}
+const AXES = [0, 1, 2] as const;
 
-function EnableClipping({ enabled }: { enabled: boolean }) {
-  const { gl } = useThree();
-  useEffect(() => { gl.localClippingEnabled = enabled; }, [gl, enabled]);
-  return null;
-}
-
-// ── Main scene ─────────────────────────────────────────────────────────────────
-
-// Camera preset positions
-function getCameraPreset(preset: string, size: number): [number, number, number] {
-  const d = size * 2;
-  switch (preset) {
-    case 'front': return [0, 0, d];
-    case 'back': return [0, 0, -d];
-    case 'top': return [0, d, 0.01];
-    case 'bottom': return [0, -d, 0.01];
-    case 'left': return [-d, 0, 0];
-    case 'right': return [d, 0, 0];
-    case 'isometric': default: return [d * 0.65, d * 0.5, d * 0.65];
-  }
-}
-
-function CameraPresetApplier({ preset, modelSize, center }: { preset: string | null; modelSize: number; center: Vector3 }) {
-  const { camera } = useThree();
-  const appliedPreset = useRef<string | null>(null);
-  useEffect(() => {
-    if (preset && preset !== appliedPreset.current) {
-      const pos = getCameraPreset(preset, modelSize);
-      camera.position.set(...pos);
-      camera.lookAt(center);
-      camera.updateProjectionMatrix();
-      appliedPreset.current = preset;
-    }
-  }, [preset, modelSize, center, camera]);
-  return null;
-}
-
-function ProjectionSwitcher({ projection }: { projection: ProjectionMode }) {
-  const { camera, set, size } = useThree();
-  useEffect(() => {
-    if (projection === 'orthographic' && camera.type !== 'OrthographicCamera') {
-      // Note: R3F handles camera type at Canvas level; this is a visual indicator only
-      // Full orthographic switching would require Canvas-level camera prop changes
-    }
-  }, [projection, camera, set, size]);
-  return null;
-}
-
-function ViewerScene({ children, state, onStateChange, onResetView, initialView }: {
-  children: React.ReactNode;
-  state: ViewerState;
-  onStateChange: (s: Partial<ViewerState>) => void;
-  onResetView: () => void;
-  initialView?: string;
-}) {
+/** `twoRows`: the slider has a row of its own. */
+function SectionPanel({ section, model, view, twoRows, onChange }: { section: Section; model: PartModel; view: PartView | null; twoRows: boolean; onChange: (s: Section) => void }) {
   const { t } = useTranslation();
-  const [bounds, setBounds] = useState<{ size: number; center: Vector3; dims: Vector3 } | null>(null);
-  const targetRef = useRef(new Vector3(0, 0, 0));
-  const [viewPreset, setViewPreset] = useState<string | null>(initialView || null);
-  const initialViewApplied = useRef(false);
-
-  const clippingPlanes = useMemo(() => {
-    if (!state.clipping || !bounds) return undefined;
-    return [new Plane(new Vector3(0, -1, 0), bounds.dims.y * 0.5)];
-  }, [state.clipping, bounds]);
-
-  const handleReady = (info: { size: number; center: Vector3; dims: Vector3; volume: number; surfaceArea: number }) => {
-    setBounds(info);
-    targetRef.current.copy(info.center);
-    onStateChange({
-      dimensions: { x: info.dims.x, y: info.dims.y, z: info.dims.z },
-      volume: info.volume,
-      surfaceArea: info.surfaceArea,
-    });
-    // Apply initial view preset (e.g. 'top' for DXF) once bounds are known
-    if (initialView && !initialViewApplied.current) {
-      initialViewApplied.current = true;
-      setViewPreset(initialView);
-    }
-  };
-
-  const enhancedChildren = React.Children.map(children, (child) => {
-    if (React.isValidElement(child)) {
-      return React.cloneElement(child as React.ReactElement<any>, {
-        wireframe: state.wireframe || state.renderMode === 'wireframe' || state.renderMode === 'wireframe_shaded',
-        clippingPlanes,
-        renderMode: state.renderMode,
-      });
-    }
-    return child;
-  });
-
+  const mm = (section.at * model.size[section.axis]).toFixed(1);
   return (
-    <div style={{ height: 560, borderRadius: 8, overflow: 'hidden', position: 'relative', background: 'radial-gradient(ellipse at 50% 40%, #F8FAFC 0%, #E2E8F0 100%)' }}>
-      <ViewerToolbar
-        state={state}
-        onStateChange={onStateChange}
-        onResetView={onResetView}
-        onSetViewPreset={(p) => setViewPreset(p)}
+    <div className={`pointer-events-auto flex w-full max-w-[560px] items-center justify-between gap-x-3 rounded-[10px] px-3 py-1.5 ${twoRows ? 'flex-wrap' : ''} ${PANEL}`}>
+      <div role="radiogroup" aria-label={t('mh_3d_section_axis', 'Direction of the cut')} className="flex shrink-0 rounded-[8px] bg-mh-desk p-0.5">
+        {AXES.map((axis) => (
+          <label key={axis} className="relative cursor-pointer">
+            <input
+              type="radio"
+              name="mh-section-axis"
+              checked={section.axis === axis}
+              onChange={() => onChange({ axis, at: 0.5, flip: view?.facingFlip(axis) ?? false })}
+              className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            />
+            <span className="flex h-9 w-10 items-center justify-center rounded-[6px] font-mono text-[14px] font-semibold text-mh-muted peer-checked:bg-white peer-checked:text-mh-teal peer-checked:shadow-sm peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-mh-teal">
+              {'XYZ'[axis]}
+            </span>
+          </label>
+        ))}
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={1000}
+        value={Math.round(section.at * 1000)}
+        onChange={(e) => onChange({ ...section, at: Number(e.target.value) / 1000 })}
+        aria-label={t('mh_3d_section_position', 'Position of the cut')}
+        aria-valuetext={`${mm} mm`}
+        className={`h-11 cursor-pointer accent-mh-teal ${twoRows ? 'order-last w-full' : 'w-auto min-w-[110px] flex-1'}`}
       />
-
-      {/* Dimensions display at bottom */}
-      {state.dimensions && (
-        <div style={{
-          position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(15, 23, 42, 0.82)', backdropFilter: 'blur(8px)',
-          borderRadius: 6, padding: '4px 12px', zIndex: 20, color: '#d1d5db', fontSize: 12,
-          fontFamily: 'monospace', whiteSpace: 'nowrap',
-        }}>
-          {state.dimensions.x.toFixed(1)} x {state.dimensions.y.toFixed(1)} x {state.dimensions.z.toFixed(1)} mm
-          <span style={{ color: '#6b7280', marginLeft: 8 }}>|</span>
-          <span style={{ marginLeft: 8 }}>
-            {(state.dimensions.x / 25.4).toFixed(3)} x {(state.dimensions.y / 25.4).toFixed(3)} x {(state.dimensions.z / 25.4).toFixed(3)} in
-          </span>
-          {state.volume != null && state.volume > 0 && (
-            <>
-              <span style={{ color: '#6b7280', marginLeft: 8 }}>|</span>
-              <span style={{ marginLeft: 8 }}>
-                {t('mh_3d_volume_short', 'Vol.')} {state.volume >= 1000 ? `${(state.volume / 1000).toFixed(2)} cm³` : `${state.volume.toFixed(1)} mm³`}
-              </span>
-            </>
-          )}
-          {state.surfaceArea != null && state.surfaceArea > 0 && (
-            <>
-              <span style={{ color: '#6b7280', marginLeft: 8 }}>|</span>
-              <span style={{ marginLeft: 8 }}>
-                {t('mh_3d_area_short', 'Area')} {state.surfaceArea >= 100 ? `${(state.surfaceArea / 100).toFixed(2)} cm²` : `${state.surfaceArea.toFixed(1)} mm²`}
-              </span>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Render mode indicator */}
-      {state.renderMode !== 'solid' && (
-        <div style={{
-          position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(56,189,248,0.2)', borderRadius: 4, padding: '2px 10px',
-          zIndex: 20, color: '#38BDF8', fontSize: 11, fontWeight: 500,
-        }}>
-          {state.renderMode === 'wireframe' ? t('mh_3d_mode_wire', 'Wireframe') : state.renderMode === 'xray' ? t('mh_3d_mode_xray', 'Transparent') : t('mh_3d_mode_wire_shaded', 'Shaded with edges')}
-        </div>
-      )}
-
-      <Canvas
-        camera={{ position: [0, 0, 100], fov: 45, near: 0.001, far: 100000 }}
-        style={{ height: 560 }}
-        dpr={[1.5, 2]}
-        gl={{
-          antialias: true,
-          alpha: true,
-          powerPreference: 'high-performance',
-          toneMapping: ACESFilmicToneMapping,
-          toneMappingExposure: 1.0,
-          outputColorSpace: 'srgb',
-        }}
-      >
-        <EnableClipping enabled={state.clipping} />
-
-        {/* Environment map for PBR studio lighting */}
-        <StudioLight intensity={1.2} />
-
-        {/* 3-point lighting: key + fill + rim */}
-        <ambientLight intensity={0.2} />
-        <directionalLight position={[10, 15, 8]} intensity={0.7} color={new Color('#fff8f0')} />
-        <directionalLight position={[-8, 5, -3]} intensity={0.35} color={new Color('#e8f0ff')} />
-        <directionalLight position={[-2, -3, -10]} intensity={0.3} color={new Color('#e0e8ff')} />
-
-        <Suspense fallback={null}>
-          <AutoFrame onReady={handleReady}>
-            {enhancedChildren}
-          </AutoFrame>
-        </Suspense>
-
-        {bounds && <SimpleGrid modelSize={bounds.size} />}
-
-        {bounds && (
-          <ContactShadows
-            position={[0, -bounds.dims.y * 0.5, 0]}
-            opacity={0.35}
-            scale={bounds.size * 3}
-            blur={2.5}
-            far={bounds.size * 2}
-            resolution={512}
-            color="#1a1a2e"
-          />
-        )}
-
-        {state.clipping && bounds && clippingPlanes && (
-          <ClipPlaneHelper plane={clippingPlanes[0]} size={bounds.size} />
-        )}
-
-        {bounds && viewPreset && (
-          <CameraPresetApplier preset={viewPreset} modelSize={bounds.size} center={bounds.center} />
-        )}
-
-        <GizmoHelper alignment="top-right" margin={[70, 70]}>
-          <GizmoViewcube
-            color="#e8eaed"
-            strokeColor="#9ca3af"
-            textColor="#374151"
-            opacity={0.92}
-            hoverColor="#bfdbfe"
-          />
-        </GizmoHelper>
-
-        <FreeControls targetRef={targetRef} />
-
-        {/* SSAO for depth perception in crevices and corners */}
-        <EffectComposer multisampling={4}>
-          <SSAO
-            samples={21}
-            radius={0.15}
-            intensity={2.5}
-            luminanceInfluence={0.5}
-            blendFunction={BlendFunction.MULTIPLY}
-          />
-        </EffectComposer>
-      </Canvas>
+      <span className="ml-auto w-[86px] shrink-0 whitespace-nowrap text-right font-mono text-[13px] tabular-nums text-mh-slate">{mm} mm</span>
+      <ToolButton icon={FlipHorizontal2} label={t('mh_3d_section_flip', 'Show the other side')} onClick={() => onChange({ ...section, flip: !section.flip })} />
     </div>
   );
 }
 
-// ── STEP mesh component ────────────────────────────────────────────────────────
+// ── Size, volume, surface ──────────────────────────────────────────────────────
 
-function StepMeshes({ geometries, wireframe, clippingPlanes }: {
-  geometries: BufferGeometry[];
-  wireframe: boolean;
-  clippingPlanes?: Plane[];
-}) {
+function Measures({ model }: { model: PartModel }) {
+  const { t } = useTranslation();
+  const { size, volume, area } = model;
+  // A skin with holes in it encloses no volume, so none is given.
+  const solid = model.closedIndices > 0 && volume > 0;
+  const rows = [
+    `${size.map((v) => v.toFixed(1)).join(' × ')} mm`,
+    `${size.map((v) => (v / 25.4).toFixed(3)).join(' × ')} in`,
+    ...(solid ? [`${t('mh_3d_volume_short', 'Vol.')} ${volume >= 1000 ? `${(volume / 1000).toFixed(2)} cm³` : `${volume.toFixed(1)} mm³`}`] : []),
+    `${t('mh_3d_area_short', 'Area')} ${area >= 100 ? `${(area / 100).toFixed(2)} cm²` : `${area.toFixed(1)} mm²`}`,
+  ];
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-0.5 border-t border-mh-rule px-4 py-2.5 font-mono text-[13px] tabular-nums text-mh-muted">
+      {rows.map((row, i) => <span key={row} className={`whitespace-nowrap ${i === 0 ? 'font-semibold text-mh-graphite' : ''}`}>{row}</span>)}
+    </div>
+  );
+}
+
+// ── The part with its buttons ──────────────────────────────────────────────────
+
+const viewNames = (t: TFunction): Record<ViewName, string> => ({
+  isometric: t('mh_3d_view_iso', 'Isometric'),
+  front: t('mh_3d_view_front', 'Front'),
+  back: t('mh_3d_view_back', 'Back'),
+  left: t('mh_3d_view_left', 'Left'),
+  right: t('mh_3d_view_right', 'Right'),
+  top: t('mh_3d_view_top', 'Top'),
+  bottom: t('mh_3d_view_bottom', 'Bottom'),
+});
+const modeNames = (t: TFunction): Record<DisplayMode, string> => ({
+  edges: t('mh_3d_mode_wire_shaded', 'Shaded with edges'),
+  solid: t('mh_3d_mode_solid', 'Solid'),
+  xray: t('mh_3d_mode_xray', 'Transparent'),
+  wireframe: t('mh_3d_mode_wire', 'Wireframe'),
+});
+
+/**
+ * Where the buttons are: beside the part; under it in a narrow window; in two columns beside it in a low one, such as a
+ * phone held sideways, where one column would reach over the name of the file.
+ */
+type Layout = 'beside' | 'under' | 'low';
+const NARROW = '(max-width: 639px)', LOW = '(max-height: 500px)';
+
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia?.(query).matches ?? false);
+  useEffect(() => {
+    const m = window.matchMedia?.(query);
+    const change = () => setMatches(m.matches);
+    m?.addEventListener('change', change);
+    return () => m?.removeEventListener('change', change);
+  }, [query]);
+  return matches;
+}
+
+function useLayout(): Layout {
+  const narrow = useMedia(NARROW), low = useMedia(LOW);
+  return low ? 'low' : narrow ? 'under' : 'beside';
+}
+
+/** Room for the buttons, the cube and, below, the panel of the section view. */
+const frameOf = (layout: Layout, section: boolean): Frame => ({
+  under: { left: 0, right: 0, top: 84, bottom: section ? 178 : 72 },
+  beside: { left: 60, right: 60, top: 8, bottom: section ? 72 : 8 },
+  low: { left: 96, right: 84, top: 4, bottom: section ? 68 : 4 },
+})[layout];
+
+function Viewer({ model, name, onUnavailable }: { model: PartModel; name: string; onUnavailable: () => void }) {
+  const { t } = useTranslation();
+  const view = useRef<PartView | null>(null);
+  const cube = useRef<ViewCubeHandle>(null);
+  const [mode, setMode] = useState<DisplayMode>('edges');
+  const [orthographic, setOrthographic] = useState(false);
+  const [section, setSection] = useState<Section | null>(null);
+  const layout = useLayout();
+  const under = layout === 'under';
+  // The side that faces the viewer at the front: a cut there shows what is inside at first sight.
+  const firstAxis = model.up === 'z' ? 1 : 2;
+  const views = viewNames(t);
+
+  return (
+    <div className="relative min-h-0 flex-1 bg-[linear-gradient(180deg,#FFFFFF_0%,#F1F5F9_55%,#E2E8F0_100%)]">
+      <PartCanvas ref={view} own model={model} label={t('mh_q_preview_label', '3D preview of {{name}}', { name })} describedBy="mh-3d-keys" mode={mode} section={section} orthographic={orthographic} frame={frameOf(layout, section !== null)} onTurn={(a, e) => cube.current?.turn(a, e)} onUnavailable={onUnavailable} />
+      <p id="mh-3d-keys" className="sr-only">{t('mh_3d_keys', 'Arrow keys turn the part, plus and minus zoom, F fits it to the window.')}</p>
+      <ViewCube ref={cube} up={model.up} labels={views} onLook={(a) => view.current?.lookFrom(a)} className="absolute right-1 top-1 sm:right-3 sm:top-3" />
+
+      <div className={`pointer-events-none absolute flex ${under ? 'inset-x-0 bottom-0 flex-col-reverse items-center gap-2 p-2' : 'inset-0 items-center p-3'}`}>
+        <div role="group" aria-label={t('mh_3d_tools', 'View')} className={`pointer-events-auto shrink-0 rounded-[10px] p-1 ${PANEL} ${{ under: 'flex', beside: 'flex flex-col', low: 'grid grid-flow-col grid-rows-3' }[layout]}`}>
+          <ToolButton icon={Maximize} label={t('mh_3d_fit', 'Fit to the window')} onClick={() => view.current?.fit()} />
+          <ToolButton icon={RotateCcw} label={t('mh_3d_reset', 'Reset the view')} onClick={() => { setSection(null); setMode('edges'); setOrthographic(false); view.current?.reset(); }} />
+          <ToolMenu icon={Rotate3d} label={t('mh_3d_views', 'Standard views')} layout={layout}>
+            {Object.entries(views).map(([v, name]) => <DropdownMenuItem key={v} className="min-h-10 cursor-pointer" onSelect={() => view.current?.look(v as ViewName)}>{name}</DropdownMenuItem>)}
+          </ToolMenu>
+          <ToolMenu icon={Box} label={t('mh_3d_render', 'Display mode')} layout={layout}>
+            <DropdownMenuRadioGroup value={mode} onValueChange={(v) => setMode(v as DisplayMode)}>
+              {Object.entries(modeNames(t)).map(([m, name]) => <DropdownMenuRadioItem key={m} value={m} className="min-h-10 cursor-pointer">{name}</DropdownMenuRadioItem>)}
+            </DropdownMenuRadioGroup>
+          </ToolMenu>
+          <ToolButton icon={SquareSplitHorizontal} label={t('mh_3d_section', 'Section view')} pressed={section !== null} onClick={() => setSection(section ? null : { axis: firstAxis, at: 0.5, flip: view.current?.facingFlip(firstAxis) ?? false })} />
+          <ToolButton label={orthographic ? t('mh_3d_to_persp', 'Switch to perspective view') : t('mh_3d_to_ortho', 'Switch to orthographic view')} onClick={() => setOrthographic(!orthographic)}>
+            <ProjectionIcon orthographic={orthographic} />
+          </ToolButton>
+        </div>
+        {section && (
+          <div className={`flex justify-center ${{ under: 'w-full', beside: 'absolute inset-x-16 bottom-3', low: 'absolute bottom-2 left-[118px] right-3' }[layout]}`}>
+            <SectionPanel section={section} model={model} view={view.current} twoRows={under} onChange={setSection} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Window ─────────────────────────────────────────────────────────────────────
+
+/** What stands in the window instead of a part. */
+function Message({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
+  return (
+    <div className="flex min-h-[240px] flex-1 flex-col items-center justify-center gap-2 bg-mh-desk px-6 py-10 text-center" role="status">
+      <Icon className={`h-8 w-8 text-mh-teal ${Icon === Loader2 ? 'animate-spin' : ''}`} strokeWidth={1.5} aria-hidden="true" />
+      <p className="m-0 text-[15px] font-semibold text-mh-graphite">{title}</p>
+      {text && <p className="m-0 max-w-[420px] text-[14px] text-mh-muted">{text}</p>}
+      {action}
+    </div>
+  );
+}
+
+function PartWindow({ url, name }: { url: string; name: string }) {
+  const { t } = useTranslation();
+  const { model, error, retry } = usePart(url, name);
+  const [unavailable, setUnavailable] = useState(false);
+  if (unavailable) return <Message icon={Box} title={t('mh_3d_no_graphics', 'This browser cannot show 3D graphics.')} />;
+  if (error) {
+    return (
+      <Message
+        icon={FileText}
+        title={t('mh_3d_load_error', 'The file could not be loaded')}
+        text={error === 'read' ? (partKind(name) === 'step' ? t('mh_3d_step_failed', 'The STEP file could not be read.') : t('mh_3d_empty', 'The file contains no geometry.')) : undefined}
+        action={<button type="button" onClick={retry} className="mt-2 inline-flex h-11 cursor-pointer items-center rounded-[8px] bg-mh-action px-5 text-[14px] font-semibold text-white hover:bg-[#075985]">{t('mh_3d_retry', 'Try again')}</button>}
+      />
+    );
+  }
+  if (!model) return <Message icon={Loader2} title={t('mh_3d_loading', 'Loading the file')} text={t('mh_3d_loading_detail', 'Reading the geometry')} />;
   return (
     <>
-      {geometries.map((geom, i) => (
-        <CADMesh key={i} geometry={geom} wireframe={wireframe} clippingPlanes={clippingPlanes} />
-      ))}
+      <Viewer key={url} model={model} name={name} onUnavailable={() => setUnavailable(true)} />
+      <Measures model={model} />
     </>
   );
 }
 
-// ── Status overlay ─────────────────────────────────────────────────────────────
-
-function StatusOverlay({ type, message, detail }: { type: 'loading' | 'error' | 'empty'; message: string; detail?: string }) {
-  return (
-    <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
-      <div style={{ textAlign: 'center', maxWidth: 320 }}>
-        {type === 'loading' && (
-          <div style={{
-            width: 36, height: 36,
-            border: '3px solid #d1d5db', borderTopColor: '#6b7280',
-            borderRadius: '50%',
-            margin: '0 auto 14px',
-            animation: 'viewer-spin 0.8s linear infinite',
-          }} />
-        )}
-        <div style={{
-          fontSize: 14,
-          fontWeight: type === 'error' ? 600 : 500,
-          color: type === 'error' ? '#dc2626' : '#374151',
-        }}>
-          {message}
-        </div>
-        {detail && <div style={{ fontSize: 12, color: '#475569', marginTop: 6 }}>{detail}</div>}
-        <style>{`@keyframes viewer-spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    </div>
-  );
-}
-
-// ── STEP hook ──────────────────────────────────────────────────────────────────
-
-function useStepGeometries(url: string) {
-  const [meshes, setMeshes] = useState<any[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadStep() {
-      setLoading(true);
-      setError(null);
-      try {
-        const occt = await loadOcct();
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`fetch ${response.status}`); // i18n-ignore (logged, not shown)
-        const buffer = await response.arrayBuffer();
-
-        // occt-import-js tessellation params (plain object):
-        // bounding_box_ratio: deflection as fraction of avg bounding box dimension
-        // 0.001 = 0.1% of bbox = smooth on any model size
-        const result = occt.ReadStepFile(new Uint8Array(buffer), {
-          linearDeflection: 0.001,
-          linearDeflectionType: 'bounding_box_ratio',
-        });
-
-        if (!result.success) throw new Error('parse');
-        if (!cancelled) setMeshes(result.meshes || []);
-      } catch (e: any) {
-        if (!cancelled) { console.error('[3d viewer] STEP file', e); setError('failed'); }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    loadStep();
-    return () => { cancelled = true; };
-  }, [url]);
-
-  const geometries = useMemo(() => {
-    return meshes.map((mesh) => {
-      const geom = new BufferGeometry();
-      geom.setAttribute('position', new Float32BufferAttribute(mesh.attributes.position.array, 3));
-      if (mesh.index) {
-        geom.setIndex(Array.from(mesh.index.array));
-      }
-      return shadedGeometry(geom);
-    });
-  }, [meshes]);
-
-  return { geometries, loading, error };
-}
-
-// ── STEP viewer (GLB-first with STEP fallback) ────────────────────────────────
-
-function StepViewer({ url, glbUrl, state, onStateChange, onResetView, initialView }: {
-  url: string;
-  glbUrl?: string | null;
-  state: ViewerState;
-  onStateChange: (s: Partial<ViewerState>) => void;
-  onResetView: () => void;
-  initialView?: string;
-}) {
-  // If pre-converted GLB exists, render it directly (Phase 2 — fast + high quality)
-  if (glbUrl) {
-    return (
-      <ViewerScene state={state} onStateChange={onStateChange} onResetView={onResetView}>
-        <GLTFModel url={glbUrl} wireframe={state.wireframe} />
-      </ViewerScene>
-    );
-  }
-
-  // Otherwise, client-side STEP parsing with Phase 1 quality fixes
-  return <StepViewerClient url={url} state={state} onStateChange={onStateChange} onResetView={onResetView} initialView={initialView} />;
-}
-
-function StepViewerClient({ url, state, onStateChange, onResetView, initialView }: {
-  url: string;
-  state: ViewerState;
-  onStateChange: (s: Partial<ViewerState>) => void;
-  onResetView: () => void;
-  initialView?: string;
-}) {
-  const { geometries, loading, error } = useStepGeometries(url);
+const ThreeDViewerModal = ({ open, onClose, fileUrl, fileName }: ThreeDViewerModalProps) => {
   const { t } = useTranslation();
-
-  if (loading) return <StatusOverlay type="loading" message={t('mh_3d_loading', 'Loading the file')} detail={t('mh_3d_loading_detail', 'Reading the geometry')} />;
-  if (error) return <StatusOverlay type="error" message={t('mh_3d_load_error', 'The file could not be loaded')} detail={t('mh_3d_step_failed', 'The STEP file could not be read.')} />;
-  if (!geometries.length) return <StatusOverlay type="empty" message={t('mh_3d_empty', 'The file contains no geometry.')} />;
-
-  return (
-    <ViewerScene state={state} onStateChange={onStateChange} onResetView={onResetView} initialView={initialView}>
-      <StepMeshes geometries={geometries} wireframe={state.wireframe} />
-    </ViewerScene>
-  );
-}
-
-// ── Main modal ─────────────────────────────────────────────────────────────────
-
-const ThreeDViewerModal: React.FC<ThreeDViewerModalProps> = ({ open, onClose, fileUrl, fileType, fileName, glbUrl }) => {
-  const { t } = useTranslation();
-  const [viewerError, setViewerError] = useState<string | null>(null);
-  const [state, setState] = useState<ViewerState>({ wireframe: false, clipping: false, renderMode: 'solid', projection: 'perspective', showDimensions: true, dimensions: null, volume: null, surfaceArea: null });
-  const [viewKey, setViewKey] = useState(0);
-
-  const handleStateChange = (partial: Partial<ViewerState>) => setState(prev => ({ ...prev, ...partial }));
-  const handleResetView = () => setViewKey(k => k + 1);
-
-  useEffect(() => {
-    setState({ wireframe: false, clipping: false, renderMode: 'solid', projection: 'perspective', showDimensions: true, dimensions: null, volume: null, surfaceArea: null });
-    setViewKey(0);
-    setViewerError(null);
-  }, [fileUrl]);
-
-  let content: React.ReactNode = null;
-
-  if (!fileUrl || !fileName) {
-    content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10, color: '#475569' }}>
-        {t('mh_3d_no_file', 'No file selected.')}
-      </div>
-    );
-  } else if (viewerError) {
-    content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ color: '#dc2626', fontWeight: 600 }}>{t('mh_3d_error', 'The 3D viewer stopped')}</div>
-          <div style={{ fontSize: 13, color: '#6b7280', marginTop: 8, maxWidth: 280 }}>{viewerError}</div>
-          <button
-            onClick={() => { setViewerError(null); handleResetView(); }}
-            style={{ marginTop: 14, padding: '7px 18px', backgroundColor: '#0369A1', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 500, fontSize: 13 }}
-          >
-            {t('mh_3d_retry', 'Try again')}
-          </button>
-        </div>
-      </div>
-    );
-  } else if (isSTEP(fileName)) {
-    content = <StepViewer key={viewKey} url={fileUrl} glbUrl={glbUrl} state={state} onStateChange={handleStateChange} onResetView={handleResetView} />;
-  } else if (isSTL(fileName)) {
-    content = (
-      <ViewerScene key={viewKey} state={state} onStateChange={handleStateChange} onResetView={handleResetView}>
-        <STLModel url={fileUrl} wireframe={state.wireframe} />
-      </ViewerScene>
-    );
-  } else if (isOBJ(fileName)) {
-    content = (
-      <ViewerScene key={viewKey} state={state} onStateChange={handleStateChange} onResetView={handleResetView}>
-        <OBJModel url={fileUrl} wireframe={state.wireframe} />
-      </ViewerScene>
-    );
-  } else if (isGLB(fileName) || isGLTF(fileName)) {
-    content = (
-      <ViewerScene key={viewKey} state={state} onStateChange={handleStateChange} onResetView={handleResetView}>
-        <GLTFModel url={fileUrl} wireframe={state.wireframe} />
-      </ViewerScene>
-    );
-  } else if (isDXF(fileName)) {
-    // DXF files are 2D drawings — show a top-down flat view message
-    content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
-        <div style={{ textAlign: 'center' }}>
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 12px' }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <div style={{ fontSize: 15, color: '#374151', fontWeight: 500 }}>{t('mh_3d_dxf_title', 'DXF drawing')}</div>
-          <div style={{ fontSize: 13, color: '#6b7280', marginTop: 6 }}>{fileName}</div>
-          <div style={{ fontSize: 12, color: '#475569', marginTop: 8, maxWidth: 280, margin: '8px auto 0' }}>
-            {t('mh_3d_dxf_body', 'DXF files are 2D drawings and cannot be shown in the 3D viewer. Upload a STEP or STL file to see the 3D model.')}
-          </div>
-        </div>
-      </div>
-    );
-  } else {
-    content = (
-      <div style={{ height: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', borderRadius: 10 }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 15, color: '#374151' }}>{t('mh_3d_unsupported', 'This file type cannot be shown in 3D.')}</div>
-          <div style={{ fontSize: 12, color: '#475569', marginTop: 6 }}>{t('mh_3d_supported', 'Supported: {{formats}}', { formats: 'STL, OBJ, GLB, GLTF, STEP, DXF' })}</div>
-        </div>
-      </div>
-    );
-  }
+  const kind = fileName ? partKind(fileName) : 'other';
+  const shows = Boolean(fileUrl && fileName && kind !== 'dxf' && kind !== 'other');
+  // A phone, upright or held sideways: the whole screen.
+  const whole = useLayout() !== 'beside';
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl rounded-[10px]" style={{ padding: '16px 16px 12px' }}>
-        <DialogHeader style={{ paddingBottom: 6 }}>
-          <DialogTitle style={{ fontSize: 15, fontFamily: 'var(--mh-mono)', fontWeight: 600, color: '#0F172A' }}>{fileName}</DialogTitle>
-          <DialogDescription style={{ fontSize: 12, color: '#475569' }}>
-            {t('mh_3d_help', 'Drag with the left button to rotate, scroll to zoom, drag with the right button to move.')}
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+      <DialogContent
+        className={`flex flex-col gap-0 overflow-hidden p-0 ${!shows ? 'w-[min(94vw,520px)] rounded-[12px]'
+          : whole ? 'h-[100dvh] w-screen max-w-none rounded-none border-0 sm:rounded-none'
+            : 'h-[min(94dvh,1200px)] w-[min(96vw,1800px)] max-w-none sm:rounded-[12px]'}`}
+      >
+        <div className="border-b border-mh-rule py-3 pl-4 pr-14 text-left [@media(max-height:500px)]:py-2.5">
+          <DialogTitle className="m-0 font-mono text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]">{fileName ?? t('mh_pc_preview', '3D preview')}</DialogTitle>
+          {/* On a small screen the room belongs to the part. */}
+          <DialogDescription className={shows ? 'm-0 mt-0.5 text-[13px] leading-snug text-mh-muted [@media(max-height:620px)]:sr-only' : 'sr-only'}>
+            <span className="[@media(pointer:coarse)]:hidden">{t('mh_3d_help', 'Drag with the left button to rotate, scroll to zoom, drag with the right button to move.')}</span>
+            <span className="hidden [@media(pointer:coarse)]:inline">{t('mh_3d_help_touch', 'Drag with one finger to rotate, pinch to zoom, drag with two fingers to move.')}</span>
           </DialogDescription>
-        </DialogHeader>
-        {content}
+        </div>
+        {!fileUrl || !fileName ? <Message icon={Box} title={t('mh_3d_no_file', 'No file selected.')} />
+          : shows ? <PartWindow url={fileUrl} name={fileName} />
+            : kind === 'dxf' ? <Message icon={FileText} title={t('mh_3d_dxf_title', 'DXF drawing')} text={t('mh_3d_dxf_body', 'DXF files are 2D drawings and cannot be shown in the 3D viewer. Upload a STEP or STL file to see the 3D model.')} />
+              : <Message icon={Box} title={t('mh_3d_unsupported', 'This file type cannot be shown in 3D.')} text={t('mh_3d_supported', 'Supported: {{formats}}', { formats: 'STL, OBJ, GLB, GLTF, STEP' })} />}
       </DialogContent>
     </Dialog>
   );

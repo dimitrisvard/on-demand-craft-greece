@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Upload } from 'lucide-react';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import { controlClass, describedBy, Field } from '@/components/quote-form/fields';
@@ -34,7 +35,7 @@ export default function DrawingCheckPage({ lang }: { lang: Lang }) {
   const on = flag.on || (!flag.ready && drawingCheckOnPage());
   const text = useDrawingCheckText(on ? lang : null);
   if (flag.ready && !on) return <NotFound />;
-  if (!on || !text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!on || !text) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   return <Check key={lang} lang={lang} text={text} />;
 }
 

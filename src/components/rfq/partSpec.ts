@@ -9,7 +9,7 @@
 //     description holds the specification.
 //   - The customer's own words for the confirmation (original_values.shown) go once process or material change.
 import { materialOptions, surfaceTreatmentOptions, toleranceOptions } from '@/components/quote-form/constants/materialOptions';
-import { materialText } from '../../../workers/shared/src/business/part-text';
+import { britishMetal, materialText } from '../../../workers/shared/src/business/part-text';
 
 export interface PartSpec { process: string; material: string; grade: string; thickness: string; finish: string; tolerance: string }
 export interface SpecPart { description?: string | null; original_values?: Record<string, unknown> | null }
@@ -30,7 +30,11 @@ export const TOLERANCE_OPTIONS: readonly Option[] = toleranceOptions;
 export const gradeOptions = (material: string): readonly Option[] => materialOptions.find((m) => m.value === material)?.subtypes ?? [];
 
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
-const codeOf = (options: readonly Option[], v: string): string => options.find((o) => o.value === v || o.label.toLowerCase() === v.toLowerCase())?.value ?? v;
+/** The code of a stored code or label. Labels stored before 29 December 2026 say "Aluminum"; both spellings are the same label. */
+const codeOf = (options: readonly Option[], v: string): string => {
+  const said = britishMetal(v).toLowerCase();
+  return options.find((o) => o.value === v || britishMetal(o.label).toLowerCase() === said)?.value ?? v;
+};
 const labelOf = (options: readonly Option[], v: string): string => options.find((o) => o.value === v)?.label ?? v;
 
 /** The description line of each field: the label we write, and every label it is found under. */

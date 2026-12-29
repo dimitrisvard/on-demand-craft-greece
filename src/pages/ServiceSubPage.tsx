@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import NotFound from './NotFound';
 import { Breadcrumbs, SectionHeading, SpecTable, InPageNav, FaqList, CtaBand, MhButton, RuledLinks } from '@/design';
@@ -28,7 +29,7 @@ const ServiceSubPage: React.FC = () => {
   const materials = useMaterialsText(lang);
   const route = resolvePageType(lang, pathname.split('/').filter(Boolean).slice(1).map((x) => decodeURIComponent(x)));
   if (!route || route.type !== 'service-sub' || !route.subId) return <NotFound />;
-  if (text === undefined || !materials) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (text === undefined || !materials) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   const names = Object.fromEntries(Object.entries(materials.materials).map(([slug, m]) => [slug, m.name]));
   const view = serviceSubView(route.subId, lang, text, (k, d) => t(k, d), names);
   if (!view) return <NotFound />;

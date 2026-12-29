@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import { Breadcrumbs, CtaBand, MhButton, SectionHeading } from '@/design';
 import ToolsUnavailable from '@/components/content/ToolsUnavailable';
@@ -32,7 +33,7 @@ const ToolsIndex: React.FC = () => {
   const tools = useTools();
   const checkText = useDrawingCheckText(drawingCheckOnPage() ? lang : null);
   const bendText = useBendDataText(bendDataOnPage() ? lang : null);
-  if (!text || !tools.ready) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!text || !tools.ready) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   const view = toolsIndexView(lang, text, tools.live, { home: t('home', 'Home'), materials: t('mh_nav_materials', 'Materials') });
   if (!view) return tools.failed ? <ToolsUnavailable title={withBrand(text.ui.indexTitle)} h1={text.ui.indexH1} /> : <NotFound />;
   const { ui } = text;

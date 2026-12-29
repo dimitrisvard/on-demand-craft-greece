@@ -525,7 +525,7 @@ function buildHomePage(
     items: [
       { question: 'What file formats do you accept?', answer: 'We accept STEP, STP, STL, IGES, 3MF, and DXF files. STEP is preferred for CNC machining.' },
       { question: 'What is the typical lead time?', answer: 'Standard lead time is 5-10 business days. Express (48h) and rush (24h) options are available.' },
-      { question: 'What materials do you work with?', answer: 'We machine aluminum, steel, stainless steel, titanium, brass, copper, and various engineering plastics.' },
+      { question: 'What materials do you work with?', answer: 'We machine aluminium, steel, stainless steel, titanium, brass, copper, and various engineering plastics.' },
       { question: 'Do you offer prototyping?', answer: 'Yes — from single prototypes to full production runs. No minimum order quantity.' },
       { question: 'How does quality control work?', answer: 'Every part is inspected against your specifications. CMM reports available on request.' },
     ],

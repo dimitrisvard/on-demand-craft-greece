@@ -6,6 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { LegalDocument, LegalSection, LegalTable } from '@/design';
 import { rowTitle, contentFallbackTitle } from '../../../middleware/titles';
 import { legalPath } from '../../../middleware/legal';
+import PagePlaceholder from '@/components/PagePlaceholder';
 
 /** One row section as legal prose. Same H2 for every section type as the crawler body (renderContentFromRow). */
 function Section({ s, index }: { s: ContentPageSection; index: number }) {
@@ -41,7 +42,7 @@ export default function LegalContentPage({ slug, fallbackH1 }: { slug: 'legal-no
   const { data, isLoading } = useContentPage(slug);
   const { currentLanguage } = useLanguage();
 
-  if (isLoading) return <ContentSkeleton />;
+  if (isLoading) return <PagePlaceholder><ContentSkeleton /></PagePlaceholder>;
 
   const h1 = data?.h1 || fallbackH1;
   return (

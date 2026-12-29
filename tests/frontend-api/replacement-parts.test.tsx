@@ -114,6 +114,20 @@ it('only photos and an e-mail address: the request, then the photos in its folde
   expect(JSON.parse(c.querySelector('#next')!.textContent!)).toMatchObject(['/en/quote/success', { rfqNumber: 'RFQ-1', stored: ['image.jpg', 'image-2.jpg'], missing: [] }]);
 });
 
+it('goes on without a photo that failed: the server is told, so the mails do not wait for it', async () => {
+  const told: unknown[] = [];
+  Object.defineProperty(supabase, 'functions', { configurable: true, value: { invoke: async (name: string, o: { body: unknown }) => { told.push([name, o.body]); } } });
+  const c = await open();
+  await fill(c);
+  upload.fail = true;
+  await submit(c);
+  expect(told).toEqual([]);
+  await click([...c.querySelectorAll('button')].find((b) => b.textContent === 'Continue without the failed files'));
+  expect(JSON.parse(c.querySelector('#next')!.textContent!)[1]).toMatchObject({ stored: [], missing: ['image.jpg'] });
+  expect(told).toEqual([['rfq-uploads', { rfq_id: 'r1' }]]);
+  delete (supabase as unknown as Record<string, unknown>).functions;
+});
+
 it('camera on phones, a page named like a photo is refused, a photo can be taken out', async () => {
   const c = await open();
   expect(c.querySelector('[data-testid="rp-camera"]')?.getAttribute('capture')).toBe('environment');
@@ -135,6 +149,24 @@ it('a refused request says why and keeps the entries', async () => {
   }
   expect((c.querySelector('#rp-email') as HTMLInputElement).value).toBe('ada@example.test');
   expect(upload.calls).toEqual([]);
+});
+
+it('counts as a request for Google when the first photo is stored, once, and not before', async () => {
+  localStorage.setItem('cookie_consent_choice', 'accepted');
+  const events = () => ((window.dataLayer ?? []) as ArrayLike<unknown>[]).filter((e) => e[0] === 'event').map((e) => [e[1], (e[2] as Record<string, unknown>).event_label]);
+  // A number of its own: a request counts once per number.
+  (supabase as unknown as Record<string, unknown>).rpc = async () => ({ data: [{ id: 'r9', rfq_number: 'RFQ-9' }], error: null });
+  const c = await open();
+  await fill(c);
+  upload.fail = true;
+  await submit(c);
+  expect([upload.calls.length, events()]).toEqual([1, []]);
+  upload.fail = false;
+  await click([...c.querySelectorAll('button')].find((b) => b.textContent?.startsWith('Try again')));
+  expect(events()).toEqual([['quote_request', undefined], ['form_submit_success', 'replacement_part_form'], ['conversion', undefined]]);
+  localStorage.clear();
+  delete window.dataLayer;
+  delete window.gtag;
 });
 
 it('the menu link follows the sign in the page', () => {

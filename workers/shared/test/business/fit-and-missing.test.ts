@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { countries } from '../../../../src/components/quote-form/countries';
 import { gradeLabel, gradesFor, MATERIAL_FAMILIES } from '../../../../src/components/quote-form/quoteOptions';
 import { recogniseMaterial } from '../../src/business/material-names';
-import { factsOfMail, factsOfRequest, OFFERED_PROCESSES, toleranceMm, type PartFacts, type RequestFacts } from '../../src/business/request-facts';
+import { factsOfMail, factsOfRequest, filesNotStored, OFFERED_PROCESSES, toleranceMm, type PartFacts, type RequestFacts } from '../../src/business/request-facts';
 import { countryKey, fitScore, limitsOf, NO_LIMITS, type FitLimits } from '../../src/business/fit-score';
 import { missingPoints, missingState, missingText, openChoices } from '../../src/business/missing-info';
 
@@ -90,13 +90,61 @@ describe('missing information', () => {
 describe('facts', () => {
   const web = (ov: Record<string, unknown>, more: Record<string, unknown> = {}) => ({ country: 'Germany', parts_details: [{ id: 'p1', product_name: 'Plate', quantity: 5, original_values: { process: 'laser-cutting', material: 'steel', thickness: '2', tolerance: 'iso2768-m', files: ['a.step'], ...ov }, ...more }] });
 
+  const stored = [{ id: 'f1', name: 'a.step', part_id: 'p1' }];
   it('a request of the form', () => {
-    expect(factsOfRequest(web({ dimensions: { x: 10, y: 20, z: 2 } })).parts[0]).toEqual({ no: 1, name: 'Plate', process: 'laser-cutting', material: 'steel', material_known: true, material_named: true, material_open: false, quantity: 5, thickness_mm: 2, size_mm: [10, 20, 2], tolerance_mm: null, drawing: true, model_3d: true });
+    expect(factsOfRequest(web({ dimensions: { x: 10, y: 20, z: 2 } }), stored).parts[0]).toEqual({ no: 1, name: 'Plate', process: 'laser-cutting', material: 'steel', material_known: true, material_named: true, material_open: false, quantity: 5, thickness_mm: 2, size_mm: [10, 20, 2], tolerance_mm: null, drawing: true, model_3d: true });
     expect(factsOfRequest({ ...web({}), parts_details: JSON.stringify(web({}).parts_details) }).parts).toHaveLength(1);
     for (const m of ['aluminum', 'stainless-steel', 'copper', 'brass', 'titanium', 'plastic', 'pom', '3dp-plastic']) expect(factsOfRequest(web({ material: m })).parts[0].material_known, m).toBe(true);
     expect(factsOfRequest(web({ material: 'not-sure', materialLabel: 'Nicht sicher', process: 'not-sure' })).parts[0]).toMatchObject({ material: null, material_known: false, material_open: true, process: null });
     expect(factsOfRequest(web({ process: '3d-printing', material: 'titanium' })).parts[0].process).toBe('3d-printing-metal');
     expect(factsOfRequest({ country: '', parts_details: 'broken' })).toEqual({ country: null, parts: [] });
+  });
+
+  it('a file the visitor attached counts only once it is stored; until then it is missing by its name', () => {
+    const p = (id: string, files: string[]) => ({ id, quantity: 1, original_values: { process: 'sheet-metal', material: 'steel', files } });
+    const rfq = { country: 'DE', parts_details: [p('p1', ['a.step', 'a.pdf']), p('p2', ['b.dxf']), p('p3', [])] };
+    const say = (files: Parameters<typeof factsOfRequest>[1]) => {
+      const f = factsOfRequest(rfq, files);
+      return { drawing: f.parts.map((x) => [x.drawing, x.model_3d]), missing: missingPoints(f), rule: rule(f, NO_LIMITS, 'drawing').reason };
+    };
+    const none = say([]);
+    expect(none.drawing).toEqual([[false, false], [false, false], [false, false]]);
+    expect(none.rule).toBe('no drawing or CAD file (3 of 3 parts)');
+    // The lost files by name; the drawing only of the part nothing was attached to; the thickness not where a 3D file is asked for.
+    expect(none.missing).toEqual([{ code: 'files', parts: [1, 2], files: ['a.step', 'a.pdf', 'b.dxf'] }, { code: 'drawing', parts: [3] }, { code: 'thickness', parts: [2, 3] }]);
+    // One upload ended, then all of them ("Try again").
+    const a = { id: 'f1', name: 'a.step', part_id: 'p1' };
+    expect(say([a]).missing[0]).toEqual({ code: 'files', parts: [1, 2], files: ['a.pdf', 'b.dxf'] });
+    const all = say([a, { id: 'f2', name: 'a.pdf', part_id: 'p1' }, { id: 'f3', name: 'b.dxf', part_id: 'p2' }]);
+    expect(all.missing).toEqual([{ code: 'drawing', parts: [3] }, { code: 'thickness', parts: [2, 3] }]);
+    expect(all.drawing).toEqual([[true, true], [true, false], [false, false]]);
+  });
+
+  it('a file added later takes the place of a lost one, whatever its name; without a part it may be any of them', () => {
+    const rfq = { country: 'DE', parts_details: [{ id: 'p1', original_values: { files: ['a.step'] } }, { id: 'p2', original_values: { files: ['b.step'] } }] };
+    const lost = (files: Parameters<typeof factsOfRequest>[1] = []) => filesNotStored(rfq.parts_details, files);
+    expect(lost([])).toEqual(['a.step', 'b.step']);
+    expect(lost([{ name: 'a_v2.step', part_id: 'p1' }])).toEqual(['b.step']);
+    expect(lost([{ name: 'a.step', part_id: null }])).toEqual(['b.step']);
+    expect(lost([{ name: 'x.step', part_id: null }])).toEqual(['a.step', 'b.step']);
+    expect(lost([{ name: 'x.step', part_id: null }, { name: 'y.step', part_id: 'gone' }])).toEqual([]);
+    expect([filesNotStored(JSON.stringify(rfq.parts_details), []), filesNotStored('broken', []), filesNotStored(null, [])]).toEqual([['a.step', 'b.step'], [], []]);
+  });
+
+  it('a DXF our own nesting made from a STEP file takes no place: nobody sent it', () => {
+    const parts = [{ id: 'p1', original_values: { files: ['a.step', 'a.pdf'] } }];
+    const step = { name: 'a.step', part_id: 'p1' };
+    expect(filesNotStored(parts, [step, { name: 'a.dxf', part_id: 'p1' }])).toEqual(['a.pdf']);
+    expect(filesNotStored(parts, [step, { name: 'a.dxf', part_id: null }])).toEqual(['a.pdf']);
+    // Another DXF is one the customer sent instead, and a DXF without a STEP file beside it is one as well.
+    expect(filesNotStored(parts, [step, { name: 'a_v2.dxf', part_id: 'p1' }])).toEqual([]);
+    expect(filesNotStored([{ id: 'p1', original_values: { files: ['a.step'] } }], [{ name: 'a.dxf', part_id: 'p1' }])).toEqual([]);
+  });
+
+  it('two parts that name different files alike: one stored file is the file of its own part only', () => {
+    const rfq = { country: 'DE', parts_details: [{ id: 'p1', original_values: { files: ['part.step'] } }, { id: 'p2', original_values: { files: ['part.step'] } }] };
+    const parts = factsOfRequest(rfq, [{ id: 'f1', name: 'part.step', part_id: 'p1' }]).parts;
+    expect(parts.map((p) => [p.drawing, p.files_missing])).toEqual([[true, undefined], [false, ['part.step']]]);
   });
 
   it('files by part, loose files for any part, the largest analysed size', () => {
@@ -122,7 +170,7 @@ describe('facts', () => {
     expect(factsOfRequest(rfq, [{ id: 'f1', name: 'a.step', part_id: 'p1', refs: [1] }], size).parts.map((x) => x.size_mm)).toEqual([[9, 9, 9], [9, 9, 9], null, null]);
   });
 
-  const said = (material: string) => factsOfRequest({ country: 'DE', parts_details: [{ id: 'p1', quantity: 1, original_values: { process: 'cnc-milling', material, files: ['a.pdf'] } }] });
+  const said = (material: string) => factsOfRequest({ country: 'DE', parts_details: [{ id: 'p1', quantity: 1, original_values: { process: 'cnc-milling', material } }] }, [{ id: 'f1', name: 'a.pdf', part_id: 'p1' }]);
   it('every grade of the quote form is known, by each of its names', () => {
     let n = 0;
     for (const family of MATERIAL_FAMILIES) for (const grade of gradesFor(family, 'not-sure')) {

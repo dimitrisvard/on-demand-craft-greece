@@ -2,7 +2,7 @@
 // shared/src/business/quote-options.ts. Every rule, cost and price is synthetic; expected numbers are worked out by hand.
 import { describe, expect, it } from 'vitest';
 import type { PartnerLineCost } from '../../../shared/src/business/partner-cost';
-import { addWorkingDays, carriesOffer, choiceDeliveryDate, editedOptions, expressPrice, hasChoices, isLineOptionsEdit, isQuoteChoice, lineOffer, offerDay, offerMinimum, optionProblem, partsWithChoice, pricedChoice, quoteSums, roundMoney, surchargePartOf, validUntilDay, type LineOptions, type LineOptionsEdit, type OptionPricing } from '../../../shared/src/business/quote-options';
+import { carriesOffer, choiceDeliveryDate, editedOptions, expressPrice, hasChoices, isLineOptionsEdit, isQuoteChoice, lineOffer, offerDay, offerMinimum, optionProblem, partsWithChoice, pricedChoice, quoteSums, roundMoney, surchargePartOf, validUntilDay, type LineOptions, type LineOptionsEdit, type OptionPricing } from '../../../shared/src/business/quote-options';
 import { attachPartnerCosts, calculateQuote, reprice, samePrices, type CalcInput } from '../../src/pricing/calc';
 import { ruleProblem, ruleValue } from '../../src/pricing/rules';
 import type { LineInput, PricingRuleRow, PricingV1 } from '../../src/pricing/types';
@@ -210,11 +210,9 @@ describe('sums, choice and dates', () => {
     expect(partsWithChoice(parts, chosen, 5, (price, before) => ({ ...before, ...surchargePartOf(price) })).map((p) => p.total_price)).toEqual([180, 40, 5]);
   });
 
-  it('working days leave out the weekend; the slowest line decides; the offer lasts to its 14th day', () => {
-    expect(addWorkingDays(new Date('2026-10-09T22:00:00Z'), 1)).toBe('2026-10-12'); // Friday
-    expect(addWorkingDays(new Date('2026-10-10T10:00:00Z'), 5)).toBe('2026-10-16'); // Saturday
+  it('the slowest line decides the delivery day, without weekends and 28 October; the offer lasts to its 14th day', () => {
     const chosen = pricedChoice(offer, [{ line_no: 1, qty: 20, speed: 'express' }, { line_no: 2, qty: 2, speed: 'standard' }]) ?? [];
-    expect(choiceDeliveryDate(chosen, new Date('2026-10-05T10:00:00Z'))).toBe('2026-11-03');
+    expect(choiceDeliveryDate(chosen, new Date('2026-10-05T10:00:00Z'))).toBe('2026-11-04');
     expect(validUntilDay('2026-12-24')).toBe('2027-01-07');
     expect(offerDay({ offer_date: null, created_at: '2026-10-05T23:00:00+00:00' })).toBe('2026-10-05');
   });

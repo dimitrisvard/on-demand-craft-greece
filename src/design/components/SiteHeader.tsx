@@ -8,7 +8,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { WhatsappLink } from '@/components/WhatsappLink';
 import { MhButton } from './Button';
-import { CONTACT } from '../facts';
+import { CONTACT, phoneOf } from '../facts';
 import { HeaderCall } from '@/components/call/HeaderCall';
 import { callOfferOfPage } from '@/lib/callOffer';
 import { SERVICES_NAV, RESOURCES_NAV, COMPANY_NAV, MATERIALS_NAV } from '../nav';
@@ -24,10 +24,12 @@ type MenuId = 'capabilities' | 'resources' | 'company' | null;
  * Public header: navy utility bar (phone, e-mail, language, track an order, sign in), then a sticky white
  * bar with a light blur: primary menu and a persistent blue "Get a quote" button. Below 1024px the menu is
  * a drawer. Dropdowns open on click and close on Escape, outside click and navigation.
+ * Its closed state is also in the HTML of the server, for the first picture (middleware/renderers/firstHeader.ts): a change
+ * here belongs there too.
  */
 export function SiteHeader() {
   const { t } = useTranslation();
-  const { getLocalizedPath, getPathWithoutLanguage, currentLanguage } = useLanguage();
+  const { getLocalizedPath, getEnglishPath, currentLanguage } = useLanguage();
   const { user, signOut, isAdmin, isPartner, isCustomer } = useAuth();
   const { tenant } = useTenant();
   const location = useLocation();
@@ -48,10 +50,11 @@ export function SiteHeader() {
     return () => { document.body.style.overflow = ''; };
   }, [drawer]);
 
-  const here = getPathWithoutLanguage(location.pathname);
+  // "/services" for /en/services and for /it/servizi: the menu names its pages by their English path.
+  const here = `/${getEnglishPath(location.pathname, currentLanguage).replace(/^\//, '')}`;
   const active = (p: string) => here === p || here.startsWith(`${p}/`);
   const accountPath = isAdmin() ? '/dashboard' : isPartner() ? '/partner/jobs' : isCustomer() ? '/customer/projects' : '/customer/projects';
-  const phone = tenant?.contactPhone ? { display: tenant.contactPhone, href: `tel:${tenant.contactPhone.replace(/\s+/g, '')}` } : { display: CONTACT.phoneDisplay, href: CONTACT.phoneHref };
+  const phone = phoneOf(tenant?.contactPhone);
   const email = tenant?.contactEmail || CONTACT.email;
   const callOffer = callOfferOfPage();
 

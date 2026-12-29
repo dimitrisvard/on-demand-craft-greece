@@ -1,4 +1,5 @@
 import React, { lazy, Suspense } from 'react';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -116,11 +117,13 @@ const PartnerOrdersPage = lazy(() => import('./pages/partner/PartnerOrdersPage')
 const TenantsListPage = lazy(() => import('./pages/dashboard/tenants/TenantsListPage'));
 const TenantEditPage = lazy(() => import('./pages/dashboard/tenants/TenantEditPage'));
 
-// Loading component
+// While the code of a page loads: the text of the server on the first page, a spinner on the next ones
 const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-screen">
-    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary"></div>
-  </div>
+  <PagePlaceholder>
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary"></div>
+    </div>
+  </PagePlaceholder>
 );
 
 const queryClient = new QueryClient();

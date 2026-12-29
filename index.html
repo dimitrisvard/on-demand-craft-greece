@@ -34,43 +34,10 @@
 
     <!-- The old homepage hero preload (b17e4baa…-1600.webp) was removed in rebuild Phase 2: the redesigned
          home page does not show that picture, so every page downloaded an unused 1600 px image while the
-         real first-screen content waited. The two first-screen font files are preloaded by vite.config.ts. -->
+         real first-screen content waited. The font file of the first screen is preloaded by vite.config.ts. -->
 
-    <!-- Defer Google Tag Manager until the page is interactive so it doesn't block the
-         main thread during render (it was eating ~820ms of CPU per Lighthouse). -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      // Consent mode: nothing is stored (analytics or advertising) until the visitor accepts in the cookie banner, as the
-      // banner and the cookie policy say. The choice is kept in localStorage 'cookie_consent_choice'; without one, and
-      // after "Decline", all four signals are denied. CookieConsentBanner sends the update after a click.
-      (function(){
-        var c = null;
-        try { c = localStorage.getItem('cookie_consent_choice'); } catch (e) {}
-        var v = c === 'accepted' ? 'granted' : 'denied';
-        gtag('consent', 'default', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
-      })();
-      gtag('js', new Date());
-      function loadGtag() {
-        if (window.__gtagLoaded) return;
-        window.__gtagLoaded = true;
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-17760727501';
-        document.head.appendChild(s);
-        gtag('config', 'AW-17760727501');
-        gtag('config', 'G-G6T5PMFLRH', { anonymize_ip: false });
-      }
-      if (document.readyState === 'complete') {
-        setTimeout(loadGtag, 1500);
-      } else {
-        window.addEventListener('load', function () { setTimeout(loadGtag, 1500); });
-      }
-      // Fallback so first interaction always boots analytics, even on very slow devices.
-      ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){
-        window.addEventListener(ev, loadGtag, { once: true, passive: true });
-      });
-    </script>
+    <!-- No Google code here. Google Analytics and Google Ads are loaded by the app, and only after the visitor pressed "Accept"
+         in the cookie banner (src/lib/googleTag.ts). -->
   </head>
 
   <body>

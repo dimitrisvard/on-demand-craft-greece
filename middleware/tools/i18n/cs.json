@@ -280,7 +280,7 @@
     "bend-allowance": {
       "name": "Rozvinutá délka",
       "title": "Výpočet rozvinuté délky plechu",
-      "description": "Vypočítejte rozvinutou délku a odečet ohybu ohýbaného plechového dílu z tloušťky, vnitřního poloměru, úhlu a K-faktoru.",
+      "description": "Vypočítejte rozvinutou délku a odečet ohybu ohýbaného plechového dílu z tloušťky plechu, vnitřního poloměru, úhlu a K-faktoru.",
       "h1": "Výpočet rozvinuté délky plechu",
       "lead": "Zjistěte rozvinutou délku plechového dílu s jedním ohybem a odečet ohybu.",
       "formula": "BA je délka neutrální osy v ohybu. K udává, jak hluboko tato osa v plechu leží, jako podíl tloušťky.",
@@ -323,7 +323,7 @@
     "fits-tolerances": {
       "name": "Uložení a tolerance",
       "title": "Uložení ISO 286 a tabulka tolerancí",
-      "description": "Mezní rozměry díry a hřídele podle ISO 286 do 500 mm: úchylky, vůle nebo přesah a tabulky běžných tolerančních tříd.",
+      "description": "Mezní rozměry díry a hřídele podle ISO 286 do 500 mm: úchylky, vůle nebo přesah uložení a tabulky běžných tolerančních tříd.",
       "h1": "Uložení a tolerance podle ISO 286",
       "lead": "Zadejte jmenovitý rozměr a dvě toleranční třídy. Získáte mezní rozměry a druh uložení.",
       "formula": "ISO 286 odvozuje tolerance z hodnoty i, kde D je geometrický průměr rozsahu rozměrů. Ostatní písmena vycházejí ze vzorců, jako jsou ty nahoře.",
@@ -402,7 +402,7 @@
     "gauge-inch-converter": {
       "name": "Převod gauge a palců",
       "title": "Převod gauge a palců na mm",
-      "description": "Převod čísel gauge u plechu, palců a zlomků palce na milimetry a zpět, s tabulkami pro ocel, nerezovou ocel a hliník.",
+      "description": "Převod čísel gauge u plechu, palců a zlomků palce na milimetry a zpět, s přehlednými tabulkami pro ocel, nerezovou ocel a hliník.",
       "h1": "Gauge, palce a zlomky na mm",
       "lead": "Převeďte číslo gauge, hodnotu v palcích nebo zlomek na milimetry, nebo naopak.",
       "formula": "Palec je přesně 25,4 mm. Druhý řádek udává tloušťku hliníku pro číslo gauge n.",
@@ -418,7 +418,7 @@
     "surface-roughness": {
       "name": "Drsnost povrchu",
       "title": "Převod drsnosti: Ra, Rz a stupeň N",
-      "description": "Převod Ra na Rz, na mikropalce a na stupně N. S tabulkou od N1 do N12 a vysvětlením, proč Ra a Rz nelze převést přesně.",
+      "description": "Převod drsnosti Ra na Rz, na mikropalce a na stupně N. S tabulkou od N1 do N12 a vysvětlením, proč Ra a Rz nelze převést přesně.",
       "h1": "Drsnost povrchu: Ra, Rz a stupeň N",
       "lead": "Převeďte drsnost ze staršího nebo zahraničního výkresu.",
       "formula": "Přesný převod mezi Ra a Rz neexistuje. Rozmezí je obvyklé pro obráběné plochy.",
@@ -478,7 +478,7 @@
     "tightening-torque": {
       "name": "Utahovací moment",
       "title": "Utahovací momenty metrických šroubů: tabulka",
-      "description": "Utahovací moment a předpětí šroubů M4 až M30 ve třídách 8.8, 10.9 a 12.9 podle VDI 2230 pro zadaný součinitel tření.",
+      "description": "Vypočítejte utahovací moment a předpětí šroubů M4 až M30 ve třídách 8.8, 10.9 a 12.9 podle VDI 2230 pro zadaný součinitel tření.",
       "h1": "Utahovací moment metrických šroubů",
       "lead": "Zvolte velikost a pevnostní třídu a zadejte tření. Získáte moment a předpětí, které vytvoří.",
       "formula": "F je předpětí a M moment. Šroub je využit na 90 % meze kluzu. µ je tření v závitu a pod hlavou.",

@@ -1,10 +1,11 @@
-// The browser's part of the quote request without an account (roadmap WP 2.1): required fields and the start country,
+// The browser's part of the quote request without an account (roadmap WP 2.1): required fields and the country, which is
+// never filled in for the visitor (browser test of 29 Dec 2026, F4),
 // the news box and its text version, "E-mail me a link" on /login, the success page, and the details at acceptance.
 // With the flags off every page is as before.
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { createElement, useState, type ReactElement } from 'react';
+import { createElement, type ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Formik } from 'formik';
@@ -16,7 +17,6 @@ vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ currentLang
 import { resetSiteFlags } from '@/lib/siteFlags';
 import { buildSchemas } from '@/components/quote-form/validation';
 import { parseDraft, serializeDraft, type Translate } from '@/components/quote-form/quoteOptions';
-import { countryFor, guessCountry } from '@/components/quote-form/visitorCountry';
 import StepContactDelivery from '@/components/quote-form/steps/StepContactDelivery';
 import StepReviewSubmit from '@/components/quote-form/steps/StepReviewSubmit';
 import type { FormValues } from '@/components/quote-form/types';
@@ -56,69 +56,59 @@ const flags = (on: Record<string, unknown>, answer: (url: string) => Response = 
 describe('the fields of the quote form', () => {
   const ok = (emailOnly: boolean, v: FormValues) => buildSchemas(tr, { emailOnly }).contact.isValid(v);
 
-  it('flag on: the e-mail address is enough; off: name and country as well', async () => {
-    expect([await ok(true, values()), await ok(false, values())]).toEqual([true, false]);
-    const named = values({ address: { street: '', city: '', zipCode: '', country: 'Germany' } });
+  const from = (country: string) => values({ address: { street: '', city: '', zipCode: '', country } });
+
+  it('flag on: the e-mail address and the country are enough; off: the name as well', async () => {
+    expect([await ok(true, from('Greece')), await ok(false, from('Greece'))]).toEqual([true, false]);
+    const named = from('Germany');
     named.contact = { ...named.contact, firstName: 'A', lastName: 'B' };
     expect(await ok(false, named)).toBe(true);
-    for (const email of ['', 'nobody', 'a@']) expect(await ok(true, values({ contact: { ...values().contact, email } }))).toBe(false);
+    for (const email of ['', 'nobody', 'a@']) expect(await ok(true, { ...from('Greece'), contact: { ...values().contact, email } })).toBe(false);
   });
 
-  it('the country: where the visitor is, then the page language, and only one the form has', async () => {
-    expect([countryFor('AT', 'de'), countryFor('US', 'de'), countryFor(null, 'nb'), countryFor(null, 'en'), countryFor('GR', 'en')])
-      .toEqual(['Austria', 'Germany', 'Norway', '', 'Greece']);
-    stubFetch(() => jsonResponse(200, { country: 'FR' }));
-    expect(await guessCountry('de')).toBe('France');
-    stubFetch(() => new Response('<html></html>'));
-    expect(await guessCountry('de')).toBe('Germany');
-    stubFetch(() => { throw new TypeError('offline'); });
-    expect(await guessCountry('it')).toBe('Italy');
+  it('without a country nothing goes on, and the reason stands at the field', async () => {
+    for (const emailOnly of [true, false]) {
+      const e = await buildSchemas(tr, { emailOnly }).contact.validateAt('address.country', values()).catch((x: Error) => x.message);
+      expect(e).toBe('Choose the country the parts go to.');
+    }
   });
 
   const step = (props: Record<string, unknown>, initial = values()) =>
     createElement(Formik as never, { initialValues: initial, onSubmit: () => undefined } as never, ((formikProps: unknown) => createElement(StepContactDelivery, { formikProps, ...props } as never)) as never);
+  const country = (c: HTMLElement) => c.querySelector('select[name="address.country"]') as HTMLSelectElement;
+  const required = (c: HTMLElement) => Array.from(c.querySelectorAll('[aria-required="true"]')).map((e) => e.getAttribute('name'));
 
-  it('flag on: only the e-mail address is marked as required and the country is filled in', async () => {
-    const { calls } = stubFetch(() => jsonResponse(200, { country: 'DE' }));
-    const c = await page(step({ emailOnly: true }));
-    expect(Array.from(c.querySelectorAll('[aria-required="true"]')).map((e) => e.getAttribute('name'))).toEqual(['contact.email']);
-    expect((c.querySelector('select[name="address.country"]') as HTMLSelectElement).value).toBe('Germany');
-    expect(calls).toHaveLength(1);
-  });
-
-  it('flag on: the country can be left empty, also after going back to the step', async () => {
-    const { calls } = stubFetch(() => jsonResponse(200, { country: 'DE' }));
-    let toggle = (): void => undefined;
-    const Form = (): ReactElement => {
-      const [shown, setShown] = useState(true);
-      toggle = () => setShown((s) => !s);
-      return createElement(Formik as never, { initialValues: values(), onSubmit: () => undefined } as never, ((formikProps: unknown) =>
-        (shown ? createElement(StepContactDelivery, { formikProps, emailOnly: true } as never) : null)) as never);
-    };
-    const c = await page(createElement(Form));
-    const country = () => c.querySelector('select[name="address.country"]') as HTMLSelectElement;
-    expect(country().value).toBe('Germany');
-    await act(async () => {
-      country().value = '';
-      country().dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    await flush();
-    expect(country().value).toBe('');
-    await act(async () => toggle());
-    await act(async () => toggle());
-    await flush();
-    expect([country().value, calls.length]).toEqual(['', 1]);
-  });
-
-  it('flag on, a country chosen before: it stays; flag off: nothing is asked and nothing filled in', async () => {
-    const { calls } = stubFetch(() => jsonResponse(200, { country: 'DE' }));
-    const c = await page(step({ emailOnly: true }, values({ address: { street: '', city: '', zipCode: '', country: 'Italy' } })));
-    expect((c.querySelector('select[name="address.country"]') as HTMLSelectElement).value).toBe('Italy');
-    await mounted?.unmount();
-    const off = await page(step({}));
-    expect((off.querySelector('select[name="address.country"]') as HTMLSelectElement).value).toBe('');
-    expect(Array.from(off.querySelectorAll('[aria-required="true"]')).map((e) => e.getAttribute('name'))).toEqual(['contact.email', 'contact.firstName', 'contact.lastName', 'address.country']);
+  it('the country starts with "Choose" whatever the network address or the language says, and has to be chosen', async () => {
+    const { calls } = stubFetch(() => jsonResponse(200, { country: 'AT' }));
+    for (const emailOnly of [true, false]) {
+      const c = await page(step({ emailOnly }));
+      expect([country(c).value, country(c).selectedOptions[0].textContent]).toEqual(['', 'Choose']);
+      expect(required(c)).toEqual(emailOnly ? ['contact.email', 'address.country'] : ['contact.email', 'contact.firstName', 'contact.lastName', 'address.country']);
+      expect(c.textContent).toContain('Only the country is needed for the quote');
+      await act(async () => {
+        country(c).value = 'Greece';
+        country(c).dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      expect(country(c).value).toBe('Greece');
+      await mounted?.unmount();
+      mounted = null;
+    }
     expect(calls).toHaveLength(0);
+  });
+
+  it('a country chosen before stays', async () => {
+    const c = await page(step({ emailOnly: true }, from('Italy')));
+    expect(country(c).value).toBe('Italy');
+  });
+
+  it('a restored draft keeps its country; one of the days when the form filled it in asks again', () => {
+    const now = Date.now();
+    expect(parseDraft(serializeDraft(from('Italy'), now), values(), now)?.address.country).toBe('Italy');
+    const old = JSON.parse(serializeDraft(values({ companyName: 'Buyer', address: { street: 'Street 1', city: 'Town', zipCode: '1', country: 'Austria' } }), now));
+    old.values.countryAsked = true;
+    const back = parseDraft(JSON.stringify(old), values(), now);
+    expect(back).toMatchObject({ companyName: 'Buyer', address: { street: 'Street 1', city: 'Town', zipCode: '1', country: '' } });
+    expect(back).not.toHaveProperty('countryAsked');
   });
 });
 

@@ -12,6 +12,10 @@
 // is written only while the request is as it was read, and everything else only when that order exists: of two calls with two
 // choices one writes, and the other one is refused.
 //
+// Delivery date: the working days of the choice, else those of the speed the request asked for, else the standard time of the
+// offer, counted from today (business/working-days.ts). Until 29 Dec 2026 orders without a choice counted calendar days, so
+// "21 working days" of the quote became three weeks; orders written before keep their date.
+//
 // VAT: orders.total_amount is net plus VAT, and sale_net, sale_vat_rule, sale_vat_rate and sale_vat_amount say how it came
 // about (business/vat.ts, from the country and VAT number of the request). Until 28 Dec 2026 every order got 24%.
 //
@@ -25,12 +29,12 @@ import { poNumberSql } from './po-number';
 import { orderCreatedEvent, quoteWonEvent } from '../../business/events';
 import { quotedByStatus } from '../../business/quoted';
 import { vatAmountOf, vatTreatment } from '../../business/vat';
-import { partsWithChoice, surchargePartOf, type QuoteChoice, type StoredChoice } from '../../business/quote-options';
+import { partsWithChoice, surchargePartOf, workingDaysOfSpeed, type QuoteChoice, type StoredChoice } from '../../business/quote-options';
+import { addWorkingDays } from '../../business/working-days';
 import { termsStatement, type AcceptedTerms } from './purchase-terms';
 import { loadOffer, OFFER_CHANGED, sameChoiceOrRaise, storedChoice, type SentOffer } from './quote-choice';
 import {
   columnMeta,
-  DAY_MS,
   dec,
   DEC_ZERO,
   decAdd,
@@ -89,8 +93,6 @@ async function winsQuote(rc: RpcContext, rfqId: string, rfq: Record<string, unkn
 }
 
 export interface OrderWriteOptions {
-  /** Days from now to the order's delivery date (default 14, as the portal's Accept Quote). */
-  deliveryDays?: number;
   /** Staff only: write a further order even when the RFQ already has one. */
   allowAdditional?: boolean;
   /** The quote that was won, when the order comes from one (event payload only). */
@@ -181,7 +183,8 @@ export async function writeOrderFromRfq(rc: RpcContext, rfqId: string, tenantFal
           + ' AND EXISTS (SELECT 1 FROM "quote_workflows" q WHERE q."id" = ? AND q."status" <> \'cancelled\' AND q."pricing" IS ?)',
           params: [rfqId, rfqRow?.status ?? null, rfqRow?.parts_details ?? null, rfqRow?.shipping_cost ?? null, o.offer?.row.id as string, o.offer?.row.pricing as string] }
       : { sql: '', params: [] };
-    const deliveryDate = chosen ? new Date(`${chosen.delivery_date}${DATE_TIME_OF_DAY}`) : new Date(rc.now.getTime() + (o.deliveryDays ?? 14) * DAY_MS);
+    const deliveryDay = chosen ? chosen.delivery_date : addWorkingDays(rc.now, workingDaysOfSpeed(rfq.delivery_speed));
+    const deliveryDate = new Date(`${deliveryDay}${DATE_TIME_OF_DAY}`);
     const statements = [
       ...(chosen ? [] : [{
         sql: `UPDATE "rfqs" SET "status" = 'approved', "updated_at" = ? WHERE "id" = ? AND ${noOrder}`,

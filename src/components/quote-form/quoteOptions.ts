@@ -440,19 +440,24 @@ export function serializeDraft(values: FormValues, now: number): string {
   return JSON.stringify(draft);
 }
 
-/** A stored draft merged onto the defaults, or null when there is none, it is too old or it cannot be read. */
+/**
+ * A stored draft merged onto the defaults, or null when there is none, it is too old or it cannot be read.
+ * It keeps its country. The exception are drafts saved until 29 Dec 2026 with the mark `countryAsked`: the form had filled
+ * in a country from the network address there and nobody can tell it from a chosen one, so it is asked for again. Such
+ * drafts are gone 30 days later (DRAFT_MAX_AGE_MS); the exception can go then.
+ */
 export function parseDraft(raw: string | null, defaults: FormValues, now: number): FormValues | null {
   if (!raw) return null;
   try {
     const d = JSON.parse(raw) as Partial<QuoteDraft>;
     if (d.v !== DRAFT_VERSION || typeof d.savedAt !== 'number' || now - d.savedAt > DRAFT_MAX_AGE_MS) return null;
-    const v = d.values as Partial<FormValues> | undefined;
-    if (!v || typeof v !== 'object' || !Array.isArray(v.parts)) return null;
+    const { countryAsked, ...v } = (d.values ?? {}) as Partial<FormValues> & { countryAsked?: unknown };
+    if (!Array.isArray(v.parts)) return null;
     const parts = v.parts.slice(0, 50).map((p, i) => ({ ...emptyPart(`Part ${i + 1}`), ...p, files: [] as File[] }));
     return {
       ...defaults,
       ...v,
-      address: { ...defaults.address, ...(v.address ?? {}) },
+      address: { ...defaults.address, ...(v.address ?? {}), ...(countryAsked ? { country: defaults.address.country } : {}) },
       contact: { ...defaults.contact, ...(v.contact ?? {}) },
       delivery: { ...defaults.delivery, ...(v.delivery ?? {}) },
       parts,

@@ -10,7 +10,9 @@
 //     see its name before the quote is sent (src/components/quotes/unpricedParts.tsx).
 //   - The renderer and its fonts are loaded only when a PDF is made.
 
+import { shownDescription } from '../../workers/shared/src/business/part-text';
 import { docOfPart } from '../../workers/shared/src/business/quality-docs';
+import { STANDARD_WORKING_DAYS } from '../../workers/shared/src/business/quote-options';
 import { euCountryCode } from '../../workers/shared/src/business/vat';
 import type { CustomerLanguage } from '../../workers/shared/src/mail/customer-messages.js';
 import { quotePdfRequestLanguage, quotePdfText } from '../../workers/shared/src/mail/quote-pdf-messages';
@@ -122,7 +124,8 @@ export interface OrderPdfInput {
 
 const day = (iso: string | null): string => (iso ? new Date(iso).toISOString().slice(0, 10) : 'Not set');
 
-/** The order PDF for production. It has never carried prices: partners get the same document. */
+/** The order PDF for production. It has never carried prices: partners get the same document. The delivery time is the
+ *  date of the order, which can be earlier than the standard time. */
 export async function renderOrderPdf(o: OrderPdfInput): Promise<Uint8Array> {
   const l = await import('../../workers/ops/src/pdf/layout');
   const c = await l.createDocument({ title: `Purchase order ${o.order_id}`, date: new Date(o.date) });
@@ -156,14 +159,14 @@ export async function renderOrderPdf(o: OrderPdfInput): Promise<Uint8Array> {
       { label: 'FILES', width_mm: 48 },
       { label: 'QTY', width_mm: 16, align: 'right' },
     ],
-    rows: o.items.map((i, n) => [String(n + 1), i.product_name, i.description.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).join('\n'), i.files.join('\n') || '-', String(i.quantity)]),
+    rows: o.items.map((i, n) => [String(n + 1), i.product_name, shownDescription(i.description).split(/\r?\n/).map((x) => x.trim()).filter(Boolean).join('\n'), i.files.join('\n') || '-', String(i.quantity)]),
     boldColumns: [1, 4],
   });
   at = l.drawTable(c, at, {
     columns: [{ label: 'DELIVERY TIME', width_mm: 45 }, { label: 'SHIPPING TERMS', width_mm: 45 }, { label: 'PAYMENT TERMS', width_mm: 90 }],
-    rows: [['21 working days', 'CIP', o.payment_terms]],
+    rows: [[o.delivery_date ? `By ${day(o.delivery_date)}` : `${STANDARD_WORKING_DAYS} working days`, 'CIP', o.payment_terms]],
   });
-  at = l.drawParagraph(c, at, 'All prices and shipping costs are provided separately. If you have any questions, call us at +30 697 007 7401.');
+  at = l.drawParagraph(c, at, `All prices and shipping costs are provided separately. If you have any questions, call us at ${l.SELLER.phone}.`);
   l.drawParagraph(c, at, 'This order is subject to our general terms and conditions: https://www.micronshub.eu/en/terms', { size: 7, color: l.COLORS.greyText });
   return l.saveDocument(c);
 }

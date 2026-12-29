@@ -151,7 +151,9 @@ describe('sendRfqAck', () => {
       expect(h.ports.mailer.sent[1].text).not.toBe(h.ports.mailer.sent[0].text);
       expect(acks(h).map((r) => (r.output as { portal_link: boolean }).portal_link)).toEqual([false, true]);
       expect(JSON.stringify(acks(h))).not.toContain(url);
-      expect(JSON.stringify(sqlite.db.prepare('SELECT * FROM customer_access_links').all())).not.toContain(url.split(/[=/#]/).pop());
+      const secret = new URL(url).searchParams.get('token') as string;
+      expect(secret).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(JSON.stringify(sqlite.db.prepare('SELECT * FROM customer_access_links').all())).not.toContain(secret);
     } finally {
       sqlite.close();
     }

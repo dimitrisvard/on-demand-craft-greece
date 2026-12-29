@@ -8,6 +8,8 @@
 //     price, and no number that was not in the data (so no invented size, date or limit).
 //   - Part names are the customer's text: one line, 60 characters, and left out ("#2") when they look like a link or
 //     address, or are the name the system gave ("Part 2", "Part 2 RFQ-<date>-<n>-2").
+//   - Files that never arrived are named the same way: cleaned, cut, left out when they look like a link. The model does not
+//     see them; their question is always the fixed one.
 //   - Names come from a public form without a length limit per field: they are cut before any pattern is tried on them.
 
 import { MISSING_CODES, type MissingCode, type MissingPoint } from '../../../shared/src/business/missing-info';
@@ -26,24 +28,33 @@ const LINK_LIKE = /@|:\/\/|www\.|\b[a-z0-9-]{1,63}\.(com|net|org|info|biz|io|ru|
 /** The names the intake ('Part 2') and create_public_rfq ('Part 2 RFQ-24122026-1-2') give a part. */
 const DEFAULT_NAME = /^(part|teil)?\s?\d*(\s(RFQ|ORD)-[\d-]+)?$/i;
 
-/** A part as the mail names it. */
-export function partLabel(p: Pick<PartFacts, 'no' | 'name'>): string {
-  const name = p.name.slice(0, RAW_MAX).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]+/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!name || DEFAULT_NAME.test(name) || LINK_LIKE.test(name)) return `#${p.no}`;
+/** One line without control characters, brackets or marks that turn the text around. */
+const clean = (name: string): string => name.slice(0, RAW_MAX).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+function cut(name: string): string {
   const chars = [...name];
   return chars.length > NAME_MAX ? `${chars.slice(0, NAME_MAX - 1).join('')}…` : name;
 }
 
+/** A part as the mail names it. */
+export function partLabel(p: Pick<PartFacts, 'no' | 'name'>): string {
+  const name = clean(p.name);
+  return !name || DEFAULT_NAME.test(name) || LINK_LIKE.test(name) ? `#${p.no}` : cut(name);
+}
+
 export interface Point {
   code: MissingCode;
-  /** Names of the parts; empty when the request has one part or the point is about the whole request. */
+  /** Names of the parts; empty when the request has one part or the point is about the whole request. For 'files' the
+   *  names of the files. */
   parts: string[];
 }
 
+const some = (names: string[]): string[] => (names.length > NAMES_MAX ? [...names.slice(0, NAMES_MAX), '…'] : names);
+
 export function pointsForText(missing: readonly MissingPoint[], parts: readonly PartFacts[]): Point[] {
   return missing.map((m) => {
-    const names = parts.length < 2 ? [] : parts.filter((p) => m.parts.includes(p.no)).map(partLabel);
-    return { code: m.code, parts: names.length > NAMES_MAX ? [...names.slice(0, NAMES_MAX), '…'] : names };
+    if (m.code === 'files') return { code: m.code, parts: some((m.files ?? []).map(clean).filter((n) => n && !LINK_LIKE.test(n)).map(cut)) };
+    return { code: m.code, parts: some(parts.length < 2 ? [] : parts.filter((p) => m.parts.includes(p.no)).map(partLabel)) };
   });
 }
 
