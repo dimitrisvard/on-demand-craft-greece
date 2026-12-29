@@ -34,6 +34,13 @@
 //     with the Worker's own address, which checks the content and removes position and device data (./direct-upload.ts).
 //   - presign-download of a picture in R2 answers with a link to the Worker (/api/picture/, ./checked-upload.ts), up to the same size.
 //
+// The old store holds files of old requests only; nothing new is written to it. In the rfq scope it therefore never
+// stops work on files in R2 (browser test of 29 Dec 2026: it answered 403 and every upload of a visitor failed):
+//   - presign-upload: a name or a count it does not give is taken as "nothing there". R2 alone decides then, and the
+//     count of issued upload URLs still holds. (S3 itself answers 403 for a missing object when the key may not list.)
+//   - list, delete, delete-folder: its failure is the answer only when R2 has nothing under that name.
+// Each such failure writes one log line without the name of the file.
+//
 // The page "Part no longer available?" (roadmap WP 10.7) takes pictures by its own flag site.replacement_parts and does
 // not need quote.sketch_upload: a picture whose key is '<request>/replacement-part/<file>' is handled the same way. It stays
 // a picture for staff after either flag was switched off; the picture address checks the content again.
@@ -190,23 +197,36 @@ function publicUrlOf(s: Stores, key: string): string {
   return legacyPublicUrl(s.legacyBucket, s.legacy.region, key);
 }
 
+/** One log line for a failure of the old store that did not stop the request. */
+function legacyIgnored(step: string, error: unknown): void {
+  const message = error instanceof Error ? error.message.slice(0, MAX_LOGGED_MESSAGE) : undefined;
+  logLine(LOG_PREFIX, 'old file store ignored', { step, message });
+}
+
 /** First list page of R2 under `rfq/<prefix>`, keys without `rfq/`. */
 async function r2FirstPage(s: Stores, prefix: string): Promise<Array<{ key: string; lastModified: string }>> {
   const listed = await s.env.PRIVATE_FILES.list({ prefix: R2_RFQ_PREFIX + prefix, limit: 1000 });
   return listed.objects.map((o) => ({ key: o.key.slice(R2_RFQ_PREFIX.length), lastModified: o.uploaded.toISOString() }));
 }
 
-/** Union of the first pages of both stores (rfq) or of legacy (articles); R2 wins on duplicate keys. */
-async function listBoth(s: Stores, scope: Scope, prefix: string): Promise<{
+/**
+ * Union of the first pages of both stores (rfq) or of legacy (articles); R2 wins on duplicate keys. When legacy cannot be
+ * listed, R2 alone answers (rfq): always with `r2Decides`, otherwise only when it has something under the prefix.
+ */
+async function listBoth(s: Stores, scope: Scope, prefix: string, r2Decides = false): Promise<{
   merged: Array<{ key: string; lastModified: string }>;
   r2Keys: string[];
   legacyKeys: string[];
 }> {
   const [legacyPage, r2] = await Promise.all([
-    listFirstPage(s.legacy, prefix, s.fetchImpl),
+    listFirstPage(s.legacy, prefix, s.fetchImpl).catch((error: unknown) => ({ error })),
     scope === 'rfq' ? r2FirstPage(s, prefix) : Promise.resolve([]),
   ]);
-  const legacy = legacyPage.map((o) => ({ key: o.key, lastModified: isoDate(o.lastModified) }));
+  if (!Array.isArray(legacyPage)) {
+    if (scope !== 'rfq' || (r2.length === 0 && !r2Decides)) throw legacyPage.error;
+    legacyIgnored('list', legacyPage.error);
+  }
+  const legacy = (Array.isArray(legacyPage) ? legacyPage : []).map((o) => ({ key: o.key, lastModified: isoDate(o.lastModified) }));
   if (scope === 'articles') return { merged: legacy, r2Keys: [], legacyKeys: legacy.map((o) => o.key) };
   const byKey = new Map<string, { key: string; lastModified: string }>();
   for (const o of legacy) byKey.set(o.key, o);
@@ -216,8 +236,14 @@ async function listBoth(s: Stores, scope: Scope, prefix: string): Promise<{
 }
 
 async function exists(s: Stores, scope: Scope, key: string): Promise<boolean> {
-  if (scope === 'rfq' && (await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + key)) !== null) return true;
-  return headObject(s.legacy, key, s.fetchImpl);
+  if (scope !== 'rfq') return headObject(s.legacy, key, s.fetchImpl);
+  if ((await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + key)) !== null) return true;
+  try {
+    return await headObject(s.legacy, key, s.fetchImpl);
+  } catch (error) {
+    legacyIgnored('exists', error);
+    return false;
+  }
 }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -269,7 +295,7 @@ async function presignUpload(s: Stores, scope: Scope, body: any, c: FileConstrai
     if (c.maxObjectsUnderPrefix !== undefined) {
       const slash = key.indexOf('/');
       const under = slash === -1 ? '' : key.slice(0, slash + 1);
-      const { merged } = await listBoth(s, scope, under);
+      const { merged } = await listBoth(s, scope, under, true);
       if (merged.length >= c.maxObjectsUnderPrefix) return apiError(409, 'limit_reached');
       if (!(await takeUploadUrl(s, under, c.maxObjectsUnderPrefix))) return apiError(409, 'limit_reached');
     }
@@ -319,8 +345,14 @@ async function deleteOne(s: Stores, scope: Scope, body: any): Promise<Response> 
   const { key } = body;
   if (!key) return handlerJson(400, { error: 'key is required' });
   const k = String(key);
-  if (scope === 'rfq') await s.env.PRIVATE_FILES.delete(R2_RFQ_PREFIX + k);
-  await signedDelete(s.legacy, k, s.fetchImpl);
+  const inR2 = scope === 'rfq' && (await s.env.PRIVATE_FILES.head(R2_RFQ_PREFIX + k)) !== null;
+  if (inR2) await s.env.PRIVATE_FILES.delete(R2_RFQ_PREFIX + k);
+  try {
+    await signedDelete(s.legacy, k, s.fetchImpl);
+  } catch (error) {
+    if (!inR2) throw error;
+    legacyIgnored('delete', error);
+  }
   return handlerJson(200, { success: true });
 }
 

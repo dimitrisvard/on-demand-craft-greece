@@ -91,6 +91,21 @@ describe('queries', () => {
     }
     expect((db.prepare(d.FLAG_SQL).all() as FlagRow[]).length).toBeGreaterThan(10);
   });
+
+  it('counts the web requests whose attached files never arrived', () => {
+    const { db } = createSqliteDriver() as unknown as { db: { exec(sql: string): void; prepare(sql: string): { all(): unknown[] } } };
+    const parts = JSON.stringify([{ original_values: { files: ['a.step', 'b.pdf'] } }, { original_values: { files: [] } }, 'text']);
+    const columns = (db.prepare('PRAGMA table_info(rfqs)').all() as Array<{ name: string; notnull: number; dflt_value: unknown }>).filter((c) => c.notnull && c.dflt_value === null && c.name !== 'id').map((c) => c.name);
+    const add = (id: string, source: string, details: string) =>
+      db.exec(`INSERT INTO rfqs (id, source, created_at, parts_details${columns.filter((c) => c !== 'source').map((c) => `, "${c}"`).join('')}) VALUES ('${id}', '${source}', '2026-12-29T10:00:00', '${details}'${columns.filter((c) => c !== 'source').map(() => `, '${id}'`).join('')})`);
+    add('r1', 'web', parts);
+    add('r2', 'web', parts);
+    add('r3', 'web', '[]');
+    add('r4', 'email', parts);
+    db.exec("INSERT INTO rfq_files (rfq_id, file_name, file_path, file_type, file_size) VALUES ('r2', 'a.step', 'x', 'step', 1)");
+    const sql = Object.entries(d.COUNT_QUERIES).find(([title]) => title.startsWith('web requests with attached files'))?.[1] ?? '';
+    expect(db.prepare(sql).all().map((r) => ({ ...(r as object) }))).toEqual([{ week: '2026-12-28', with_files: 2, none_stored: 1, some_missing: 1 }]);
+  });
 });
 
 describe('ops-diagnostics.yml', () => {
