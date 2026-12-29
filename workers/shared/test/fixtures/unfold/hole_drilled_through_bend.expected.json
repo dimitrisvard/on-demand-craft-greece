@@ -1,0 +1,41 @@
+{
+ "name": "hole_drilled_through_bend",
+ "tests": "Hole of 8 mm drilled through the middle of the finished bend: it is wider inside the bend than outside.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 156.9646,
+  "height": 60.0
+ },
+ "flat_area": 9288.666861,
+ "flat_area_range": [9283.892578, 9293.441144],
+ "other_k": [],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 144.9646, "y": 45.0, "diameter": 6.0, "area": 28.274334},
+  {"kind": "contour", "x": 108.4823, "y": 38.0, "box": [8.114621, 8.0], "area": 50.669342, "box_range": [[7.340477, 8.888764], [8.0, 8.0]], "area_range": [45.895059, 55.443625]}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 10.0, "direction": "up", "pieces": [[108.4823, 60.0, 108.4823, 42.0], [108.4823, 34.0, 108.4823, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [156.9646, 0.0]},
+  {"type": "line", "from": [156.9646, 0.0], "to": [156.9646, 60.0]},
+  {"type": "line", "from": [156.9646, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "note": "The exact shape in the flat depends on the side of the sheet that is measured. Anything between the two is right.",
+ "solid": {
+  "volume": 18614.073757,
+  "box": [112.0, 60.0, 52.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

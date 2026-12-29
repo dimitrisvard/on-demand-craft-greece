@@ -1,0 +1,15 @@
+{
+ "name": "machine_screw",
+ "tests": "Screw with a round head of 6 mm, as it comes along in files of assemblies.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Not a sheet: a turned part.",
+ "other_answer": "",
+ "solid": {
+  "volume": 169.646003,
+  "box": [6.0, 6.0, 15.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

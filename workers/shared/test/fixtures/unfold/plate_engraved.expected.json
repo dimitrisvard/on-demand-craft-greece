@@ -1,0 +1,38 @@
+{
+ "name": "plate_engraved",
+ "tests": "Letters engraved 0.5 mm deep: they must not become cut-outs.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 3.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 80,
+  "height": 40
+ },
+ "flat_area": 3149.734518,
+ "other_k": [
+  {"k_factor": 0.33, "width": 80.0, "height": 40.0, "flat_area": 3149.734518},
+  {"k_factor": 0.5, "width": 80.0, "height": 40.0, "flat_area": 3149.734518}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 65.0, "y": 20.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [80.0, 0.0]},
+  {"type": "line", "from": [80.0, 0.0], "to": [80.0, 40.0]},
+  {"type": "line", "from": [80.0, 40.0], "to": [0.0, 40.0]},
+  {"type": "line", "from": [0.0, 40.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 9406.300899,
+  "box": [80.0, 40.0, 3.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

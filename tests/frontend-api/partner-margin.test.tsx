@@ -135,6 +135,11 @@ describe('the quote editor', () => {
     expect(decide.mock.calls[0][0].edits).toEqual({ revision: 1 });
   });
 
+  it('why a line has no price is said in words, not in codes', async () => {
+    await open({ ...pricing, lines: [{ line_no: 1, product_name: 'Bracket', qty: 10, unit_price: null, suggested_unit_price: null, manual: true, manual_reasons: ['flat_unchecked', 'thickness_missing'] }] });
+    expect(document.body.textContent).toContain('the flat pattern was not checked: open it on the request page, thickness missing');
+  });
+
   it('a quote no partner changed is approved as before: no revision in the body', async () => {
     const { revision: _r, similar: _s, ...before } = pricing;
     const decide = await open(before);

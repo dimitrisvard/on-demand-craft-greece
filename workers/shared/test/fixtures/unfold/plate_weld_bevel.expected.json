@@ -1,0 +1,39 @@
+{
+ "name": "plate_weld_bevel",
+ "tests": "Plate with a weld preparation of 30 degrees along one edge: the blank has the full length of 120 mm.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 10.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 120,
+  "height": 60
+ },
+ "flat_area": 7086.902664,
+ "other_k": [
+  {"k_factor": 0.33, "width": 120.0, "height": 60.0, "flat_area": 7086.902664},
+  {"k_factor": 0.5, "width": 120.0, "height": 60.0, "flat_area": 7086.902664}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 30.0, "diameter": 12.0, "area": 113.097336}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [120.0, 0.0]},
+  {"type": "line", "from": [120.0, 0.0], "to": [120.0, 60.0]},
+  {"type": "line", "from": [120.0, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "note": "The upper face is 5.196 mm shorter than the lower one.",
+ "solid": {
+  "volume": 69760.514128,
+  "box": [120.0, 60.0, 10.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

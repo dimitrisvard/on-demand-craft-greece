@@ -95,6 +95,8 @@ import type { Principal } from '../../../shared/src/http/rpc';
 import { request as requestApproval } from '../agents/approval';
 import { testCard } from '../agents/cards/test';
 import { ConfigMissingError, need } from '../agents/config';
+import { isUncheckedUnfold } from '../cad/result';
+import type { CadResultV1 } from '../cad/types';
 import { listContacts } from '../chat/contact';
 import { listCalls } from '../phone/list';
 import { listQuestions } from '../chat/questions';
@@ -580,6 +582,12 @@ export function createAgentAdminHandlers(
     const key = staffFileKeyOf(new URL(c.req.url).search);
     if (key === null) return fail(403, 'forbidden');
     if (!c.env.PRIVATE_FILES) return configError(LOG_PREFIX, ['PRIVATE_FILES']);
+    // Not a flat pattern nobody checked (cad/result.ts); the result and the log say why it was held back.
+    const job = /^cad\/([0-9a-f-]{36})\/output\/(?:flat\.dxf|drawing\.pdf)$/.exec(key)?.[1];
+    if (job) {
+      const [row] = await portsFor(c.env).db.select<{ result: CadResultV1 | null }>('cad_jobs', { columns: 'result', filters: [['id', 'eq', job]], limit: 1 });
+      if (isUncheckedUnfold(row?.result)) return fail(404, 'not_found');
+    }
     const object = await portsFor(c.env).blob.get(key);
     if (!object) return fail(404, 'not_found');
     const name = key.slice(key.lastIndexOf('/') + 1);

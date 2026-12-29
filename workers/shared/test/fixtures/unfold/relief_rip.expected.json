@@ -1,0 +1,45 @@
+{
+ "name": "relief_rip",
+ "tests": "Flange next to a part of the base that stays flat, parted by a slit of 0.1 mm.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 144.39823,
+  "height": 80
+ },
+ "flat_area": 11065.20618,
+ "other_k": [
+  {"k_factor": 0.33, "width": 144.178318, "height": 80.0, "flat_area": 11054.232597},
+  {"k_factor": 0.5, "width": 144.712389, "height": 80.0, "flat_area": 11080.882728}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 20.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[102.199115, 80.0, 102.199115, 30.1]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [130.0, 0.0]},
+  {"type": "line", "from": [130.0, 0.0], "to": [130.0, 30.0]},
+  {"type": "line", "from": [130.0, 30.0], "to": [100.0, 30.0]},
+  {"type": "line", "from": [100.0, 30.0], "to": [100.0, 30.1]},
+  {"type": "line", "from": [100.0, 30.1], "to": [144.39823, 30.1]},
+  {"type": "line", "from": [144.39823, 30.1], "to": [144.39823, 80.0]},
+  {"type": "line", "from": [144.39823, 80.0], "to": [0.0, 80.0]},
+  {"type": "line", "from": [0.0, 80.0], "to": [0.0, 0.0]}
+ ],
+ "note": "The slit is part of the outline: 0.1 mm wide, 30 mm deep.",
+ "solid": {
+  "volume": 22161.765455,
+  "box": [130.0, 80.0, 44.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

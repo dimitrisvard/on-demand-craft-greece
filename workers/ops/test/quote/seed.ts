@@ -32,6 +32,7 @@ export const BRACKET_RESULT: CadResultV1 = {
   warnings: [],
   versions: { service: 'stub' },
   duration_ms: 120,
+  flat_checked: true,
 };
 
 export function part1(): Record<string, unknown> {

@@ -1,0 +1,39 @@
+{
+ "name": "cone_half",
+ "tests": "Half of a cone, 40 degrees at the tip, with ends square to the sheet: the blank is a ring sector.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 125.074567,
+  "height": 68.762303
+ },
+ "flat_area": 5943.937345,
+ "other_k": [
+  {"k_factor": 0.33, "width": 124.680866, "height": 68.708115, "flat_area": 5919.139441},
+  {"k_factor": 0.5, "width": 125.636998, "height": 68.839715, "flat_area": 5979.362922}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 0,
+ "holes": [],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 180, "inner_radius": 30.781813, "direction": "up", "conical": true, "pieces": [[62.537284, 8.762303, 62.537284, 68.762303]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [94.368356, 0.0], "to": [125.074567, 51.547343]},
+  {"type": "arc", "from": [125.074567, 51.547343], "to": [0.0, 51.547343], "centre": [62.537284, -53.435679], "radius": 122.197982, "sweep": 61.563626},
+  {"type": "line", "from": [0.0, 51.547343], "to": [30.706211, 0.0]},
+  {"type": "arc", "from": [30.706211, 0.0], "to": [94.368356, 0.0], "centre": [62.537284, -53.435679], "radius": 62.197982, "sweep": -61.563626}
+ ],
+ "note": "Conical bend: inner_radius is the one in the middle of the length.",
+ "solid": {
+  "volume": 11958.725844,
+  "box": [85.843605, 42.921802, 57.065598],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "name": "cap_deburred_rim",
+ "tests": "Round lid of 2 mm sheet, 12 mm high, the inside edge of its rim deburred by 0.5 mm.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "A drawn lid cannot be laid flat. It is not a disc of 12 mm with a countersink of 87 mm.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 18218.750297,
+  "box": [90.0, 90.0, 12.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

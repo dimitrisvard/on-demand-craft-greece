@@ -1,0 +1,16 @@
+{
+ "name": "u_sharp_outside_low",
+ "tests": "The same U with a radius of 2 mm inside and sharp corners outside.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The sheet is thicker in the bends. The height of the part is not the thickness of the sheet.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 34743.362939,
+  "box": [200.0, 60.0, 15.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

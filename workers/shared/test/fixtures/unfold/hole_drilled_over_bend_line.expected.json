@@ -1,0 +1,41 @@
+{
+ "name": "hole_drilled_over_bend_line",
+ "tests": "Hole drilled beside the middle of the bend: outside it ends before the bend line, in the blank it cuts it. The line has two pieces.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 162.619467,
+  "height": 60.0
+ },
+ "flat_area": 9627.958868,
+ "flat_area_range": [9623.184585, 9632.733151],
+ "other_k": [],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 150.619467, "y": 45.0, "diameter": 6.0, "area": 28.274334},
+  {"kind": "contour", "x": 115.192742, "y": 38.0, "box": [8.114621, 8.0], "area": 50.669342, "box_range": [[7.340477, 8.888764], [8.0, 8.0]], "area_range": [45.895059, 55.443625]}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 120.0, "inner_radius": 10.0, "direction": "up", "pieces": [[111.309734, 60.0, 111.309734, 39.249335], [111.309734, 36.750665, 111.309734, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [162.619467, 0.0]},
+  {"type": "line", "from": [162.619467, 0.0], "to": [162.619467, 60.0]},
+  {"type": "line", "from": [162.619467, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "note": "The exact shape in the flat depends on the side of the sheet that is measured. Anything between the two is right.",
+ "solid": {
+  "volume": 19305.224141,
+  "box": [112.0, 60.0, 52.641016],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

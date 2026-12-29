@@ -1,0 +1,16 @@
+{
+ "name": "extruded_hole",
+ "tests": "Hole with a drawn collar, as made for a thread.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Formed collar: the size of the hole before forming is not known.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 8150.796447,
+  "box": [80.0, 50.0, 6.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

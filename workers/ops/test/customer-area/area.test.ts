@@ -198,6 +198,16 @@ describe('the page of an order', () => {
 describe('the parts library', () => {
   const load = async () => (await get<PartsAnswer>('/parts')).body;
 
+  it('does not list the pattern our nesting once stored; a DXF the customer added in the portal is there', async () => {
+    const dxf = (n: number, name: string, path: string) => w.db.insert('rfq_files', { id: id(n), rfq_id: RFQ, part_id: PART.a, file_name: name, file_path: path, file_type: 'application/dxf', file_size: 7, source: 'web' });
+    await dxf(34, 'bracket.dxf', 'RFQ-1/part-1/bracket.dxf');
+    await hashFiles(w.env as FileEnv, w.db, w.clock.now(), { limit: 50 });
+    const others = async () => (await load()).parts.find((p) => p.file.name === 'bracket.step')!.other_files.map((f) => f.path).sort();
+    expect(await others()).toEqual(['RFQ-1/part-1/bracket.pdf']);
+    await dxf(35, 'bracket.dxf', `${RFQ}/${PART.a}/bracket.dxf`);
+    expect(await others()).toEqual(['RFQ-1/part-1/bracket.pdf', `${RFQ}/${PART.a}/bracket.dxf`].sort());
+  });
+
   it('hashes old files on the first visit, ten at a time and only the own ones; one entry per exact file with the price of the order', async () => {
     expect(await load()).toEqual({ parts: [], pending: 2, unavailable: 0 });
     expect(w.sqlite.rows('SELECT file_id FROM rfq_file_hashes ORDER BY file_id').map((r) => r.file_id)).toEqual([id(31), id(32), id(33)]);
@@ -341,6 +351,37 @@ describe('Reorder', () => {
     expect(withoutIds(JSON.stringify(mails))).not.toMatch(/777|target price/i);
     const state = await call(w, 'POST', '/rest/v1/rpc/quote_share_state', { p_rfq_id: made }, 'customer');
     expect(await state.json()).toMatchObject([{ available: false, reason: 'nda' }]);
+  });
+
+  it('leaves the pattern our nesting once stored behind: with the new request nobody could tell it from a file of the customer', async () => {
+    const dxf = (n: number, name: string, part: string, r2_key: string | null = null) =>
+      w.db.insert('rfq_files', { id: id(n), rfq_id: RFQ, part_id: part, file_name: name, file_path: `RFQ-1/part-1/${name}`, file_type: 'application/dxf', file_size: 7, source: r2_key ? 'email' : 'web', r2_key });
+    await dxf(34, 'bracket.dxf', PART.a);
+    await dxf(35, 'hole-template.dxf', PART.a);
+    await dxf(36, 'cover.dxf', PART.b, `rfq/${RFQ}/cover.dxf`);
+    for (const n of ['bracket', 'hole-template', 'cover']) await store(`RFQ-1/part-1/${n}.dxf`, 'LINES');
+    const { body } = await reorder();
+    const copied = w.sqlite.rows(`SELECT file_name FROM rfq_files WHERE rfq_id = '${body.rfq_id}' ORDER BY file_name`).map((f) => f.file_name);
+    expect(w.sqlite.rows(`SELECT source FROM rfq_files WHERE rfq_id = '${body.rfq_id}' AND file_name = 'cover.dxf'`)).toEqual([{ source: 'email' }]);
+    // The copy of a customer's DXF does not look like one of ours, whatever type it had.
+    expect(w.sqlite.rows(`SELECT DISTINCT file_type FROM rfq_files WHERE rfq_id = '${body.rfq_id}' AND file_name LIKE '%.dxf'`)).toEqual([{ file_type: 'image/vnd.dxf' }]);
+    // what came by mail, and what has no model of the same name, is the customer's own
+    expect(copied).toEqual(['bracket.pdf', 'bracket.step', 'cover.dxf', 'cover.step', 'hole-template.dxf']);
+    expect(w.sqlite.rows('SELECT files_state, files_missing FROM reorders')).toEqual([{ files_state: 'done', files_missing: 0 }]);
+  });
+
+  it('that pattern stays behind too when another part was sent with a DXF of the same name', async () => {
+    const parts = JSON.parse(String(w.sqlite.rows(`SELECT parts_details FROM rfqs WHERE id = '${RFQ}'`)[0].parts_details)) as Array<{ id?: string; original_values: object }>;
+    await w.db.update('rfqs', { parts_details: parts.map((p) => (p.id === PART.b ? { ...p, original_values: { ...p.original_values, files: ['bracket.dxf'] } } : p)) }, { filters: [['id', 'eq', RFQ]] });
+    for (const [n, part, path] of [[34, PART.a, 'RFQ-1/part-1/bracket.dxf'], [35, PART.b, 'RFQ-1/part-2/bracket.dxf']] as const) {
+      await w.db.insert('rfq_files', { id: id(n), rfq_id: RFQ, part_id: part, file_name: 'bracket.dxf', file_path: path, file_type: 'application/dxf', file_size: 7, source: 'web' });
+      await store(path, 'LINES');
+    }
+    const { body } = await reorder();
+    const made = JSON.parse(String(w.sqlite.rows(`SELECT parts_details FROM rfqs WHERE id = '${body.rfq_id}'`)[0].parts_details)) as Array<{ id: string }>;
+    // One DXF, with the second part of the new request.
+    expect(w.sqlite.rows(`SELECT part_id FROM rfq_files WHERE rfq_id = '${body.rfq_id}' AND file_name = 'bracket.dxf'`)).toEqual([{ part_id: made[1].id }]);
+    expect(w.sqlite.rows('SELECT files_state, files_missing FROM reorders')).toEqual([{ files_state: 'done', files_missing: 0 }]);
   });
 
   it('a reorder of ordinary parts stays open to the agents', async () => {

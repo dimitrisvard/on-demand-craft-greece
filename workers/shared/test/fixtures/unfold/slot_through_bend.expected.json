@@ -1,0 +1,43 @@
+{
+ "name": "slot_through_bend",
+ "tests": "Slot of 8 mm that runs from the base through the bend into the flange.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 145.969026,
+  "height": 60
+ },
+ "flat_area": 8445.584055,
+ "other_k": [
+  {"k_factor": 0.33, "width": 145.749115, "height": 60.0, "flat_area": 8434.148658},
+  {"k_factor": 0.5, "width": 146.283185, "height": 60.0, "flat_area": 8461.920337}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "slot", "x": 103.484513, "y": 30.0, "length": 30.969026, "width": 8.0, "angle": 0.0, "area": 234.017691},
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 133.969026, "y": 48.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[102.984513, 60.0, 102.984513, 34.0], [102.984513, 26.0, 102.984513, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [145.969026, 0.0]},
+  {"type": "line", "from": [145.969026, 0.0], "to": [145.969026, 60.0]},
+  {"type": "line", "from": [145.969026, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "note": "One slot; the bend line has two pieces.",
+ "solid": {
+  "volume": 16923.840674,
+  "box": [105.0, 60.0, 45.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

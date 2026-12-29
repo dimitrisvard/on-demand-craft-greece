@@ -1,0 +1,42 @@
+{
+ "name": "window_in_bend",
+ "tests": "Rectangular window that lies completely inside a wide bend (20 mm long, from 20 to 70 degrees).",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 156.9646,
+  "height": 60
+ },
+ "flat_area": 9150.840644,
+ "other_k": [
+  {"k_factor": 0.33, "width": 156.744689, "height": 60.0, "flat_area": 9140.089416},
+  {"k_factor": 0.5, "width": 157.27876, "height": 60.0, "flat_area": 9166.199542}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "contour", "x": 108.4823, "y": 30.0, "box": [9.424778, 20.0], "area": 188.495559, "path": [{"type": "line", "from": [103.769911, 40.0], "to": [113.194689, 40.0]}, {"type": "line", "from": [113.194689, 40.0], "to": [113.194689, 20.0]}, {"type": "line", "from": [113.194689, 20.0], "to": [103.769911, 20.0]}, {"type": "line", "from": [103.769911, 20.0], "to": [103.769911, 40.0]}]},
+  {"kind": "round", "x": 144.9646, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 10.0, "direction": "up", "pieces": [[108.4823, 60.0, 108.4823, 40.0], [108.4823, 20.0, 108.4823, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [156.9646, 0.0]},
+  {"type": "line", "from": [156.9646, 0.0], "to": [156.9646, 60.0]},
+  {"type": "line", "from": [156.9646, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 18332.399083,
+  "box": [112.0, 60.0, 52.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

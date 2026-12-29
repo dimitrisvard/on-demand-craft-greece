@@ -1,0 +1,16 @@
+{
+ "name": "l_same_radius_twice",
+ "tests": "L with 2 mm radius on both sides of the bend: the sheet is thinner in the corner.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The two round faces of the bend do not share an axis; the sheet has no constant thickness there.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 16560.0,
+  "box": [100.0, 60.0, 40.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

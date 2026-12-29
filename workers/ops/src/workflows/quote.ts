@@ -112,6 +112,7 @@ import { MONTHLY_CAP, monthlyCapReached } from '../agents/monthly-cap';
 import { addUsage, applyDailyCap, checkpointRun, closeRun, EMPTY_USAGE, failRun, isFinal, openRun, parkRun, resumeRun, type OpenRun, type UsageAcc } from '../agents/runs';
 import { eventKey, quoteLostEvent, quoteWonEvent } from '../../../shared/src/business/events';
 import { confirmedDocs, docOfPart, QUALITY_DOCS_FLAG, qualityDocsOf } from '../../../shared/src/business/quality-docs';
+import { withoutOwnFlatPatterns } from '../../../shared/src/business/request-facts';
 import { hasChoices, QUOTE_OPTIONS_FLAG, validUntilDay, type StoredChoice } from '../../../shared/src/business/quote-options';
 import { isLostReason, type LostReason } from '../../../shared/src/business/quote-outcomes';
 import { isPersonOnly } from '../business/replacement';
@@ -798,12 +799,14 @@ export async function runQuote(p: QuoteParams, instanceId: string, d: QuoteDeps)
     const snap = await run<Snapshot>('load', DB, async () => {
       const row = await ensureQuoteWorkflow(db, { tenant_id: tenant, rfq_id: rfqId, quote_version: version, workflow_instance_id: instanceId });
       const rfq = await readRfq(db, rfqId);
-      const files = await db.select<FileRow & Record<string, unknown>>('rfq_files', {
-        columns: 'id,file_name,part_id,r2_key,sha256,content_type,file_type,file_size',
+      const stored = await db.select<FileRow & { source: string | null; file_path: string } & Record<string, unknown>>('rfq_files', {
+        columns: 'id,file_name,file_path,part_id,r2_key,sha256,content_type,file_type,file_size,source',
         filters: [['rfq_id', 'eq', rfqId]],
         order: [{ column: 'created_at', ascending: true }],
         limit: 200,
       });
+      // Until December 2026 a reorder copied the patterns of our own old nesting too. Some are wrong: no price comes from them.
+      const files = withoutOwnFlatPatterns(stored, Array.isArray(rfq.parts_details) ? rfq.parts_details : []);
       const final = !(LIVE_STATUSES as readonly string[]).includes(row.status);
       if (!final) await patchQuoteWorkflow(db, row.id, { current_step: 'load' });
       return {

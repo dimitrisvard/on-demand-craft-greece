@@ -194,6 +194,11 @@ describe('signed partner file links', () => {
     expect(ok.status).toBe(200);
     expect(ok.headers.get('content-disposition')).toBe('attachment; filename="flat.dxf"');
     expect(await ok.text()).toBe('DXF-BYTES');
+    // A link sent before the flat patterns were checked: the file may be wrong, so it is not handed out any more.
+    Object.assign(ports.db.tables.cad_jobs[0], { result: { v: 1, source: 'unfold-service', flat: { width_mm: 1, height_mm: 1 } } });
+    expect((await fileApp.request(url, { method: 'GET' }, env)).status).toBe(403);
+    Object.assign(ports.db.tables.cad_jobs[0], { result: { v: 1, source: 'unfold-service', flat: { width_mm: 1, height_mm: 1 }, flat_checked: true } });
+    expect((await fileApp.request(url, { method: 'GET' }, env)).status).toBe(200);
   });
 
   it('a signed traveller link answers only when its order has a production partner', async () => {

@@ -1,0 +1,54 @@
+{
+ "name": "tabs_alternating",
+ "tests": "Three tabs along one edge, the middle one bent down and the others up.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 100,
+  "height": 68.298672
+ },
+ "flat_area": 6069.646003,
+ "other_k": [
+  {"k_factor": 0.33, "width": 100.0, "height": 68.133739, "flat_area": 6059.749986},
+  {"k_factor": 0.5, "width": 100.0, "height": 68.534292, "flat_area": 6083.78317}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 12.0, "y": 12.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 3,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "up", "pieces": [[4.0, 51.649336, 24.0, 51.649336]]},
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "down", "pieces": [[40.0, 51.649336, 60.0, 51.649336]]},
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "up", "pieces": [[76.0, 51.649336, 96.0, 51.649336]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [100.0, 0.0]},
+  {"type": "line", "from": [100.0, 0.0], "to": [100.0, 50.0]},
+  {"type": "line", "from": [100.0, 50.0], "to": [96.0, 50.0]},
+  {"type": "line", "from": [96.0, 50.0], "to": [96.0, 68.298672]},
+  {"type": "line", "from": [96.0, 68.298672], "to": [76.0, 68.298672]},
+  {"type": "line", "from": [76.0, 68.298672], "to": [76.0, 50.0]},
+  {"type": "line", "from": [76.0, 50.0], "to": [60.0, 50.0]},
+  {"type": "line", "from": [60.0, 50.0], "to": [60.0, 68.298672]},
+  {"type": "line", "from": [60.0, 68.298672], "to": [40.0, 68.298672]},
+  {"type": "line", "from": [40.0, 68.298672], "to": [40.0, 50.0]},
+  {"type": "line", "from": [40.0, 50.0], "to": [24.0, 50.0]},
+  {"type": "line", "from": [24.0, 50.0], "to": [24.0, 68.298672]},
+  {"type": "line", "from": [24.0, 68.298672], "to": [4.0, 68.298672]},
+  {"type": "line", "from": [4.0, 68.298672], "to": [4.0, 50.0]},
+  {"type": "line", "from": [4.0, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 9125.674755,
+  "box": [100.0, 53.0, 34.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

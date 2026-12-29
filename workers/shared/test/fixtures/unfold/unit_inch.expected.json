@@ -1,0 +1,41 @@
+{
+ "name": "unit_inch",
+ "tests": "File in inches: 4 x 2.5 inch base, 0.075 inch thick, r = 1/16 inch. All expected values are in mm.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.905,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 143.390586,
+  "height": 63.5
+ },
+ "flat_area": 9041.963774,
+ "other_k": [
+  {"k_factor": 0.33, "width": 143.18112, "height": 63.5, "flat_area": 9028.662703},
+  {"k_factor": 0.5, "width": 143.689823, "height": 63.5, "flat_area": 9060.965305}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 19.05, "y": 19.05, "diameter": 6.35, "area": 31.669217},
+  {"kind": "round", "x": 130.690586, "y": 50.8, "diameter": 6.35, "area": 31.669217}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 1.5875, "direction": "up", "pieces": [[103.445293, 63.5, 103.445293, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [143.390586, 0.0]},
+  {"type": "line", "from": [143.390586, 0.0], "to": [143.390586, 63.5]},
+  {"type": "line", "from": [143.390586, 63.5], "to": [0.0, 63.5]},
+  {"type": "line", "from": [0.0, 63.5], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 17261.138905,
+  "box": [105.0925, 63.5, 41.5925],
+  "solids": 1,
+  "unit": "inch",
+  "schema": "AP214IS"
+ }
+}

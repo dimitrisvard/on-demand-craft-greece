@@ -1,0 +1,41 @@
+{
+ "name": "l_t05_r005",
+ "tests": "Thin sheet (0.5 mm) with a nearly sharp bend, r = 0.1 t.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 0.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 60.392699,
+  "height": 30
+ },
+ "flat_area": 1733.241156,
+ "other_k": [
+  {"k_factor": 0.33, "width": 60.337721, "height": 30.0, "flat_area": 1731.59182},
+  {"k_factor": 0.5, "width": 60.471239, "height": 30.0, "flat_area": 1735.597351}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 48.392699, "y": 15.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 0.05, "direction": "up", "pieces": [[40.19635, 30.0, 40.19635, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [60.392699, 0.0]},
+  {"type": "line", "from": [60.392699, 0.0], "to": [60.392699, 30.0]},
+  {"type": "line", "from": [60.392699, 30.0], "to": [0.0, 30.0]},
+  {"type": "line", "from": [0.0, 30.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 867.798675,
+  "box": [40.55, 30.0, 20.55],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

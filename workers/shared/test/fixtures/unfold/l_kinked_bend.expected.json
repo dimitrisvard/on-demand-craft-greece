@@ -1,0 +1,15 @@
+{
+ "name": "l_kinked_bend",
+ "tests": "L whose bend is an arc of only 80 degrees: it meets the legs in a kink of 5 degrees at both ends.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The bend does not run smoothly into the flats.",
+ "other_answer": "",
+ "solid": {
+  "volume": 18156.191331,
+  "box": [105.977168, 60.0, 49.977168],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

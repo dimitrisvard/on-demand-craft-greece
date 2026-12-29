@@ -427,6 +427,32 @@ describe('post-order: replay', () => {
 });
 
 describe('post-order: item mapping', () => {
+  it('a flat pattern that nobody checked reaches neither the traveller nor the partner', async () => {
+    const h = harness();
+    const row = h.ports.db.tables.cad_jobs.find((j) => j.id === JOB_ANALYSE) as { result: Record<string, unknown> };
+    delete row.result.flat_checked;
+    const step = new FakeStep();
+    step.sendEvent('handoff-approved', { verb: 'hold', actor: 'user:11111111-1111-4111-8111-111111111111', channel: 'dashboard' });
+    await runCase(h, { step });
+    const load = step.cache.get('load#1') as { items: Array<{ blank_mm2: number | null; partner_keys: string[] }> };
+    expect(load.items[0]).toMatchObject({ blank_mm2: null, partner_keys: [`cad/${JOB_DRAWING}/output/drawing.pdf`] });
+  });
+
+  it('nor does an old pattern of our own nesting that a reorder copied', async () => {
+    const h = harness();
+    const job = h.ports.db.tables.cad_jobs.find((j) => j.id === JOB_ANALYSE) as { result: Record<string, unknown> };
+    const own = { ...job, id: 'job-own', rfq_file_id: 'own', output_r2_keys: ['cad/job-own/output/flat.dxf'], result: { ...job.result, kind: 'dxf', source: 'inline', flat: { width_mm: 111, height_mm: 22 } } };
+    job.result = { ...job.result, flat_checked: false };
+    (h.ports.db.tables.cad_jobs as unknown[]).push(own);
+    const [step] = h.ports.db.tables.rfq_files;
+    h.ports.db.tables.rfq_files.push({ ...step, id: 'own', file_name: 'bracket.dxf', file_type: 'application/dxf', source: 'web', r2_key: 'rfq/own-bracket.dxf' });
+    const steps = new FakeStep();
+    steps.sendEvent('handoff-approved', { verb: 'hold', actor: 'user:11111111-1111-4111-8111-111111111111', channel: 'dashboard' });
+    await runCase(h, { step: steps });
+    const load = steps.cache.get('load#1') as { items: Array<{ blank_mm2: number | null; partner_keys: string[]; files: string[] }> };
+    expect(load.items[0]).toMatchObject({ blank_mm2: null, files: ['bracket.step'], partner_keys: [`cad/${JOB_DRAWING}/output/drawing.pdf`] });
+  });
+
   it('items map to RFQ parts by name; the surcharge part is not a manufactured item', async () => {
     const h = harness();
     const step = new FakeStep();

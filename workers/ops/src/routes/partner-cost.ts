@@ -28,6 +28,8 @@ import { jsonResponse } from '../../../shared/src/http/json';
 import { cleanPicture, isPictureName, MAX_PICTURE_BYTES, pictureBody } from '../../../shared/src/storage/pictures';
 import { ConfigMissingError } from '../agents/config';
 import { DEFAULT_TENANT_ID } from '../agents/flags';
+import { isUncheckedUnfold } from '../cad/result';
+import type { CadResultV1 } from '../cad/types';
 import { getPartnerCost } from '../db/repos/partner-costs';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { formValues, readAnswers, valuesOf, type FormErrors, type FormValues } from '../partner-cost/form';
@@ -120,6 +122,12 @@ async function serveFile(ports: Ports, files: readonly PartnerFile[], n: number,
   if (sample) {
     const s = sampleFile(file.key);
     return s ? new Response(s.body, { headers: fileHeaders(file, s.type) }) : gone();
+  }
+  // The list of a request is kept as it was asked: a pattern nobody checked may be on one from before (cad/result.ts).
+  const job = /^cad\/([0-9a-f-]{36})\/output\//.exec(file.key)?.[1];
+  if (job) {
+    const [row] = await ports.db.select<{ result: CadResultV1 | null }>('cad_jobs', { columns: 'result', filters: [['id', 'eq', job]], limit: 1 });
+    if (!row || isUncheckedUnfold(row.result)) return gone();
   }
   const object = await ports.blob.get(file.key);
   if (!object) return gone();

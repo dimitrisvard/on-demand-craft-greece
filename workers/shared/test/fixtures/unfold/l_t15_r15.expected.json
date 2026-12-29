@@ -1,0 +1,41 @@
+{
+ "name": "l_t15_r15",
+ "tests": "Wide bend, r = 10 t.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 164.504423,
+  "height": 60.0
+ },
+ "flat_area": 9791.725546,
+ "other_k": [
+  {"k_factor": 0.33, "width": 164.339489, "height": 60.0, "flat_area": 9781.829529},
+  {"k_factor": 0.5, "width": 164.740042, "height": 60.0, "flat_area": 9805.862712}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 152.504423, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 15.0, "direction": "up", "pieces": [[112.252211, 60.0, 112.252211, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [164.504423, 0.0]},
+  {"type": "line", "from": [164.504423, 0.0], "to": [164.504423, 60.0]},
+  {"type": "line", "from": [164.504423, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 14708.794069,
+  "box": [116.5, 60.0, 56.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

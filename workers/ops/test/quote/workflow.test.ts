@@ -16,7 +16,7 @@ import { FakeStep } from '../helpers/fake-step';
 import { RecordingLogger, assertNoSecretsLogged } from '../helpers/recorders';
 import type { FakeQueue } from '../helpers/agent-env';
 import { DecidingStep, addressesIn, decideAndDeliver, harness, INSTANCE, mailWords, runCase, seedReply, STAFF, waitingHash, type QuoteHarness } from './harness';
-import { CONTACT_EMAIL, FILE_1, JOB_1, PART_1, PART_2, QWID, RFQ_ID, RFQ_NUMBER, TENANT, MARGIN_RULE_ROW, partnerCostRow } from './seed';
+import { BRACKET_RESULT, CONTACT_EMAIL, FILE_1, JOB_1, PART_1, PART_2, QWID, RFQ_ID, RFQ_NUMBER, TENANT, MARGIN_RULE_ROW, partnerCostRow } from './seed';
 
 const quoteRow = (h: QuoteHarness) => h.ports.db.rows('quote_workflows', ['id', 'eq', QWID])[0];
 const runs = (h: QuoteHarness) => h.ports.db.rows('agent_runs');
@@ -833,6 +833,31 @@ describe('web-form RFQ without CAD jobs', () => {
     // the job did not finish: the line is priced by hand (the approval set its price)
     expect(h.ports.telegram.cards[0].card.lines.find((l) => l.label === 'Geometry')?.value).toBe('1 line(s) without CAD result');
     expect(pricingOf(h).lines[0]).toMatchObject({ unit_price: 12, manual_reasons: ['cad_pending'] });
+  });
+
+  it('a flat pattern that nobody checked gives no price and no drawing: a person sets the price', async () => {
+    const h = harness();
+    const { flat_checked: _checked, ...old } = BRACKET_RESULT;
+    (h.ports.db.tables.cad_jobs[0] as { result: unknown }).result = old;
+    await runCase(h, { decisions: { 'quote-approved': [{ verb: 'approve', edits: { overrides: [{ line_no: 1, unit_price: 12 }] } }] } });
+    expect(h.ports.telegram.cards[0].card.lines.find((l) => l.label === 'Geometry')?.value).toBe('1 line(s) without CAD result');
+    expect(pricingOf(h).lines[0]).toMatchObject({ unit_price: 12, manual_reasons: ['flat_unchecked'] });
+    expect(h.ports.db.rows('cad_jobs', ['job_type', 'eq', 'drawing_pdf'])).toEqual([]);
+  });
+
+  // Until December 2026 a reorder copied the DXF our own nesting had stored. The copy has an r2_key, so it can be analysed.
+  it('an old pattern of our own nesting, copied by a reorder, is neither analysed nor priced', async () => {
+    const h = harness();
+    const { flat_checked: _checked, ...old } = BRACKET_RESULT;
+    const [step] = h.ports.db.tables.cad_jobs as Array<{ result: unknown }>;
+    step.result = old;
+    const copy = { ...h.ports.db.tables.rfq_files[0], id: 'own', file_name: 'bracket.dxf', file_type: 'application/dxf', content_type: 'application/dxf', r2_key: `rfq/${RFQ_ID}/own-bracket.dxf`, sha256: 'c3'.repeat(32) };
+    // One was analysed by an earlier version of the quote, one not yet.
+    h.ports.db.tables.rfq_files.push(copy, { ...copy, id: 'own-2', r2_key: `rfq/${RFQ_ID}/own-2-bracket.dxf`, sha256: 'd4'.repeat(32) });
+    (h.ports.db.tables.cad_jobs as unknown[]).push({ ...step, id: 'job-own', idempotency_key: 'own', rfq_file_id: 'own', input_r2_key: copy.r2_key, input_sha256: copy.sha256, result: { ...BRACKET_RESULT, kind: 'dxf', source: 'inline', flat: { ...BRACKET_RESULT.flat, width_mm: 111, height_mm: 22 } } });
+    await runCase(h, { decisions: { 'quote-approved': [{ verb: 'approve', edits: { overrides: [{ line_no: 1, unit_price: 12 }] } }] } });
+    expect(pricingOf(h).lines[0]).toMatchObject({ unit_price: 12, manual_reasons: ['flat_unchecked'] });
+    expect(h.ports.db.rows('cad_jobs')).toHaveLength(2);
   });
 
   it('a succeeded sheet-metal STEP analysis gets a drawing_pdf job (not awaited)', async () => {

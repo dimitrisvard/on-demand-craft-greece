@@ -1,0 +1,15 @@
+{
+ "name": "milled_block",
+ "tests": "Milled block with a pocket, a step and a hole.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Not a sheet: no constant thickness.",
+ "other_answer": "",
+ "solid": {
+  "volume": 119572.566612,
+  "box": [90.0, 60.0, 30.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

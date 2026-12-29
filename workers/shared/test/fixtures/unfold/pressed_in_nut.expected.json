@@ -1,0 +1,19 @@
+{
+ "name": "pressed_in_nut",
+ "tests": "L with a nut as a second solid that lies on the base.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The file holds two parts.",
+ "other_answer": "A pattern of the L that names the second solid is right as well.",
+ "per_solid": [
+  {"verdict": "flat", "thickness": 2.0, "k_factor": 0.4, "blank": {"width": 144.39823, "height": 60.0}, "flat_area": 8585.353967, "other_k": [{"k_factor": 0.33, "width": 144.178318, "height": 60.0, "flat_area": 8572.159277}, {"k_factor": 0.5, "width": 144.712389, "height": 60.0, "flat_area": 8604.203522}], "tolerance": 0.01, "hole_count": 2, "holes": [{"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482}, {"kind": "round", "x": 132.39823, "y": 45.0, "diameter": 6.0, "area": 28.274334}], "bend_count": 1, "bend_lines": 1, "bends": [{"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[102.199115, 60.0, 102.199115, 0.0]]}], "outline": [{"type": "line", "from": [0.0, 0.0], "to": [144.39823, 0.0]}, {"type": "line", "from": [144.39823, 0.0], "to": [144.39823, 60.0]}, {"type": "line", "from": [144.39823, 60.0], "to": [0.0, 60.0]}, {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}]},
+  {"verdict": "refuse", "refuse_because": "A nut, not a sheet."}
+ ],
+ "solid": {
+  "volume": 17503.191302,
+  "box": [104.0, 60.0, 44.0],
+  "solids": 2,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

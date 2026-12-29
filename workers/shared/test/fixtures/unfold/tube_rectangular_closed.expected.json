@@ -1,0 +1,16 @@
+{
+ "name": "tube_rectangular_closed",
+ "tests": "Closed rectangular tube with a hole: walking from side to side comes back to the start.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "A tube without a seam cannot be laid flat.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 26021.238597,
+  "box": [50.0, 40.0, 80.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

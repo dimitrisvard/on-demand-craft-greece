@@ -1,0 +1,52 @@
+{
+ "name": "flange_offset_obround_relief",
+ "tests": "Offset flange set into the edge of the base, with long round relief notches; the base reaches beyond the start of the bend.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 134.39823,
+  "height": 80
+ },
+ "flat_area": 9029.612826,
+ "other_k": [
+  {"k_factor": 0.33, "width": 134.178318, "height": 80.0, "flat_area": 9021.915924},
+  {"k_factor": 0.5, "width": 134.712389, "height": 80.0, "flat_area": 9040.6084}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 20.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "slot", "x": 60.0, "y": 55.0, "length": 30.0, "width": 8.0, "angle": 0.0, "area": 226.265482},
+  {"kind": "round", "x": 124.39823, "y": 55.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[102.199115, 65.0, 102.199115, 30.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [104.0, 0.0]},
+  {"type": "line", "from": [104.0, 0.0], "to": [104.0, 27.0]},
+  {"type": "line", "from": [104.0, 27.0], "to": [99.5, 27.0]},
+  {"type": "arc", "from": [99.5, 27.0], "to": [99.5, 30.0], "centre": [99.5, 28.5], "radius": 1.5, "sweep": -180.0},
+  {"type": "line", "from": [99.5, 30.0], "to": [128.39823, 30.0]},
+  {"type": "arc", "from": [128.39823, 30.0], "to": [134.39823, 36.0], "centre": [128.39823, 36.0], "radius": 6.0, "sweep": 90.0},
+  {"type": "line", "from": [134.39823, 36.0], "to": [134.39823, 59.0]},
+  {"type": "arc", "from": [134.39823, 59.0], "to": [128.39823, 65.0], "centre": [128.39823, 59.0], "radius": 6.0, "sweep": 90.0},
+  {"type": "line", "from": [128.39823, 65.0], "to": [99.5, 65.0]},
+  {"type": "arc", "from": [99.5, 65.0], "to": [99.5, 68.0], "centre": [99.5, 66.5], "radius": 1.5, "sweep": -180.0},
+  {"type": "line", "from": [99.5, 68.0], "to": [104.0, 68.0]},
+  {"type": "line", "from": [104.0, 68.0], "to": [104.0, 80.0]},
+  {"type": "line", "from": [104.0, 80.0], "to": [0.0, 80.0]},
+  {"type": "line", "from": [0.0, 80.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 18081.2168,
+  "box": [104.0, 80.0, 34.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

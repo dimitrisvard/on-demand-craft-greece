@@ -1,0 +1,16 @@
+{
+ "name": "u_sharp_low",
+ "tests": "U of 60 x 15 mm in 2 mm sheet, 200 mm long, with sharp corners.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The bends have no radius. The height of the part is not the thickness of the sheet.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 34400.0,
+  "box": [200.0, 60.0, 15.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

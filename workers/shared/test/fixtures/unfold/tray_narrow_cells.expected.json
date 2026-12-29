@@ -1,0 +1,16 @@
+{
+ "name": "tray_narrow_cells",
+ "tests": "Sheet of 1 mm with webs of 1 mm around twenty cells that are only 2 mm wide.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "More than half of it is only 1 mm thick. It is not a plate of 2.5 mm with grooves.",
+ "other_answer": "",
+ "thickness": 1,
+ "solid": {
+  "volume": 5670.0,
+  "box": [61.0, 60.0, 2.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

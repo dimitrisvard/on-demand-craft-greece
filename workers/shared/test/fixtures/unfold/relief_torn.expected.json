@@ -1,0 +1,16 @@
+{
+ "name": "relief_torn",
+ "tests": "The same without a slit: bend and flat neighbour have grown together where they touch.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The bend is joined to the flat sheet beside it; it cannot be opened without a cut.",
+ "other_answer": "A pattern with a cut of zero width between bend and base is not one closed contour that does not touch itself.",
+ "thickness": 2,
+ "solid": {
+  "volume": 22271.238898,
+  "box": [130.0, 80.0, 44.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

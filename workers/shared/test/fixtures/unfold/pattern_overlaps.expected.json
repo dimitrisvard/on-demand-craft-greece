@@ -1,0 +1,17 @@
+{
+ "name": "pattern_overlaps",
+ "tests": "Part that can be drawn but not cut from one sheet: two of its flanges would lie on the same place of the blank.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The blank overlaps itself.",
+ "other_answer": "",
+ "thickness": 1.5,
+ "overlap_area": 1625.0,
+ "solid": {
+  "volume": 28672.690689,
+  "box": [140.5, 73.5, 63.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

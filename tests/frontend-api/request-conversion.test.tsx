@@ -7,7 +7,7 @@ import { act, jsonResponse, render, stubFetch, type Mounted } from './helpers';
 
 const fake = vi.hoisted(() => ({
   number: 'RFQ-0', role: undefined as string | undefined, uploads: [] as Array<{ name: string; ok: () => void; fail: () => void }>, insertFails: false,
-  events: [] as Array<{ name: string; params: Record<string, unknown> }>, told: [] as unknown[],
+  events: [] as Array<{ name: string; params: Record<string, unknown> }>, told: [] as unknown[], rows: [] as Array<Record<string, unknown>>,
 }));
 const t = (_k: string, d?: string, o?: Record<string, unknown>) => (d ?? _k).replace(/\{\{(\w+)\}\}/g, (_m, k) => String(o?.[k] ?? ''));
 vi.mock('react-i18next', async (importOriginal) => ({ ...(await importOriginal<typeof import('react-i18next')>()), useTranslation: () => ({ i18n: { language: 'en' }, t }) }));
@@ -15,7 +15,7 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: fake.role ? {
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: 'en', getLocalizedPath: (p: string) => p }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   rpc: async () => ({ data: [{ id: 'r1', rfq_number: fake.number }], error: null }),
-  from: () => ({ insert: async () => ({ error: fake.insertFails ? { message: 'refused' } : null }) }),
+  from: () => ({ insert: async (row: Record<string, unknown>) => (fake.rows.push(row), { error: fake.insertFails ? { message: 'refused' } : null }) }),
   functions: { invoke: async (name: string, o: { body: unknown }) => { fake.told.push([name, o.body]); throw new Error('no answer'); } },
 } }));
 vi.mock('@/utils/awsS3Storage', () => ({
@@ -39,7 +39,7 @@ let n = 0;
 beforeEach(() => {
   resetSiteFlags();
   localStorage.clear();
-  Object.assign(fake, { number: `RFQ-${++n}`, role: undefined, uploads: [], insertFails: false, events: [], told: [] });
+  Object.assign(fake, { number: `RFQ-${++n}`, role: undefined, uploads: [], insertFails: false, events: [], told: [], rows: [] });
   stubFetch((c) => (c.url === '/api/site-flags' ? jsonResponse(200, { v: 1, flags: {} }) : jsonResponse(404, {})));
 });
 afterEach(async () => { await mounted?.unmount(); mounted = null; });
@@ -76,6 +76,18 @@ async function send(files: string[]): Promise<void> {
   await act(async () => page().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
   await press('Send request');
 }
+
+// Some computers call a DXF 'application/dxf', the type our own old patterns have: such a file would be hidden from everybody.
+it('stores a DXF with a type that does not look like one of our own old patterns', async () => {
+  const known = File;
+  vi.stubGlobal('File', class extends known { constructor(bits: BlobPart[], name: string, o?: FilePropertyBag) { super(bits, name, /\.dxf$/i.test(name) ? { ...o, type: 'application/dxf' } : o); } });
+  await send(['plate.DXF', 'plan.pdf']);
+  await settleUpload(0, 'ok');
+  await settleUpload(1, 'ok');
+  await until(() => fake.rows.filter((r) => r.file_name).length === 2, 'two rows');
+  vi.unstubAllGlobals();
+  expect(fake.rows.filter((r) => r.file_name).map((r) => [r.file_name, r.file_type])).toEqual([['plate.DXF', 'image/vnd.dxf'], ['plan.pdf', 'application/pdf']]);
+}, 60_000);
 
 describe('a quote request counts once, when it holds what the visitor wanted to send', () => {
   it('without files: at once, with its number and plain parameters', async () => {

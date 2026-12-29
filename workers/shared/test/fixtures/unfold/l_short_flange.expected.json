@@ -1,0 +1,38 @@
+{
+ "name": "l_short_flange",
+ "tests": "Flange whose flat part is only 1.5 mm, half the thickness.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 3.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 88.097345,
+  "height": 50
+ },
+ "flat_area": 4404.867229,
+ "other_k": [
+  {"k_factor": 0.33, "width": 87.767477, "height": 50.0, "flat_area": 4388.373867},
+  {"k_factor": 0.5, "width": 88.568583, "height": 50.0, "flat_area": 4428.429174}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 0,
+ "holes": [],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[83.298672, 50.0, 83.298672, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [88.097345, 0.0]},
+  {"type": "line", "from": [88.097345, 0.0], "to": [88.097345, 50.0]},
+  {"type": "line", "from": [88.097345, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 13285.287521,
+  "box": [86.0, 50.0, 7.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

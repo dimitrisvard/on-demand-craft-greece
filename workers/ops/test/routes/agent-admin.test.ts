@@ -841,6 +841,18 @@ describe('staff file previews', () => {
     expect(staffFileKeyOf(`?k=email/${SHA}/att/1-a.b.pdf`)).toBe(`email/${SHA}/att/1-a.b.pdf`);
   });
 
+  it('a flat pattern nobody checked is not handed out; the result that says why is', async () => {
+    const s = setup();
+    const row = (flat_checked?: boolean) => s.ports.db.seed('cad_jobs', [{ id: RFQ, rfq_id: RFQ, idempotency_key: `${SHA}:analyse:${SHA}`, job_type: 'analyse', status: 'succeeded', input_r2_key: `rfq/${RFQ}/a.step`, input_sha256: SHA, result: { v: 1, source: 'unfold-service', ...(flat_checked === undefined ? {} : { flat_checked }) } }]);
+    const status = async (name: string) => (await app(s.ports, STAFF, 'file').request(`https://x/api/agent/file?k=cad/${RFQ}/output/${name}`, get, s.env)).status;
+    const names = ['flat.dxf', 'drawing.pdf', 'result.json'];
+    for (const n of names) await s.bucket.put(`cad/${RFQ}/output/${n}`, 'x');
+    row();
+    expect(await Promise.all(names.map(status))).toEqual([404, 404, 200]);
+    await s.ports.db.update('cad_jobs', { result: { v: 1, source: 'unfold-service', flat_checked: true } }, { filters: [['id', 'eq', RFQ]] });
+    expect(await Promise.all(names.map(status))).toEqual([200, 200, 200]);
+  });
+
   it('a quote PDF is served inline; a raw e-mail as an octet-stream attachment; nosniff, private no-store, noindex', async () => {
     const s = setup();
     await s.bucket.put(QUOTE_KEY, '%PDF-1.7 test', { httpMetadata: { contentType: 'application/pdf' } });

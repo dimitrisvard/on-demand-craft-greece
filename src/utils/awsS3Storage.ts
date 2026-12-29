@@ -136,9 +136,6 @@ export const getFileLinks = async (filePath: string, downloadName?: string): Pro
  */
 export const getSignedUrl = async (filePath: string): Promise<string | null> => (await getFileLinks(filePath))?.viewUrl ?? null;
 
-/** Same for a server that fetches the file: the CAD services accept only the store's own host. */
-export const getStorageUrl = async (filePath: string): Promise<string | null> => (await getFileLinks(filePath))?.storageUrl ?? null;
-
 /**
  * Delete a file from S3.
  * @param filePath The file path (S3 key)

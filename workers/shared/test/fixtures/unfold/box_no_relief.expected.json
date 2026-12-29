@@ -1,0 +1,49 @@
+{
+ "name": "box_no_relief",
+ "tests": "Box without corner reliefs: neighbouring bends touch in the corner points of the base.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 124.39823,
+  "height": 104.39823
+ },
+ "flat_area": 11015.75216,
+ "other_k": [
+  {"k_factor": 0.33, "width": 124.178318, "height": 104.178318, "flat_area": 10984.964552},
+  {"k_factor": 0.5, "width": 124.712389, "height": 104.712389, "flat_area": 11059.734457}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 0,
+ "holes": [],
+ "bend_count": 4,
+ "bend_lines": 4,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 1.0, "direction": "up", "pieces": [[103.298672, 82.199115, 103.298672, 22.199115]]},
+  {"angle": 90.0, "inner_radius": 1.0, "direction": "up", "pieces": [[22.199115, 83.298672, 102.199115, 83.298672]]},
+  {"angle": 90.0, "inner_radius": 1.0, "direction": "up", "pieces": [[21.099557, 22.199115, 21.099557, 82.199115]]},
+  {"angle": 90.0, "inner_radius": 1.0, "direction": "up", "pieces": [[102.199115, 21.099557, 22.199115, 21.099557]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [102.199115, 22.199115], "to": [124.39823, 22.199115]},
+  {"type": "line", "from": [124.39823, 22.199115], "to": [124.39823, 82.199115]},
+  {"type": "line", "from": [124.39823, 82.199115], "to": [102.199115, 82.199115]},
+  {"type": "line", "from": [102.199115, 82.199115], "to": [102.199115, 104.39823]},
+  {"type": "line", "from": [102.199115, 104.39823], "to": [22.199115, 104.39823]},
+  {"type": "line", "from": [22.199115, 104.39823], "to": [22.199115, 82.199115]},
+  {"type": "line", "from": [22.199115, 82.199115], "to": [0.0, 82.199115]},
+  {"type": "line", "from": [0.0, 82.199115], "to": [0.0, 22.199115]},
+  {"type": "line", "from": [0.0, 22.199115], "to": [22.199115, 22.199115]},
+  {"type": "line", "from": [22.199115, 22.199115], "to": [22.199115, 0.0]},
+  {"type": "line", "from": [22.199115, 0.0], "to": [102.199115, 0.0]},
+  {"type": "line", "from": [102.199115, 0.0], "to": [102.199115, 22.199115]}
+ ],
+ "solid": {
+  "volume": 11059.734457,
+  "box": [84.0, 64.0, 22.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

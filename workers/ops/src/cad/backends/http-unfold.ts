@@ -24,6 +24,9 @@
 //   - Analysis metrics come from the X-Part-* headers plus the in-Worker DXF metrics of the returned flat.dxf
 //     (skipped with a warning when that DXF is above the inline DXF cap); the parse runs through quietly()
 //     (cad/quiet.ts), so the parser's own console output never reaches the Worker logs.
+//   - An answer without X-Part-Valid: 1 is a pattern nobody checked (cad/result.ts): an analysis then gives a result
+//     without a flat and without flat.dxf; a drawing, a DXF or an SVG asked for by itself fails 'unsupported', not
+//     retryable.
 //   - Error messages carry the HTTP status and a short code only, never the service's response text.
 
 import type { CadJobMessageV1 } from '../../queues/messages';
@@ -32,7 +35,7 @@ import { dxfMetrics } from '../dxf-metrics';
 import { parseDXF } from '../inline/dxf-parser';
 import { multipartBody } from '../multipart';
 import { quietly } from '../quiet';
-import { parseUnfoldHeaders, resultFromUnfold } from '../result';
+import { FLAT_UNCHECKED, parseUnfoldHeaders, resultFromUnfold } from '../result';
 import { INLINE_CAPS, MAX_INPUT_BYTES, NO_LEASE, type CadArtefact, type CadBackend, type CadInput, type CadKind, type CadLease, type CadOutcome, type UnfoldFetcher } from '../types';
 
 export interface HttpUnfoldOptions {
@@ -254,6 +257,11 @@ export class HttpUnfoldBackend implements CadBackend {
       return fail('unavailable', true, 'unfold answer interrupted');
     }
     const headers = parseUnfoldHeaders(response.headers);
+    const versions = { backend: this.name, service: 'sheet-metal-service' };
+    if (!headers.checked) {
+      if (job.job_type !== 'analyse') return fail('unsupported', false, FLAT_UNCHECKED);
+      return { ok: true, result: resultFromUnfold(headers, null, { duration_ms: this.clock() - started, versions }), artefacts: [] };
+    }
     const artefact: CadArtefact =
       format === 'pdf'
         ? { name: 'drawing.pdf', contentType: 'application/pdf', body }
@@ -272,7 +280,7 @@ export class HttpUnfoldBackend implements CadBackend {
         }
       }
     }
-    const result = resultFromUnfold(headers, metrics, { warnings, duration_ms: this.clock() - started, versions: { backend: this.name, service: 'sheet-metal-service' } });
+    const result = resultFromUnfold(headers, metrics, { warnings, duration_ms: this.clock() - started, versions });
     return { ok: true, result, artefacts: [artefact] };
   }
 }

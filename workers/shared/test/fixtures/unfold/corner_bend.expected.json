@@ -1,0 +1,43 @@
+{
+ "name": "corner_bend",
+ "tests": "Corner of a plate folded up: the bend line runs diagonally, so the length across it is neither the width nor the height.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 61.595299,
+  "height": 61.595299
+ },
+ "flat_area": 2713.546495,
+ "other_k": [
+  {"k_factor": 0.33, "width": 61.439799, "height": 61.439799, "flat_area": 2707.326459},
+  {"k_factor": 0.5, "width": 61.817444, "height": 61.817444, "flat_area": 2722.432261}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 15.0, "y": 15.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[31.555009, 51.555009, 51.555009, 31.555009]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [50.0, 0.0]},
+  {"type": "line", "from": [50.0, 0.0], "to": [50.0, 30.0]},
+  {"type": "line", "from": [50.0, 30.0], "to": [61.595299, 41.595299]},
+  {"type": "line", "from": [61.595299, 41.595299], "to": [41.595299, 61.595299]},
+  {"type": "line", "from": [41.595299, 61.595299], "to": [30.0, 50.0]},
+  {"type": "line", "from": [30.0, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 5444.864521,
+  "box": [52.828427, 52.828427, 16.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

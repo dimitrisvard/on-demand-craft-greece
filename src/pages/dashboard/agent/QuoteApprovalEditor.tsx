@@ -47,6 +47,10 @@ function money(value: number | null | undefined, currency: string): string {
   return typeof value === 'number' && Number.isFinite(value) ? `${currency} ${value.toFixed(2)}` : 'open';
 }
 
+/** Why a line has no price, from its code (workers/ops/src/pricing/): 'cut_length_missing' reads "cut length missing". */
+const reasonText = (code: string): string =>
+  (code === 'flat_unchecked' ? 'the flat pattern was not checked: open it on the request page' : code.replace(/_/g, ' '));
+
 /** The three past quote lines most like a line of this quote. */
 function PastQuotes({ hits }: { hits: readonly SimilarQuoteHit[] }) {
   if (hits.length === 0) return null;
@@ -280,7 +284,7 @@ export function QuoteApprovalEditor({ run, api, open, onOpenChange, onDecided }:
                         <TableCell className={`${TD} min-w-[10rem] max-w-[16rem]`}>
                           <div className="font-semibold text-mh-graphite break-words">{line.product_name || '-'}</div>
                           <div className="text-xs text-mh-muted break-words">{[line.material?.text, line.process].filter(Boolean).join(' · ')}</div>
-                          {line.manual && line.manual_reasons && line.manual_reasons.length > 0 && <div className="text-xs text-destructive">{line.manual_reasons.join(', ')}</div>}
+                          {line.manual && line.manual_reasons && line.manual_reasons.length > 0 && <div className="text-xs text-destructive">{line.manual_reasons.map(reasonText).join(', ')}</div>}
                           {(partnerCostOn || line.partner_price) && line.partner_cost && (
                             <div className="mt-1 text-xs text-mh-slate" data-testid={`partner-cost-${line.line_no}`}>
                               <span className="font-semibold">Partner cost:</span> {answerText({ line_no: line.line_no, part_id: null, cannot_make: false, costs: [line.partner_cost], lead_time_days: line.partner_cost.lead_time_days, note: '' })}

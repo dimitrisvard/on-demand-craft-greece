@@ -1,0 +1,15 @@
+{
+ "name": "hex_standoff",
+ "tests": "Hexagon standoff of 5.5 mm, 10 mm long, with a hole of 2.5 mm: both ends are flat, parallel and equal.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Not a sheet: the part is thicker than it is wide.",
+ "other_answer": "",
+ "solid": {
+  "volume": 212.885299,
+  "box": [6.350853, 5.5, 10.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

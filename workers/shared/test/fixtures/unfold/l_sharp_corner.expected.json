@@ -1,0 +1,16 @@
+{
+ "name": "l_sharp_corner",
+ "tests": "L with sharp corners inside and outside, as people draw it who do not know sheet metal.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The bend has no radius, so the length of the blank is not known.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 16560.0,
+  "box": [100.0, 60.0, 40.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

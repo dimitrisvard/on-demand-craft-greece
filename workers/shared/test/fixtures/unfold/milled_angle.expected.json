@@ -1,0 +1,15 @@
+{
+ "name": "milled_angle",
+ "tests": "Milled angle: legs of 14 and 8 mm, a radius inside, sharp outside.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Not a sheet: no constant thickness.",
+ "other_answer": "",
+ "solid": {
+  "volume": 43845.663947,
+  "box": [60.0, 40.0, 50.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

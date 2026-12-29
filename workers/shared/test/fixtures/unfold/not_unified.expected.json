@@ -1,0 +1,42 @@
+{
+ "name": "not_unified",
+ "tests": "The U with a wall face of its own beside every flat and every bend, as most sheet metal programs write it.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 158.796459,
+  "height": 60
+ },
+ "flat_area": 9444.53536,
+ "other_k": [
+  {"k_factor": 0.33, "width": 158.356636, "height": 60.0, "flat_area": 9418.145982},
+  {"k_factor": 0.5, "width": 159.424778, "height": 60.0, "flat_area": 9482.234472}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 59.39823, "y": 20.0, "diameter": 9.0, "area": 63.617251},
+  {"kind": "round", "x": 10.0, "y": 10.0, "diameter": 5.0, "area": 19.634954}
+ ],
+ "bend_count": 2,
+ "bend_lines": 2,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[116.597345, 60.0, 116.597345, 0.0]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[32.199115, 0.0, 32.199115, 60.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [158.796459, 0.0], "to": [158.796459, 60.0]},
+  {"type": "line", "from": [158.796459, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]},
+  {"type": "line", "from": [0.0, 0.0], "to": [158.796459, 0.0]}
+ ],
+ "solid": {
+  "volume": 18964.468945,
+  "box": [88.0, 60.0, 44.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

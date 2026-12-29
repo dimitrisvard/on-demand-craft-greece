@@ -22,7 +22,7 @@ const catalog = [{ id: 'cat', material_grade: 'S235JR', form_factor: 'sheet', di
 /** 200 x 100 x 2 mm S235JR: material 0.314, cut 1.40 (2100 mm at 3000 mm/min, 120 EUR/h), setup 100 per order. */
 const line = (over: Partial<LineInput> = {}): LineInput => ({
   line_no: 1, part_id: 'p1', product_name: 'Bracket', description: 'x', qty: 10, process: 'sheet_metal', material_text: 'S235JR', grade: 'S235JR', family: 'steel', thickness_mm: 2, finish_code: null, tolerance: null,
-  geometry: { v: 1, kind: 'step', source: 'unfold-service', units: 'mm', thickness_mm: 2, flat: { width_mm: 200, height_mm: 100, area_mm2: 20000, cut_length_mm: 2100, pierces: 0 }, bends: { count: 0, items: [] }, bbox_mm: null, volume_mm3: null, warnings: [], versions: {}, duration_ms: 1 },
+  geometry: { v: 1, kind: 'step', source: 'unfold-service', units: 'mm', thickness_mm: 2, flat: { width_mm: 200, height_mm: 100, area_mm2: 20000, cut_length_mm: 2100, pierces: 0 }, bends: { count: 0, items: [] }, bbox_mm: null, volume_mm3: null, warnings: [], versions: {}, duration_ms: 1, flat_checked: true },
   cad_job_id: null, geometry_problem: null, files: [], ...over,
 });
 const bare = (over: Partial<LineInput> = {}): LineInput => line({ process: 'other', grade: null, family: null, geometry: null, ...over });

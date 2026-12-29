@@ -1,0 +1,40 @@
+{
+ "name": "hem_teardrop",
+ "tests": "Teardrop hem: one bend of 210 degrees, the edge comes back towards the base.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 1.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 94.796459,
+  "height": 50.0
+ },
+ "flat_area": 4689.557489,
+ "other_k": [
+  {"k_factor": 0.33, "width": 94.539896, "height": 50.0, "flat_area": 4676.729319},
+  {"k_factor": 0.5, "width": 95.162979, "height": 50.0, "flat_area": 4707.883446}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 210.0, "inner_radius": 2.0, "direction": "up", "pieces": [[84.39823, 50.0, 84.39823, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [94.796459, 0.0]},
+  {"type": "line", "from": [94.796459, 0.0], "to": [94.796459, 50.0]},
+  {"type": "line", "from": [94.796459, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 4707.883446,
+  "box": [83.0, 50.0, 6.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

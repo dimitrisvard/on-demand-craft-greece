@@ -69,7 +69,7 @@ export interface LineInput {
   tolerance: string | null;
   geometry: CadResultV1 | null;
   cad_job_id: string | null;
-  /** Why the line has no geometry ('geometry_missing', 'inline_too_large', 'cad_failed', 'cad_pending'). */
+  /** Why the line has no geometry ('geometry_missing', 'flat_unchecked', 'inline_too_large', 'cad_failed', 'cad_pending'). */
   geometry_problem: string | null;
   /** File names of the part (for the PDF). */
   files: string[];

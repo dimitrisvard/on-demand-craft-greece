@@ -5,15 +5,14 @@
 //   - A DXF is a 2D drawing. The 3D viewer cannot show it, so it gets "Download the drawing" and never a 3D button (browser
 //     test of 29 December 2026, remark 10). The same goes for a DWG and a PDF.
 //   - The file shown is one that is stored; a name the visitor only declared never gets here.
-//   - A DXF our own nesting made from a STEP file (src/pages/RfqDetails.tsx) is offered as the drawing only when the customer
-//     sent none; the customer portal does not show it at all (customerFiles in ../customer-portal/portalQuote.ts).
+//   - A DXF our own nesting made from a STEP file (until December 2026) is never the drawing: some of those are wrong. Only
+//     the parts of the request tell it from a DXF of the customer, so the pages leave it out before they call drawingOf
+//     (customerFiles in ../customer-portal/portalQuote.ts).
 import { britishMetal, materialOfValues } from '../../../workers/shared/src/business/part-text';
-import { isOwnFlatPattern } from '../../../workers/shared/src/business/request-facts';
 import type { PartSpecs } from './PartSpecsCard';
 
 interface Named {
   file_name: string;
-  file_type?: string | null;
 }
 
 /** Files the 3D viewer can open (src/components/ThreeDViewerModal.tsx). */
@@ -22,12 +21,9 @@ const isDxf = (name: string): boolean => /\.dxf$/i.test(name);
 
 export const modelOf = <T extends Named>(files: readonly T[]): T | undefined => files.find((f) => isModelFile(f.file_name));
 
-/** The drawing to download: a DXF or DWG before a PDF. */
-export function drawingOf<T extends Named>(files: readonly T[]): T | undefined {
-  const dxf = files.filter((f) => isDxf(f.file_name));
-  const names = files.map((f) => f.file_name);
-  return dxf.find((f) => !isOwnFlatPattern(f.file_name, f.file_type, names)) ?? files.find((f) => /\.dwg$/i.test(f.file_name)) ?? files.find((f) => /\.pdf$/i.test(f.file_name)) ?? dxf[0];
-}
+/** The drawing to download: a DXF or DWG before a PDF. `files`: those of the part that customerFiles leaves. */
+export const drawingOf = <T extends Named>(files: readonly T[]): T | undefined =>
+  files.find((f) => isDxf(f.file_name)) ?? files.find((f) => /\.dwg$/i.test(f.file_name)) ?? files.find((f) => /\.pdf$/i.test(f.file_name));
 
 /** What the small picture shows: the model once its address is known, else the "2D drawing" sign of a DXF, which needs none. */
 export function thumbOf<T extends Named & { id: string }>(files: readonly T[], urls: Readonly<Record<string, string>>): { url: string; name: string } | null {

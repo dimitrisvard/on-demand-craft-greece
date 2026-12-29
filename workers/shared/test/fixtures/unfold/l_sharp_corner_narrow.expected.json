@@ -1,0 +1,15 @@
+{
+ "name": "l_sharp_corner_narrow",
+ "tests": "The same, 10 mm wide: seen from the side it could pass for an L cut out of a plate of 10 mm.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The bend has no radius. Nobody cuts a rim of 2 mm out of a plate of 10 mm.",
+ "other_answer": "",
+ "solid": {
+  "volume": 1760.0,
+  "box": [50.0, 10.0, 40.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -35,7 +35,7 @@ const TENANT = '00000000-0000-0000-0000-000000000001';
 const RFQ = '22222222-2222-4222-8222-222222222222';
 
 function okUnfold(): Response {
-  return new Response(FLAT, { status: 200, headers: { 'content-type': 'application/dxf', 'x-part-thickness': '2.0', 'x-part-bends': '2', 'x-part-flat-width': '180.0', 'x-part-flat-height': '120.0' } });
+  return new Response(FLAT, { status: 200, headers: { 'content-type': 'application/dxf', 'x-part-thickness': '2.0', 'x-part-bends': '2', 'x-part-flat-width': '180.0', 'x-part-flat-height': '120.0', 'x-part-valid': '1' } });
 }
 
 function msg(body: CadJobMessageV1, attempts = 1) {

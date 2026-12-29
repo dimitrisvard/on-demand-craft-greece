@@ -1,0 +1,16 @@
+{
+ "name": "welded_box",
+ "tests": "Open box welded from five plates of 3 mm, sharp corners.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The plates meet in sharp corners without a bend.",
+ "other_answer": "",
+ "thickness": 3,
+ "solid": {
+  "volume": 57408.0,
+  "box": [100.0, 70.0, 40.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "l_weld_bevel",
+ "tests": "L with a weld preparation of 45 degrees at the end of the flange: the blank has the full length.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 6.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 153.194689,
+  "height": 60.0
+ },
+ "flat_area": 9113.141532,
+ "other_k": [
+  {"k_factor": 0.33, "width": 152.534955, "height": 60.0, "flat_area": 9073.557465},
+  {"k_factor": 0.5, "width": 154.137167, "height": 60.0, "flat_area": 9169.6902}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 141.194689, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 6.0, "direction": "up", "pieces": [[106.597345, 60.0, 106.597345, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [153.194689, 0.0]},
+  {"type": "line", "from": [153.194689, 0.0], "to": [153.194689, 60.0]},
+  {"type": "line", "from": [153.194689, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 54538.141201,
+  "box": [112.0, 60.0, 52.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

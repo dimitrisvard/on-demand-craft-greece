@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFileToS3, getFileLinks, getSignedUrl, deleteFileFromS3 } from './awsS3Storage';
 import { saveBlob, zipStoredFiles } from './zipFiles';
+import { customerFiles, type PortalPart } from '@/components/customer-portal/portalQuote';
 
 const BUCKET_NAME = 'rfq-files';
 
@@ -39,7 +40,8 @@ export const uploadRfqFile = async (
       part_id: partId || null,
       file_name: file.name,
       file_path: filePath,
-      file_type: file.type || 'application/octet-stream',
+      // Some computers call a DXF 'application/dxf', a mark of the patterns our own old nesting stored (isOwnFlatPattern).
+      file_type: /\.dxf$/i.test(file.name) ? 'image/vnd.dxf' : file.type || 'application/octet-stream',
       file_size: file.size
     };
     
@@ -269,12 +271,13 @@ function zipFolder(filePath: string | null | undefined, rfqNumber: string): stri
  * Download all files for an RFQ as a zip. Saves nothing and throws when a file cannot be fetched (zipFiles.ts names it).
  * @param rfqId The RFQ ID to download files for
  * @param rfqNumber The RFQ number for file naming
+ * @param parts The parts of the request: a pattern our own nesting once stored stays out (customerFiles)
  * @returns The number of files in the zip
  */
-export const downloadAllRfqFiles = async (rfqId: string, rfqNumber: string): Promise<number> => {
-  const { data, error } = await supabase.from('rfq_files').select('file_name, file_path').eq('rfq_id', rfqId);
+export const downloadAllRfqFiles = async (rfqId: string, rfqNumber: string, parts: readonly PortalPart[]): Promise<number> => {
+  const { data, error } = await supabase.from('rfq_files').select('file_name, file_path, file_type, source, part_id').eq('rfq_id', rfqId);
   if (error) throw new Error('The list of files could not be loaded. Please try again.');
-  const files = data ?? [];
+  const files = customerFiles(data ?? [], parts);
   if (files.length === 0) throw new Error(`${rfqNumber} has no files.`);
   const zip = await zipStoredFiles(files.map((f) => ({ path: f.file_path, name: f.file_name, folder: zipFolder(f.file_path, rfqNumber) })));
   saveBlob(zip, `${rfqNumber}-Files.zip`);

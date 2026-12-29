@@ -45,18 +45,20 @@ import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import ThreeDViewerModal from '@/components/ThreeDViewerModal';
+import { FlatPatternDialog } from '@/components/sheetmetal/TechnicalDrawingViewer';
 import { downloadAllRfqFiles, downloadAndSaveRfqFile, getRfqFiles } from '@/utils/rfqFileStorage';
-import { saveBlob, zipStoredFiles } from '@/utils/zipFiles';
+import { saveBlob } from '@/utils/zipFiles';
 import { OrderAmounts, withNet } from '@/components/dashboard/orders/orderAmounts';
 import { renderOrderPdf } from '@/utils/offerPdf';
 import { personName } from '@/utils/personName';
-import { getSignedUrl, getStorageUrl } from '@/utils/awsS3Storage';
+import { getSignedUrl } from '@/utils/awsS3Storage';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackFileDownload, trackUserInteraction } from '@/utils/analytics';
 import { canUnfold, downloadManufacturingPdf, type PartInfo } from '@/utils/serverManufacturingPdf';
 import { fetchWithAuth } from '@/utils/apiAuth';
 import { STANDARD_WORKING_DAYS } from '../../workers/shared/src/business/quote-options';
 import { addWorkingDays } from '../../workers/shared/src/business/working-days';
+import { customerFiles, partsOf } from '@/components/customer-portal/portalQuote';
 import { drawingOf, isModelFile, modelOf, specsOfPart, thumbOf } from '@/components/shared/partFiles';
 
 interface QuoteFile {
@@ -231,9 +233,9 @@ export default function OrderDetailsPage() {
         return;
       }
       
-      const files = await getRfqFiles(rfqId);
-      console.log('Files retrieved:', files);
-      setQuoteFiles(files as QuoteFile[]);
+      // Without the patterns our own nesting once stored: this page also serves the partner who cuts the parts.
+      const files = customerFiles((await getRfqFiles(rfqId)) as QuoteFile[], partsDetails);
+      setQuoteFiles(files);
       
       // Organize files by parts
       const general: QuoteFile[] = [];
@@ -942,25 +944,8 @@ export default function OrderDetailsPage() {
       return;
     }
     try {
-      const count = await downloadAllRfqFiles(order.rfq_id, rfq.rfq_number);
+      const count = await downloadAllRfqFiles(order.rfq_id, rfq.rfq_number, partsOf(rfq));
       toast({ title: 'Zip saved', description: `${count} file${count === 1 ? '' : 's'}` });
-    } catch (error: any) {
-      toast({ title: 'Download failed', description: error?.message || 'The files could not be downloaded.', variant: 'destructive' });
-    }
-  };
-
-  // Helper: Download all files for a part as zip
-  const handleDownloadPartFiles = async (partId: string, partName: string) => {
-    if (!order?.rfq_id) return;
-    // Get all files for this part
-    const files = await getRfqFiles(order.rfq_id, partId);
-    if (!files.length) {
-      toast({ title: 'No files', description: 'No files for this part', variant: 'destructive' });
-      return;
-    }
-    try {
-      const zip = await zipStoredFiles(files.map((f) => ({ path: f.file_path, name: f.file_name })));
-      saveBlob(zip, `${partName.replace(/\s+/g, '_')}-Files.zip`);
     } catch (error: any) {
       toast({ title: 'Download failed', description: error?.message || 'The files could not be downloaded.', variant: 'destructive' });
     }
@@ -968,6 +953,7 @@ export default function OrderDetailsPage() {
 
   // Shop drawing PDF of a sheet metal part (made on the server)
   const [drawingLoading, setDrawingLoading] = useState<string | null>(null);
+  const [flatPatternOf, setFlatPatternOf] = useState<{ file: QuoteFile; idx: number } | null>(null);
 
   const buildPartInfo = (file: QuoteFile, idx: number): PartInfo => {
     const rfqPart = parts[idx] as any;
@@ -1010,12 +996,7 @@ export default function OrderDetailsPage() {
   const handleManufacturingDrawing = async (file: QuoteFile, partIdx: number) => {
     try {
       setDrawingLoading(file.id);
-      const url = await getStorageUrl(file.file_path);
-      if (!url) {
-        toast({ title: 'Error', description: 'Could not get file URL', variant: 'destructive' });
-        return;
-      }
-      await downloadManufacturingPdf(url, file.file_name, buildPartInfo(file, partIdx));
+      await downloadManufacturingPdf(file, buildPartInfo(file, partIdx));
       toast({ title: 'Manufacturing Drawing Generated', description: 'PDF downloaded successfully.' });
     } catch (error: any) {
       console.error('Manufacturing drawing error:', error);
@@ -1462,22 +1443,27 @@ export default function OrderDetailsPage() {
                           showPricing={!isPartner}
                           showActions={true}
                         />
-                        {/* Shop drawing, for sheet metal parts */}
+                        {/* Flat pattern and shop drawing, for sheet metal parts */}
                         {itemFiles.filter(f => canUnfold(f.file_name, buildPartInfo(f, idx).process)).length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-2">
                             {itemFiles.filter(f => canUnfold(f.file_name, buildPartInfo(f, idx).process)).map(file => (
-                              <Button
-                                key={file.id}
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5 text-xs"
-                                disabled={drawingLoading === file.id}
-                                onClick={() => handleManufacturingDrawing(file, idx)}
-                                title="Generate manufacturing drawing PDF with isometric view and flat pattern"
-                              >
-                                <FileOutput className="h-3.5 w-3.5" />
-                                {drawingLoading === file.id ? 'Generating...' : 'Manufacturing Drawing'}
-                              </Button>
+                              <div key={file.id} className="flex flex-wrap gap-1.5">
+                                <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => setFlatPatternOf({ file, idx })} title="Flat pattern, bend table and DXF">
+                                  <FileOutput className="h-3.5 w-3.5" />
+                                  Flat pattern
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="gap-1.5 text-xs"
+                                  disabled={drawingLoading === file.id}
+                                  onClick={() => handleManufacturingDrawing(file, idx)}
+                                  title="PDF with the flat pattern, the bend table and views of the part"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                  {drawingLoading === file.id ? 'Making the PDF' : 'Shop drawing (PDF)'}
+                                </Button>
+                              </div>
                             ))}
                           </div>
                         )}
@@ -1578,6 +1564,13 @@ export default function OrderDetailsPage() {
         </DialogContent>
       </Dialog>
 
+      {flatPatternOf && (
+        <FlatPatternDialog
+          file={flatPatternOf.file}
+          part={buildPartInfo(flatPatternOf.file, flatPatternOf.idx)}
+          onClose={() => setFlatPatternOf(null)}
+        />
+      )}
       {/* 3D Viewer Modal */}
       <ThreeDViewerModal
         open={viewerOpen}

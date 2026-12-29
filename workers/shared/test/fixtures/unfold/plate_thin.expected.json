@@ -1,0 +1,40 @@
+{
+ "name": "plate_thin",
+ "tests": "L-shaped plate of 0.5 mm.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 0.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 90,
+  "height": 60
+ },
+ "flat_area": 4192.931417,
+ "other_k": [
+  {"k_factor": 0.33, "width": 90.0, "height": 60.0, "flat_area": 4192.931417},
+  {"k_factor": 0.5, "width": 90.0, "height": 60.0, "flat_area": 4192.931417}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 40.0, "diameter": 3.0, "area": 7.068583}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [90.0, 0.0]},
+  {"type": "line", "from": [90.0, 0.0], "to": [90.0, 30.0]},
+  {"type": "line", "from": [90.0, 30.0], "to": [50.0, 30.0]},
+  {"type": "line", "from": [50.0, 30.0], "to": [50.0, 60.0]},
+  {"type": "line", "from": [50.0, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 2096.465708,
+  "box": [90.0, 60.0, 0.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

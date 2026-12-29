@@ -1,0 +1,47 @@
+{
+ "name": "hat_profile",
+ "tests": "Hat: four bends, two down and two up, brims of 20 and 26 mm.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 172.336282,
+  "height": 70
+ },
+ "flat_area": 11889.966732,
+ "other_k": [
+  {"k_factor": 0.33, "width": 171.676547, "height": 70.0, "flat_area": 11843.78532},
+  {"k_factor": 0.5, "width": 173.27876, "height": 70.0, "flat_area": 11955.940178}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 5,
+ "holes": [
+  {"kind": "round", "x": 89.168141, "y": 20.0, "diameter": 10.0, "area": 78.539816},
+  {"kind": "round", "x": 16.0, "y": 55.0, "diameter": 5.5, "area": 23.758294},
+  {"kind": "round", "x": 16.0, "y": 15.0, "diameter": 5.5, "area": 23.758294},
+  {"kind": "round", "x": 162.336282, "y": 15.0, "diameter": 5.5, "area": 23.758294},
+  {"kind": "round", "x": 162.336282, "y": 55.0, "diameter": 5.5, "area": 23.758294}
+ ],
+ "bend_count": 4,
+ "bend_lines": 4,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "down", "pieces": [[121.210176, 70.0, 121.210176, 0.0]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[150.294247, 70.0, 150.294247, 0.0]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "down", "pieces": [[57.126106, 0.0, 57.126106, 70.0]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[28.042035, 0.0, 28.042035, 70.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [172.336282, 0.0], "to": [172.336282, 70.0]},
+  {"type": "line", "from": [172.336282, 70.0], "to": [0.0, 70.0]},
+  {"type": "line", "from": [0.0, 70.0], "to": [0.0, 0.0]},
+  {"type": "line", "from": [0.0, 0.0], "to": [172.336282, 0.0]}
+ ],
+ "solid": {
+  "volume": 17933.910266,
+  "box": [117.0, 70.0, 32.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

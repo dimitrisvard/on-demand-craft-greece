@@ -5,11 +5,11 @@ import { createElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import JSZip from 'jszip';
-import { flush, render, type Mounted } from './helpers';
+import { captureAnchorClicks, flush, render, stubObjectUrls, type Mounted } from './helpers';
 
-const db = vi.hoisted(() => ({ flags: [] as { key: string; enabled: boolean }[] }));
-vi.mock('@/utils/awsS3Storage', () => ({ getSignedUrl: async (path: string) => `https://site.test/api/file/${path}` }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+const db = vi.hoisted(() => ({ files: [] as Record<string, string>[], stored: [] as Record<string, unknown>[], flags: [] as { key: string; enabled: boolean }[] }));
+vi.mock('@/utils/awsS3Storage', () => ({ getSignedUrl: async (path: string) => `https://site.test/api/file/${path}`, uploadFileToS3: async (file: File, folder: string) => `${folder}/${file.name}` }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ insert: async (row: Record<string, unknown>) => { db.stored.push(row); return { error: null }; }, select: (columns: string) => ({ eq: async () => ({ data: db.files.map((f) => Object.fromEntries(columns.split(', ').map((c) => [c, f[c]]))), error: null }) }) }) } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u' }, loading: false, isAdmin: () => true }) }));
 vi.mock('@/components/dashboard/PersistentDashboardLayout', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@/utils/agentApi', async (original) => ({ ...(await original<object>()), useAgentApi: () => ({ data: { available: true, client: { status: { principal: 'STAFF' } } } }) }));
@@ -23,6 +23,7 @@ vi.mock('@/lib/agentDb', async (original) => ({
 }));
 
 import ApprovalsPage from '@/pages/dashboard/ApprovalsPage';
+import { downloadAllRfqFiles, uploadRfqFile } from '@/utils/rfqFileStorage';
 import { zipStoredFiles } from '@/utils/zipFiles';
 import { METAL_3D_PRINTING } from '@/components/quote-form/quoteOptions';
 
@@ -50,6 +51,41 @@ describe('Download All (P0-1)', () => {
     });
     await expect(zipStoredFiles(files)).rejects.toMatchObject({ names: ['b.stl', 'd.pdf'], message: expect.stringContaining('b.stl, d.pdf') });
   });
+
+  it('the zip of a request or an order holds what the customer sent, not a flat pattern our own nesting once stored', async () => {
+    vi.stubGlobal('fetch', async () => new Response('x'));
+    const [urls, clicks] = [stubObjectUrls(), captureAnchorClicks()];
+    const row = (file_name: string, file_type = '', source = 'web') => ({ file_name, file_type, source, file_path: `R/RFQ-1/${file_name}` });
+    db.files = [row('a.step'), row('a.dxf', 'application/dxf'), row('b.stp'), row('b.dxf', 'application/dxf', 'email'), row('c.step'), row('c.dxf', 'application/dxf')];
+    expect(await downloadAllRfqFiles('r', 'RFQ-1', [{ original_values: { files: ['c.step', 'c.dxf'] } }])).toBe(5);
+    const zip = await JSZip.loadAsync(await (urls.create.mock.calls.at(-1) as unknown as [Blob])[0].arrayBuffer());
+    expect(Object.keys(zip.files).sort()).toEqual(['a.step', 'b.dxf', 'b.stp', 'c.dxf', 'c.step']);
+    expect(clicks[0].download).toBe('RFQ-1-Files.zip');
+    urls.restore();
+  });
+
+  it('a DXF of the same name sent for another part does not bring the old pattern back into the zip', async () => {
+    const read: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => { read.push(url.slice(url.lastIndexOf('/') + 1)); return new Response('x'); });
+    const urls = stubObjectUrls();
+    captureAnchorClicks();
+    const row = (part_id: string, file_name: string, path: string) => ({ part_id, file_name, file_path: path, file_type: 'application/dxf', source: 'web' });
+    db.files = [row('p1', 'bracket.step', 'model'), row('p1', 'bracket.dxf', 'ours'), row('p2', 'bracket.dxf', 'sent')];
+    expect(await downloadAllRfqFiles('r', 'RFQ-1', [{ id: 'p1', original_values: { files: ['bracket.step'] } }, { id: 'p2', original_values: { files: ['bracket.dxf'] } }])).toBe(2);
+    expect(read.sort()).toEqual(['model', 'sent']);
+    urls.restore();
+  });
+});
+
+it('a DXF is stored with a type that no old pattern of ours has, whatever the computer calls it', async () => {
+  vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  db.stored = [];
+  for (const [name, type] of [['bracket.dxf', 'application/dxf'], ['PLATE.DXF', ''], ['bracket.step', ''], ['plan.pdf', 'application/pdf']]) {
+    expect(await uploadRfqFile(new File(['x'], name, { type }), 'r', 'p1')).toMatchObject({ success: true });
+  }
+  expect(db.stored.map((row) => [row.file_name, row.part_id, row.file_type])).toEqual([
+    ['bracket.dxf', 'p1', 'image/vnd.dxf'], ['PLATE.DXF', 'p1', 'image/vnd.dxf'], ['bracket.step', 'p1', 'application/octet-stream'], ['plan.pdf', 'p1', 'application/pdf'],
+  ]);
 });
 
 describe('Start quote (P1-6)', () => {

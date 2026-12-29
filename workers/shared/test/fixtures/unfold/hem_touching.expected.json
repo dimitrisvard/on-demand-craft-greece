@@ -1,0 +1,43 @@
+{
+ "name": "hem_touching",
+ "tests": "Hem pressed flat and drawn without a gap: the edge has grown together with the base.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The folded edge and the base are one body.",
+ "other_answer": "The blank for r = 0 is right as well. A blank without the hem, or a sheet of double thickness, is wrong.",
+ "thickness": 1,
+ "bare": {
+  "verdict": "flat",
+  "thickness": 1.0,
+  "k_factor": 0.4,
+  "blank": {"width": 91.256637, "height": 50.0},
+  "flat_area": 4512.566371,
+  "other_k": [
+   {"k_factor": 0.33, "width": 91.036726, "height": 50.0, "flat_area": 4501.570796},
+   {"k_factor": 0.5, "width": 91.570796, "height": 50.0, "flat_area": 4528.274334}
+  ],
+  "tolerance": 0.01,
+  "hole_count": 1,
+  "holes": [
+   {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482}
+  ],
+  "bend_count": 1,
+  "bend_lines": 1,
+  "bends": [
+   {"angle": 180.0, "inner_radius": 0.0, "direction": "up", "pieces": [[80.628319, 50.0, 80.628319, 0.0]]}
+  ],
+  "outline": [
+   {"type": "line", "from": [0.0, 0.0], "to": [91.256637, 0.0]},
+   {"type": "line", "from": [91.256637, 0.0], "to": [91.256637, 50.0]},
+   {"type": "line", "from": [91.256637, 50.0], "to": [0.0, 50.0]},
+   {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+  ]
+ },
+ "solid": {
+  "volume": 4528.274334,
+  "box": [81.0, 50.0, 2.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

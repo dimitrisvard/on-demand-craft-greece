@@ -38,6 +38,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep, type WorkflowStepConfig, type WorkflowTimeoutDuration } from 'cloudflare:workers';
 import { NonRetryableError } from 'cloudflare:workflows';
 import { docOfPart, QUALITY_DOC_PART_NAMES, qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
+import { withoutOwnFlatPatterns } from '../../../shared/src/business/request-facts';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { isWaitTimeout, request, waitWithReminder } from '../agents/approval';
 import { handoffCard, handoffNotice, type HandoffCardInput } from '../agents/cards/handoff';
@@ -211,7 +212,8 @@ async function rfqRow(db: Db, rfqId: string | null): Promise<{ parts: PartRow[];
 async function rfqParts(db: Db, rfqId: string | null): Promise<{ parts: PartRow[]; files: FileRow[]; jobs: JobRow[]; rfq: { rfq_number: string | null; company_name: string | null; country: string | null } | null }> {
   const { parts, rfq } = await rfqRow(db, rfqId);
   if (!rfqId) return { parts, files: [], jobs: [], rfq };
-  const files = await db.select<FileRow & Record<string, unknown>>('rfq_files', { columns: 'id,file_name,part_id,r2_key,sha256,content_type,file_type', filters: [['rfq_id', 'eq', rfqId]], limit: 500 });
+  // Without the patterns of our own old nesting, as the quote reads them (workflows/quote.ts, step 'load').
+  const files = withoutOwnFlatPatterns(await db.select<FileRow & { source: string | null; file_path: string } & Record<string, unknown>>('rfq_files', { columns: 'id,file_name,file_path,part_id,r2_key,sha256,content_type,file_type,source', filters: [['rfq_id', 'eq', rfqId]], limit: 500 }), parts);
   const jobs = await db.select<JobRow & Record<string, unknown>>('cad_jobs', { columns: 'id,rfq_file_id,job_type,status,result,error', filters: [['rfq_id', 'eq', rfqId]], limit: 500 });
   return { parts, files, jobs, rfq };
 }

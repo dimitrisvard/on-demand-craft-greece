@@ -6,7 +6,8 @@
 //   1 Method   POST only (405 {"error":"Method not allowed"}).
 //   2 Caller   staff or partner (roleGate 'STAFF_OR_PARTNER'): 401 {"error":"Authentication required"}, 403
 //              {"error":"Staff or partner access required"}.
-//   3 Body     a JSON object of at most MAX_BODY_BYTES (413 / 400 {"error":"Invalid JSON body"}); file_url and
+//   3 Body     a JSON object of at most MAX_BODY_BYTES (for the PDF, which may carry a flat pattern, MAX_PDF_BODY_BYTES;
+//              413 / 400 {"error":"Invalid JSON body"}); file_url and
 //              file_name required (400, the edge functions' text); file_name a plain file name (400 {"error":
 //              "Invalid file_name"}); file_url an https: URL without credentials whose host is in CAD_INPUT_HOSTS (400
 //              {"error":"file_url host not allowed"}).
@@ -16,7 +17,9 @@
 //              413 above them, checked on the declared length and again while reading).
 //   5 Parse    the copied parsers (src/cad/inline/*) run one at a time per isolate (withInlineLock) with their
 //              console output off (quietly).
-//   6 STEP     unfolding goes through the CAD compat path of Phase 5 (handleCadCompat: CadRouter lease with priority
+//   6 STEP     the dashboard unfolds in the browser and sends the result with the request for the PDF (flat_pattern,
+//              cad/flat-pattern.ts); the container is then not asked. Without it
+//              unfolding goes through the CAD compat path of Phase 5 (handleCadCompat: CadRouter lease with priority
 //              'interactive', the CAD Container's /flat-pattern, input fetched through the container's input proxy
 //              under the same CAD_INPUT_HOSTS rule). The function router has already checked the caller, so the
 //              compat path is called in-process with its machine principal; nothing else can reach it this way.
@@ -28,7 +31,7 @@
 //   7 Check    a flat pattern is offered for cutting only when the service has checked it (answer field
 //              validation.ok, sheet-metal-service/core/flat_check.py). Otherwise the DXF is withheld and the drawing is
 //              marked as a preview; an image from before the check sends no validation and counts as unchecked
-//              (reviewUnfold; QA report of 28 Dec 2026, P1-1).
+//              (reviewUnfold; QA report of 28 Dec 2026, P1-1). A pattern of the browser is checked here once more.
 //
 // extract-flat-pattern {file_url, file_name, order_id?, rfq_id?, part_info? {material, thickness}}
 //   STEP -> 200 {status: 'completed', source: 'sheet-metal-service', file_name, order_id, rfq_id, ...service answer,
@@ -39,11 +42,14 @@
 //           largest dimension)
 //   other -> 422 {error: 'Unsupported file type. Supported: STL, STEP/STP', file_name}
 //
-// generate-manufacturing-pdf {file_url, file_name, part_info?}
+// generate-manufacturing-pdf {file_url, file_name, part_info?, flat_pattern?, folded_box?}
 //   -> 200 {pdf_base64, content_type: 'application/pdf', file_name: '<name>_Bending_Drawing.pdf', analysis: {...}}
-//   STL: mesh analysis; DXF: 2D entities; STEP: text geometry plus the unfold data of the container when it answers
-//   (analysis.unfold_status 'enhanced'), else 'basic' with unfold_debug. Every failure is a non-2xx answer (the
-//   browser then draws its own PDF).
+//   STL: mesh analysis; DXF: 2D entities; STEP: text geometry plus the flat pattern of the browser or the unfold data of
+//   the container when it answers (analysis.unfold_status 'enhanced'), else 'basic' with unfold_debug.
+//   flat_pattern (STEP only): the result of the unfolding in the browser, a pattern or a refusal; 400 {"error":"Invalid
+//   flat_pattern"} when it has not the exact shape. folded_box: [x, y, z] of the bent part in mm. With a flat pattern a
+//   STEP file above the cap, or one the text parser cannot read, only costs the two views of the folded part.
+//   Every failure is a non-2xx answer; the page shows its text.
 //
 // Rules
 //   - Unexpected failures answer 503 {"error":"Temporarily unavailable"} (never 500).
@@ -58,6 +64,7 @@ import { dxfToMeshAnalysis, parseDXF } from '../../cad/inline/dxf-parser';
 import { analyzeMesh, type BendDetail, type MeshAnalysis, type UnfoldData } from '../../cad/inline/mesh-analyzer';
 import { parseSTEP } from '../../cad/inline/step-parser';
 import { parseSTL, type Triangle, type Vec3 } from '../../cad/inline/stl-parser';
+import { readFlatPattern, readFoldedBox, unfoldOf } from '../../cad/flat-pattern';
 import { buildManufacturingPDF, type PartInfo } from '../../cad/pdf-builder';
 import { quietly } from '../../cad/quiet';
 import { INLINE_CAPS, MB } from '../../cad/types';
@@ -70,6 +77,8 @@ import type { FnContext } from './registry';
 
 /** Largest request body (the JSON carries a URL, a name, ids and part fields). */
 export const MAX_BODY_BYTES = 64 * 1024;
+/** Same for generate-manufacturing-pdf: a flat pattern with 5000 holes has about 700 KB. */
+export const MAX_PDF_BODY_BYTES = 1024 * 1024;
 /** Upper bound of one input download, redirects included. */
 export const INPUT_DOWNLOAD_TIMEOUT_MS = 60_000;
 
@@ -86,6 +95,7 @@ export const CAD_FN_ERRORS = Object.freeze({
   required: 'file_url and file_name are required',
   invalidFileName: 'Invalid file_name',
   hostNotAllowed: 'file_url host not allowed',
+  invalidPattern: 'Invalid flat_pattern',
   unavailable: 'Temporarily unavailable',
 });
 
@@ -147,11 +157,11 @@ async function readCapped(body: ReadableStream<Uint8Array> | null, declared: str
 type Checked = { ok: true; body: Record<string, unknown>; fileUrl: string; fileName: string } | { ok: false; response: Response };
 
 /** Steps 1-3 of the header. */
-async function checkRequest(request: Request, fc: FnContext): Promise<Checked> {
+async function checkRequest(request: Request, fc: FnContext, maxBytes = MAX_BODY_BYTES): Promise<Checked> {
   if (request.method !== 'POST') return { ok: false, response: json(405, { error: CAD_FN_ERRORS.method }) };
   const refused = roleGate(fc, 'STAFF_OR_PARTNER', ROLE_BODIES);
   if (refused) return { ok: false, response: refused };
-  const bytes = await readCapped(request.body, request.headers.get('content-length'), MAX_BODY_BYTES);
+  const bytes = await readCapped(request.body, request.headers.get('content-length'), maxBytes);
   if (bytes === null) return { ok: false, response: json(413, { error: CAD_FN_ERRORS.tooLarge }) };
   let parsed: unknown;
   try {
@@ -490,6 +500,12 @@ export function partInfoOf(raw: unknown, fileName: string): PartInfo {
   return info;
 }
 
+/** The analysis of a file that gave none: no views, no sizes. */
+function noAnalysis(): MeshAnalysis {
+  const zero = { x: 0, y: 0, z: 0 };
+  return { ...analyzeMesh([]), boundingBox: { min: zero, max: zero }, dimensions: zero, center: zero };
+}
+
 function capText(bytes: number): string {
   return String(bytes / MB);
 }
@@ -567,7 +583,7 @@ export async function handleExtractFlatPattern(request: Request, fc: FnContext, 
 
 export async function handleGenerateManufacturingPdf(request: Request, fc: FnContext, deps: CadFnDeps = {}): Promise<Response> {
   try {
-    const checked = await checkRequest(request, fc);
+    const checked = await checkRequest(request, fc, MAX_PDF_BODY_BYTES);
     if (!checked.ok) return checked.response;
     const { body, fileUrl, fileName } = checked;
     const info = partInfoOf(body.part_info, fileName);
@@ -576,9 +592,12 @@ export async function handleGenerateManufacturingPdf(request: Request, fc: FnCon
       return json(422, { error: `Unsupported file type: ${fileName}. Supported formats: STL, STEP/STP, DXF`, supported_formats: ['STL', 'STEP', 'STP', 'DXF'] });
     }
 
+    const sent = kind === 'step' && body.flat_pattern !== undefined ? readFlatPattern(body.flat_pattern) : undefined;
+    if (sent === null) return json(400, { error: CAD_FN_ERRORS.invalidPattern });
+
     const cap = INLINE_CAPS[kind];
     const download = await downloadInput(fileUrl, fc.env.CAD_INPUT_HOSTS, cap, deps.fetch ?? ((input, init) => fetch(input, init)));
-    if (!download.ok) {
+    if (!download.ok && !(sent?.ok && download.reason === 'too_large')) {
       if (download.reason === 'too_large') {
         const size = download.declared !== null ? ` (${(download.declared / MB).toFixed(1)} MB)` : '';
         return json(413, { error: `File too large${size}. Maximum: ${capText(cap)} MB.` });
@@ -591,17 +610,25 @@ export async function handleGenerateManufacturingPdf(request: Request, fc: FnCon
     let analysis: MeshAnalysis;
     try {
       analysis = await withInlineLock(async () => {
+        if (!download.ok) return noAnalysis();
         if (kind === 'dxf') return quietly(() => dxfToMeshAnalysis(parseDXF(download.bytes)));
         if (kind === 'step') return await quietly(() => parseSTEP(download.bytes));
         return quietly(() => analyzeMesh(parseSTL(download.bytes).triangles));
       });
     } catch {
-      return json(422, { error: `${kind.toUpperCase()} file could not be parsed` });
+      if (!sent?.ok) return json(422, { error: `${kind.toUpperCase()} file could not be parsed` });
+      analysis = noAnalysis();
     }
 
     let unfold: UnfoldData | null = null;
     let unfoldDebug: string | undefined;
-    if (kind === 'step') {
+    if (sent) {
+      unfold = unfoldOf(sent, fileName, readFoldedBox(body.folded_box));
+      if (!sent.ok) unfoldDebug = 'refused in the browser';
+      // The text parser guesses bends from the round faces it finds, also in a flat plate.
+      analysis.bendLines = [];
+      mergeUnfold(analysis, unfold);
+    } else if (kind === 'step') {
       const unfolded = await unfoldStep(fc, deps, {
         file_url: fileUrl,
         file_name: fileName,
@@ -628,7 +655,7 @@ export async function handleGenerateManufacturingPdf(request: Request, fc: FnCon
     }
 
     const pdf = await buildManufacturingPDF(analysis, info, fileName, unfold, { now: fc.now(), planar: kind === 'dxf' });
-    log('fn cad pdf', { kind, status: 200, bytes: download.bytes.byteLength, pdf_bytes: pdf.byteLength, unfold: kind === 'step' ? (unfold?.success ? 'enhanced' : 'basic') : undefined });
+    log('fn cad pdf', { kind, status: 200, bytes: download.ok ? download.bytes.byteLength : undefined, pdf_bytes: pdf.byteLength, unfold: kind === 'step' ? (unfold?.success ? 'enhanced' : 'basic') : undefined });
     return json(200, {
       pdf_base64: bytesToBase64(pdf),
       content_type: 'application/pdf',

@@ -147,7 +147,7 @@ export function choiceLines(c: StoredChoice | null): CardV1['lines'] {
   ];
 }
 
-const GEOMETRY_REASONS = new Set(['geometry_missing', 'cad_failed', 'cad_pending', 'inline_too_large', 'flat_size_missing', 'bbox_or_volume_missing']);
+const GEOMETRY_REASONS = new Set(['geometry_missing', 'cad_failed', 'cad_pending', 'flat_unchecked', 'inline_too_large', 'flat_size_missing', 'bbox_or_volume_missing']);
 
 /** Approval card of a quote draft. */
 export function quoteCard(i: QuoteCardInput): CardV1 {

@@ -1,0 +1,36 @@
+{
+ "name": "plate_disc_with_flat",
+ "tests": "Disc with a flat on its rim: every corner of the outline lies on one circle, but it is not a round blank.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 3.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 80,
+  "height": 74.641016
+ },
+ "flat_area": 4567.451262,
+ "other_k": [
+  {"k_factor": 0.33, "width": 80.0, "height": 74.641016, "flat_area": 4567.451262},
+  {"k_factor": 0.5, "width": 80.0, "height": 74.641016, "flat_area": 4567.451262}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 40.0, "y": 34.641016, "diameter": 20.0, "area": 314.159265}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "arc", "from": [60.0, 0.0], "to": [20.0, 0.0], "centre": [40.0, 34.641016], "radius": 40.0, "sweep": 300.0},
+  {"type": "line", "from": [20.0, 0.0], "to": [60.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 13702.353787,
+  "box": [80.0, 74.641016, 3.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

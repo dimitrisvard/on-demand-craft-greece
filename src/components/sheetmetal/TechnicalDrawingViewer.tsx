@@ -1,336 +1,302 @@
-import { useMemo } from 'react';
-import { textFromBase64, type FlatPatternResponse, type FlatPatternBend } from '@/utils/serverManufacturingPdf';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+// The flat pattern of a STEP file in a dialog of the dashboard: the picture, the size of the blank, the bends, the DXF for
+// cutting and the shop drawing PDF. The file is read once (src/lib/flatPattern); a new K-factor unfolds it again at once.
+//
+// Rules
+//   - A DXF only when the pattern passed its check (pattern.check.ok) and belongs to the K-factor and the body on the screen.
+//     A pattern that failed is shown as a picture, marked "Preview only, not for production", with the reason.
+//   - A refusal shows its one sentence, and no picture.
+//   - Two thicknesses (the model and what the customer entered) are said above everything else, and what a person has to check
+//     stands above the buttons: whoever saves the DXF must have passed it.
+//   - It fits from 360 px to 1920 px. The table of the bends scrolls in a box of its own, which the keyboard reaches too; the
+//     dialog is a grid, so its one column must be allowed to be narrower than that table (minmax(0,1fr)). Closing it puts
+//     the focus back on the button that opened it.
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AlertTriangle, Download, FileText, Loader2, OctagonAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { INPUT, TABLE, TD, TH } from '@/components/dashboard/orders/opsStyles';
+import { drawFlatPattern, FlatPatternError, type FlatDrawing } from '@/lib/flatPattern';
+import type { StepMesh } from '@/lib/occt';
+import { downloadManufacturingPdf, openStepFile, reasonAgainst, saveDxf, unfoldOptions, type PartInfo, type StoredFile } from '@/utils/serverManufacturingPdf';
+import type { Bend, FlatPattern } from '../../../workers/shared/src/unfold';
+import { knowsMaterial } from '../../../workers/shared/src/unfold/kfactor';
+import { rounded } from '../../../workers/shared/src/business/measure';
 
-export interface TechnicalDrawingViewerProps {
-  flatPattern: FlatPatternResponse | null;
-  partName?: string;
-  material?: string;
-  quantity?: number;
-  onDownloadDxf?: () => void;
-  onDownloadPdf?: () => void;
+export interface FlatPatternDialogProps {
+  file: StoredFile;
+  part: PartInfo;
+  onClose: () => void;
 }
 
-const STROKE_DARK = '#1A1A2E';
-const STROKE_BEND_UP = '#C0392B';
-const STROKE_BEND_DOWN = '#2E6EA6';
-const FILL_PART = '#F8F9FA';
+/** The neutral line of a bend lies between its inside and the middle of the sheet. */
+const K_MAX = 0.5;
+/** While somebody types a number. */
+const TYPING_MS = 200;
+/** After this time the dialog says that the reading takes longer. */
+const SLOW_MS = 6000;
+const NEXT_STEP = 'Make the flat pattern in your CAD program, or ask the customer for it.';
 
-function buildInlineSvg(
-  fp: NonNullable<FlatPatternResponse['flat_pattern']>,
-  partName: string,
-): string {
-  const w = fp.dimensions.width || 0;
-  const h = fp.dimensions.height || 0;
-  if (w <= 0 || h <= 0) return '';
+const round = (n: number, digits = 2): string => String(rounded(n, digits));
+const mm = (n: number): string => `${round(n)} mm`;
 
-  const padding = 20;
-  const maxWidth = 800;
-  const scale = Math.min(maxWidth / w, (maxWidth * 0.6) / h, 6);
-  const svgW = w * scale + 2 * padding;
-  const svgH = h * scale + 2 * padding + 40;
-  const ox = padding;
-  const oy = padding + 20;
-
-  const toSvg = (x: number, y: number): [number, number] => [
-    ox + x * scale,
-    oy + (h - y) * scale,
-  ];
-
-  const edgeLines = (fp.outline_edges || [])
-    .map((e) => {
-      const [x1, y1] = toSvg(e.start[0], e.start[1]);
-      const [x2, y2] = toSvg(e.end[0], e.end[1]);
-      return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${STROKE_DARK}" stroke-width="2" />`;
-    })
-    .join('\n');
-
-  const fillPoly =
-    fp.outline_edges && fp.outline_edges.length
-      ? (() => {
-          const pts = fp.outline_edges!.map((e) => toSvg(e.start[0], e.start[1]));
-          return `<polygon points="${pts.map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ')}" fill="${FILL_PART}" opacity="0.5" />`;
-        })()
-      : '';
-
-  const bendLines = (fp.bends || [])
-    .map((b, i) => {
-      const line = b.bend_line_on_flat;
-      const direction = (b.direction || 'UP').toUpperCase();
-      const color = direction === 'DOWN' ? STROKE_BEND_DOWN : STROKE_BEND_UP;
-      const dash = direction === 'DOWN' ? '8,4,2,4' : '8,4';
-      const xPos =
-        typeof b.distance_from_left_edge_mm === 'number'
-          ? b.distance_from_left_edge_mm
-          : undefined;
-
-      let x1: number, y1: number, x2: number, y2: number;
-      if (line) {
-        [x1, y1] = toSvg(line.start[0], line.start[1]);
-        [x2, y2] = toSvg(line.end[0], line.end[1]);
-      } else if (xPos != null) {
-        [x1, y1] = toSvg(xPos, 0);
-        [x2, y2] = toSvg(xPos, h);
-      } else {
-        return '';
-      }
-      const angle = b.angle ?? b.angle_deg ?? 0;
-      const arrow = direction === 'DOWN' ? '\u2193' : '\u2191';
-      const labelX = (x1 + x2) / 2;
-      const labelY = Math.min(y1, y2) - 4;
-      return `
-        <line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${color}" stroke-width="1.8" stroke-dasharray="${dash}" />
-        <text x="${labelX.toFixed(2)}" y="${labelY.toFixed(2)}" font-size="11" font-family="sans-serif" font-weight="bold" fill="${color}" text-anchor="middle">B${b.id ?? b.index ?? i + 1} ${arrow}${angle.toFixed(0)}&#176;</text>
-      `;
-    })
-    .join('\n');
-
-  const titleX = svgW / 2;
-  const widthLabelX = ox + (w * scale) / 2;
-  const widthLabelY = oy + h * scale + 35;
-  const heightLabelX = ox + w * scale + 15;
-  const heightLabelY = oy + (h * scale) / 2;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="100%" preserveAspectRatio="xMidYMid meet">
-    <rect width="${svgW}" height="${svgH}" fill="white" />
-    <text x="${titleX}" y="15" font-size="14" font-family="sans-serif" font-weight="bold" fill="${STROKE_DARK}" text-anchor="middle">${escapeXml(partName)} — Flat Pattern</text>
-    ${fillPoly}
-    ${edgeLines}
-    ${bendLines}
-    <text x="${widthLabelX}" y="${widthLabelY}" font-size="12" font-family="sans-serif" font-weight="bold" fill="#2E6EA6" text-anchor="middle">${w.toFixed(1)} mm</text>
-    <text x="${heightLabelX}" y="${heightLabelY}" font-size="12" font-family="sans-serif" font-weight="bold" fill="#2E6EA6" transform="rotate(90,${heightLabelX},${heightLabelY})">${h.toFixed(1)} mm</text>
-  </svg>`;
+/** What the K-factor field says: a number, nothing (then the material decides), or something that is no K-factor. */
+function kOf(text: string | null): number | undefined | 'wrong' {
+  if (text === null || text.trim() === '') return undefined;
+  const k = Number(text.replace(',', '.'));
+  return k > 0 && k <= K_MAX ? k : 'wrong';
 }
 
-function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function fmt(n: number | undefined | null, digits = 1): string {
-  if (n == null || Number.isNaN(n)) return '—';
-  return Number(n).toFixed(digits);
-}
-
-function bendAngle(b: FlatPatternBend): number | undefined {
-  return b.angle ?? b.angle_deg;
-}
-function bendRadius(b: FlatPatternBend): number | undefined {
-  return b.radius ?? b.inner_radius_mm;
-}
-function bendLength(b: FlatPatternBend): number | undefined {
-  return b.length ?? b.length_mm;
-}
-
-export function TechnicalDrawingViewer({
-  flatPattern,
-  partName = 'Part',
-  material,
-  quantity,
-  onDownloadDxf,
-  onDownloadPdf,
-}: TechnicalDrawingViewerProps) {
-  const svgMarkup = useMemo(() => {
-    if (!flatPattern?.flat_pattern) return '';
-    if (flatPattern.svg_base64) {
-      try {
-        return textFromBase64(flatPattern.svg_base64);
-      } catch {
-        // fall through to inline renderer
-      }
-    }
-    return buildInlineSvg(flatPattern.flat_pattern, partName);
-  }, [flatPattern, partName]);
-
-  if (!flatPattern) {
-    return (
-      <div className="rounded border border-dashed p-6 text-center text-sm text-muted-foreground">
-        No flat pattern available yet. Upload a STEP file and run the unfold pipeline.
-      </div>
-    );
-  }
-
-  if (flatPattern.error) {
-    return (
-      <div className="rounded border border-destructive/30 bg-destructive/5 p-4">
-        <div className="font-semibold text-destructive">Unfold unavailable</div>
-        <div className="mt-1 text-sm">{flatPattern.error}</div>
-        {flatPattern.detail ? (
-          <pre className="mt-2 overflow-auto rounded bg-background p-2 text-xs">
-            {flatPattern.detail}
-          </pre>
-        ) : null}
-      </div>
-    );
-  }
-
-  const fp = flatPattern.flat_pattern;
-  const bends: FlatPatternBend[] = fp?.bends ?? [];
-  const hasDxf = Boolean(flatPattern.dxf_base64);
-  const fitToCut = flatPattern.validation?.ok === true;
-
+function Notice({ tone, title, children }: { tone: 'problem' | 'warn'; title: string; children?: ReactNode }) {
+  const [box, icon] = tone === 'problem' ? ['border-mh-problem/40 bg-[#FEF2F2]', 'text-mh-problem'] : ['border-mh-warn/40 bg-[#FFFBEB]', 'text-mh-warn'];
+  const Icon = tone === 'problem' ? OctagonAlert : AlertTriangle;
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold">{partName}</span>
-          {material ? <Badge variant="outline">{material}</Badge> : null}
-          {quantity ? <Badge variant="secondary">× {quantity}</Badge> : null}
-          {flatPattern.source ? (
-            <Badge variant="outline" className="uppercase">
-              {flatPattern.source}
-            </Badge>
-          ) : null}
-        </div>
-        <div className="flex gap-2">
-          {onDownloadPdf ? (
-            <Button size="sm" variant="outline" onClick={onDownloadPdf}>
-              {fitToCut ? 'Download PDF' : 'Download preview PDF'}
-            </Button>
-          ) : null}
-          {onDownloadDxf && hasDxf ? (
-            <Button size="sm" variant="outline" onClick={onDownloadDxf}>
-              Download DXF
-            </Button>
-          ) : null}
-        </div>
+    <div role="alert" className={`flex min-w-0 gap-2.5 rounded-lg border p-3 text-sm text-mh-graphite ${box}`}>
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${icon}`} aria-hidden="true" />
+      <div className="min-w-0 space-y-1 break-words">
+        <p className="m-0 font-bold">{title}</p>
+        {children}
       </div>
-
-      {fitToCut ? null : (
-        <div role="alert" className="rounded border border-destructive/40 bg-destructive/5 p-3 text-sm">
-          <p className="font-semibold text-destructive">Preview only, not for production</p>
-          {(flatPattern.validation?.problems ?? []).map((p) => (
-            <p key={p} className="mt-1">{p}</p>
-          ))}
-          <p className="mt-1">There is no DXF for this part. Draw the flat pattern in your CAD program, or ask the customer for it.</p>
-        </div>
-      )}
-
-      {svgMarkup ? (
-        <div
-          className="overflow-auto rounded border bg-white"
-          dangerouslySetInnerHTML={{ __html: svgMarkup }}
-        />
-      ) : (
-        <div className="rounded border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Flat pattern geometry is not available for this part.
-        </div>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded border p-3">
-          <div className="mb-2 text-sm font-semibold">Parameters</div>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-            <dt className="text-muted-foreground">Flat width</dt>
-            <dd>{fmt(fp?.dimensions.width)} mm</dd>
-            <dt className="text-muted-foreground">Flat height</dt>
-            <dd>{fmt(fp?.dimensions.height)} mm</dd>
-            <dt className="text-muted-foreground">Thickness</dt>
-            <dd>{fmt(fp?.dimensions.thickness ?? flatPattern.thickness_mm, 2)} mm</dd>
-            <dt className="text-muted-foreground">Bends</dt>
-            <dd>{fp?.bend_count ?? bends.length}</dd>
-            {material ? (
-              <>
-                <dt className="text-muted-foreground">Material</dt>
-                <dd>{material}</dd>
-              </>
-            ) : null}
-            {quantity ? (
-              <>
-                <dt className="text-muted-foreground">Quantity</dt>
-                <dd>{quantity}</dd>
-              </>
-            ) : null}
-          </dl>
-        </div>
-
-        <div className="rounded border p-3">
-          <div className="mb-2 text-sm font-semibold">Legend</div>
-          <ul className="space-y-1 text-xs">
-            <li className="flex items-center gap-2">
-              <span className="inline-block h-0.5 w-8 bg-[#1A1A2E]" />
-              <span>Outer cut outline</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span
-                className="inline-block h-0.5 w-8 border-t-2 border-dashed"
-                style={{ borderColor: STROKE_BEND_UP }}
-              />
-              <span>Bend up (valley fold)</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span
-                className="inline-block h-0.5 w-8 border-t-2 border-dotted"
-                style={{ borderColor: STROKE_BEND_DOWN }}
-              />
-              <span>Bend down (mountain fold)</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      {bends.length > 0 ? (
-        <div className="rounded border">
-          <div className="border-b px-3 py-2 text-sm font-semibold">Bend schedule</div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Direction</TableHead>
-                <TableHead>Angle</TableHead>
-                <TableHead>Inner R</TableHead>
-                <TableHead>Length</TableHead>
-                <TableHead>K-factor</TableHead>
-                <TableHead>Bend allowance</TableHead>
-                <TableHead>Distance from edge</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {bends.map((b, i) => (
-                <TableRow key={`${b.id ?? i}`}>
-                  <TableCell className="font-mono">{b.id ?? `B${b.index ?? i + 1}`}</TableCell>
-                  <TableCell>
-                    <span
-                      style={{
-                        color:
-                          (b.direction || 'UP').toUpperCase() === 'DOWN'
-                            ? STROKE_BEND_DOWN
-                            : STROKE_BEND_UP,
-                      }}
-                    >
-                      {b.direction || 'UP'}
-                    </span>
-                  </TableCell>
-                  <TableCell>{fmt(bendAngle(b))}°</TableCell>
-                  <TableCell>{fmt(bendRadius(b), 2)} mm</TableCell>
-                  <TableCell>{fmt(bendLength(b))} mm</TableCell>
-                  <TableCell>{fmt(b.k_factor, 2)}</TableCell>
-                  <TableCell>{fmt(b.bend_allowance_mm, 2)} mm</TableCell>
-                  <TableCell>{fmt(b.distance_from_left_edge_mm, 1)} mm</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      ) : null}
-
-      {flatPattern.warnings && flatPattern.warnings.length > 0 ? (
-        <div className="rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
-          <div className="mb-1 font-semibold">Warnings</div>
-          <ul className="list-inside list-disc space-y-0.5">
-            {flatPattern.warnings.map((w, i) => (
-              <li key={i}>{w}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </div>
   );
 }
 
-export default TechnicalDrawingViewer;
+/** A file with several bodies seldom names them, so the choice also gives the size of each. */
+function bodyLabel(s: StepMesh, i: number): string {
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (let p = 0; p < s.positions.length; p++) {
+    low[p % 3] = Math.min(low[p % 3], s.positions[p]);
+    high[p % 3] = Math.max(high[p % 3], s.positions[p]);
+  }
+  return `${i + 1}. ${s.name || 'Body without a name'}, ${high.map((h, a) => round(h - low[a], 1)).join(' x ')} mm`;
+}
+
+function Fact({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-mh-muted">{name}</dt>
+      <dd className="m-0 break-words font-mono text-sm font-semibold tabular-nums text-mh-graphite">{children}</dd>
+    </div>
+  );
+}
+
+function BendTable({ bends }: { bends: Bend[] }) {
+  const title = useId();
+  return (
+    <section className="min-w-0" aria-labelledby={title}>
+      <h3 id={title} className="mb-2 mt-0 text-sm font-bold text-mh-graphite">Bends</h3>
+      {/* A box that scrolls must be reachable with the keyboard. */}
+      <div role="region" aria-labelledby={title} tabIndex={0} className="overflow-x-auto rounded-lg border border-mh-rule focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+        <table className={TABLE}>
+          <thead>
+            <tr>{['Bend', 'Direction', 'Angle', 'Inside radius', 'Length', 'Allowance', 'Deduction'].map((h) => <th key={h} scope="col" className={`${TH} !text-left`}>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {bends.map((b) => (
+              <tr key={b.number}>
+                <td className={`${TD} font-mono`}>{b.number}</td>
+                <td className={`${TD} whitespace-nowrap font-semibold ${b.direction === 'up' ? '!text-[#c0392b]' : '!text-[#2e6ea6]'}`}>{b.direction === 'up' ? 'Up' : 'Down'}</td>
+                {[`${round(b.angle, 1)}°`, `${mm(b.innerRadius)}${b.conical ? ' (middle of the cone)' : ''}`, mm(b.length), mm(b.allowance), b.deduction === null ? 'none' : mm(b.deduction)].map((v, i) => (
+                  <td key={i} className={`${TD} whitespace-nowrap font-mono tabular-nums`}>{v}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function Facts({ pattern }: { pattern: FlatPattern }) {
+  const holes = pattern.contours.length - 1;
+  return (
+    <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-[1.7fr_1fr_1fr_1fr_1fr]">
+      <Fact name="Blank">{round(pattern.width)} x {mm(pattern.height)}</Fact>
+      <Fact name="Thickness">{mm(pattern.thickness)}</Fact>
+      <Fact name="Cut-outs">{holes || 'none'}</Fact>
+      <Fact name="Bends">{pattern.bends.length || 'none'}</Fact>
+      <Fact name="Area">{round(pattern.area / 100, 1)} cm²</Fact>
+    </dl>
+  );
+}
+
+export function FlatPatternDialog({ file, part, onClose }: FlatPatternDialogProps) {
+  const [solids, setSolids] = useState<StepMesh[] | null>(null);
+  const [slow, setSlow] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [body, setBody] = useState(0);
+  /** What the person typed; null as long as nobody touched the field. */
+  const [typed, setTyped] = useState<string | null>(null);
+  /** The browser holds text in the number field that is no number, and reports an empty one. */
+  const [noNumber, setNoNumber] = useState(false);
+  const [shown, setShown] = useState<{ drawing: FlatDrawing; of: string } | null>(null);
+  const [defaultK, setDefaultK] = useState<number | null>(null);
+  const [making, setMaking] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState<string | null>(null);
+  const bodies = useMemo(() => (solids && solids.length > 1 ? solids.map(bodyLabel) : []), [solids]);
+  const kField = useId(), kHint = useId(), bodyField = useId();
+  /** The button that opened the dialog. The dialog cannot know it by itself, because the page only makes it when it is wanted. */
+  const opener = useRef(document.activeElement as HTMLElement | null);
+
+  const stem = file.file_name.replace(/\.[^.]+$/, '');
+  const k = noNumber ? 'wrong' : kOf(typed);
+  const wanted = `${body}:${k ?? ''}`;
+
+  useEffect(() => {
+    const stop = new AbortController();
+    const late = setTimeout(() => setSlow(true), SLOW_MS);
+    openStepFile(file, stop.signal).then(setSolids, (error: unknown) => {
+      if (stop.signal.aborted) return;
+      console.warn('Flat pattern:', error);
+      setFailed(error instanceof FlatPatternError ? error.message : 'The file could not be opened. Reload the page and try again.');
+    }).finally(() => clearTimeout(late));
+    return () => { clearTimeout(late); stop.abort(); };
+    // The dialog is made anew for each file.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!solids || k === 'wrong') return;
+    let stale = false;
+    const wait = setTimeout(async () => {
+      const name = solids.length > 1 ? `${stem}, body ${body + 1}` : stem;
+      const drawing = await drawFlatPattern([{ ...solids[body], name }], unfoldOptions(part, k));
+      if (stale) return;
+      setShown({ drawing, of: wanted });
+      if (k === undefined && drawing.result.ok) setDefaultK(drawing.result.kFactor);
+    }, typed === null ? 0 : TYPING_MS);
+    return () => { stale = true; clearTimeout(wait); };
+  }, [solids, wanted]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const result = shown?.drawing.result;
+  const pattern = result?.ok ? result : null;
+  const reason = result ? reasonAgainst(result) : null;
+  /** The picture belongs to the values in the fields. */
+  const upToDate = shown?.of === wanted;
+  const fitToCut = pattern !== null && reason === null;
+  const thickness = pattern && unfoldOptions(part).expectedThickness;
+  const otherThickness = pattern?.warnings.find((w) => /mm thick, but .* was entered/.test(w));
+  const notes = pattern?.warnings.filter((w) => w !== otherThickness) ?? [];
+
+  const savePdf = async () => {
+    if (!shown) return;
+    setMaking(true);
+    setPdfFailed(null);
+    try {
+      await downloadManufacturingPdf(file, part, shown.drawing);
+    } catch (error) {
+      setPdfFailed((error as Error).message);
+    } finally {
+      setMaking(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        className="max-h-[92dvh] max-w-5xl grid-cols-[minmax(0,1fr)] overflow-y-auto overflow-x-hidden p-4 sm:p-6"
+        onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}
+      >
+        <DialogHeader className="min-w-0 pr-8 text-left">
+          <DialogTitle className="break-words leading-snug">Flat pattern of {file.file_name}</DialogTitle>
+          <DialogDescription>{part.material ? `${part.material}. ` : ''}The blank to cut before bending.</DialogDescription>
+        </DialogHeader>
+
+        {failed && <Notice tone="problem" title="There is no flat pattern."><p className="m-0">{failed}</p></Notice>}
+
+        {!failed && !shown && (
+          <div role="status" className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-mh-rule-strong px-4 py-12 text-center text-sm text-mh-muted">
+            <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            {solids ? 'Unfolding the part.' : 'Reading the file.'}
+            {slow && <span>This one takes longer. A part with many holes can need a minute or two.</span>}
+          </div>
+        )}
+
+        {bodies.length > 0 && (
+          <div className="min-w-0 space-y-1.5">
+            <Label htmlFor={bodyField}>This file holds {bodies.length} bodies. Choose the one to unfold.</Label>
+            <select id={bodyField} className={`${INPUT} block w-full max-w-md`} value={body} onChange={(e) => { setBody(Number(e.target.value)); setTyped(null); setNoNumber(false); }}>
+              {bodies.map((label, i) => <option key={i} value={i}>{label}</option>)}
+            </select>
+          </div>
+        )}
+
+        {otherThickness && (
+          <Notice tone="warn" title={`Check the thickness: ${mm(pattern!.thickness)} in the model, ${mm(thickness as number)} entered.`}>
+            <p className="m-0">The flat pattern uses the model. Ask the customer which one is right before you cut.</p>
+          </Notice>
+        )}
+
+        {result && result.ok === false && (
+          <Notice tone="problem" title="There is no flat pattern of this part.">
+            <p className="m-0">{result.message}</p>
+            <p className="m-0">{NEXT_STEP}</p>
+          </Notice>
+        )}
+
+        {pattern && reason && (
+          <Notice tone="problem" title="Preview only, not for production">
+            <p className="m-0">{reason}</p>
+            <p className="m-0">There is no DXF of this part. {NEXT_STEP}</p>
+          </Notice>
+        )}
+
+        {notes.length > 0 && (
+          <Notice tone="warn" title="Check before you cut">
+            <ul className="m-0 list-disc space-y-1 pl-4">{notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          </Notice>
+        )}
+
+        {pattern && (
+          <>
+            <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-6 gap-y-3">
+              {pattern.bends.length > 0 ? (
+                <div className="min-w-0 space-y-1.5">
+                  <Label htmlFor={kField}>K-factor</Label>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Input
+                      id={kField} type="number" inputMode="decimal" min={0.01} max={K_MAX} step={0.01} className="w-24 font-mono"
+                      value={typed ?? round(pattern.kFactor)} placeholder={defaultK === null ? undefined : round(defaultK)}
+                      aria-describedby={kHint} aria-invalid={k === 'wrong'}
+                      onChange={(e) => { setTyped(e.target.value); setNoNumber(e.target.validity?.badInput === true); }}
+                    />
+                    {typed !== null && defaultK !== null && k !== defaultK && k !== undefined && (
+                      <Button type="button" size="sm" variant="ghost" onClick={() => { setTyped(null); setNoNumber(false); }}>Back to {round(defaultK)}</Button>
+                    )}
+                    <span id={kHint} className={`text-xs ${k === 'wrong' ? 'font-semibold text-mh-problem' : 'text-mh-muted'}`}>
+                      {k === 'wrong' ? `Enter a number above 0 and up to ${K_MAX}.` : defaultK === null ? '' : `${round(defaultK)} is the value for ${part.material && knowsMaterial(part.material) ? part.material : 'steel'}.`}
+                    </span>
+                  </div>
+                </div>
+              ) : <p className="m-0 text-sm text-mh-muted">This part has no bends.</p>}
+              <div className="flex flex-wrap gap-2">
+                {fitToCut && (
+                  <Button type="button" disabled={!upToDate} onClick={() => saveDxf(shown!.drawing.dxf!, `${stem}${solids!.length > 1 ? `_body${body + 1}` : ''}_flat.dxf`)}>
+                    <Download aria-hidden="true" /> Download DXF
+                  </Button>
+                )}
+                <Button type="button" variant="outline" disabled={!upToDate || making} onClick={savePdf}>
+                  {making ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <FileText aria-hidden="true" />}
+                  {making ? 'Making the PDF' : fitToCut ? 'Download PDF' : 'Download preview PDF'}
+                </Button>
+              </div>
+            </div>
+            {pdfFailed && <Notice tone="problem" title="The PDF could not be made."><p className="m-0">{pdfFailed}</p></Notice>}
+
+            <figure className={`m-0 min-w-0 overflow-hidden rounded-lg border bg-white ${fitToCut ? 'border-mh-rule' : 'border-2 border-mh-problem'}`} aria-busy={!upToDate}>
+              {!fitToCut && <figcaption className="bg-mh-problem px-3 py-1.5 text-center text-sm font-bold text-white">Preview only, not for production</figcaption>}
+              <div
+                className={`[&>svg]:mx-auto [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-[56vh] [&>svg]:w-full ${upToDate ? '' : 'opacity-50'}`}
+                // The engine writes this drawing and escapes the names in it (workers/shared/src/unfold/svg.ts).
+                dangerouslySetInnerHTML={{ __html: shown!.drawing.svg ?? '' }}
+              />
+            </figure>
+            <Facts pattern={pattern} />
+            {pattern.bends.length > 0 && <BendTable bends={pattern.bends} />}
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

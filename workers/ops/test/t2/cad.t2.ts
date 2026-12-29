@@ -24,7 +24,7 @@ const INSTANCE = `quote-${RFQ}-v1`;
 const STEP = new Uint8Array(readFileSync(new URL('../fixtures/cad/bracket-sheet.step', import.meta.url)));
 const FLAT_DXF = new Uint8Array(readFileSync(new URL('../fixtures/cad/unfold-flat.dxf', import.meta.url)));
 const STEP_SHA = sha256hex(STEP);
-const GEOMETRY_REASONS = ['cad_pending', 'cad_failed', 'geometry_missing', 'inline_too_large', 'flat_size_missing'];
+const GEOMETRY_REASONS = ['cad_pending', 'flat_unchecked', 'cad_failed', 'geometry_missing', 'inline_too_large', 'flat_size_missing'];
 
 function rfqRow(): Row {
   const base = seedRows().rfqs[0];

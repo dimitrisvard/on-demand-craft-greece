@@ -6,8 +6,10 @@
 //   - Order items map to the RFQ's parts (and so to the quote lines built from them) by product name: the portal
 //     copies part.product_name into order_items (src/pages/customer/QuoteDetailPage.tsx:440-447).
 //   - CAD outputs come from succeeded cad_jobs of the RFQ; only the keys a partner link may carry are used
-//     (cad/<job>/output/drawing.pdf and flat.dxf).
+//     (cad/<job>/output/drawing.pdf and flat.dxf), and none of a job whose flat pattern nobody checked.
 
+import { isUncheckedUnfold } from '../../cad/result';
+import type { CadResultV1 } from '../../cad/types';
 import type { Db } from '../postgrest';
 
 export interface OrderRow {
@@ -83,10 +85,10 @@ export interface CadOutputRow {
   output_r2_keys: string[];
 }
 
-/** Succeeded CAD jobs of an RFQ with their output keys. */
+/** Succeeded CAD jobs of an RFQ with their output keys, without those that drew an unchecked flat pattern (cad/result.ts). */
 export async function cadOutputsOf(db: Db, rfqId: string): Promise<CadOutputRow[]> {
-  const rows = await db.select<CadOutputRow & Record<string, unknown>>('cad_jobs', {
-    columns: 'id,rfq_file_id,job_type,output_r2_keys',
+  const rows = await db.select<CadOutputRow & { result: CadResultV1 | null } & Record<string, unknown>>('cad_jobs', {
+    columns: 'id,rfq_file_id,job_type,output_r2_keys,result',
     filters: [
       ['rfq_id', 'eq', rfqId],
       ['status', 'eq', 'succeeded'],
@@ -94,7 +96,7 @@ export async function cadOutputsOf(db: Db, rfqId: string): Promise<CadOutputRow[
     order: [{ column: 'created_at', ascending: true }],
     limit: 500,
   });
-  return rows.map((r) => ({ ...r, output_r2_keys: Array.isArray(r.output_r2_keys) ? r.output_r2_keys.filter((k): k is string => typeof k === 'string') : [] }));
+  return rows.filter((r) => !isUncheckedUnfold(r.result)).map(({ result: _result, ...r }) => ({ ...r, output_r2_keys: Array.isArray(r.output_r2_keys) ? r.output_r2_keys.filter((k): k is string => typeof k === 'string') : [] }));
 }
 
 /** Partner-link keys of the CAD outputs of a file (drawing PDF and flat DXF). */

@@ -1,0 +1,16 @@
+{
+ "name": "plate_doubler",
+ "tests": "Plate of 2 mm with a second plate of 2 mm welded on its middle.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Two sheets on each other. It is not a plate of 4 mm.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 24000.0,
+  "box": [120.0, 80.0, 4.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

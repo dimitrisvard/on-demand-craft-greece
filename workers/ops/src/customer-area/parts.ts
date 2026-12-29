@@ -7,12 +7,14 @@
 //     cut down to the customer class: somebody who is also staff or a partner sees his own customer rows here, no more.
 //   - Tables a browser cannot read (hashes, quotes, events) are read by the server, only for the ids found that way, and
 //     only named fields leave this file: never a partner, a cost, a note or an unsent quote.
+//   - A DXF our own nesting stored until December 2026 is left out (withoutOwnFlatPatterns).
 //   - Bounded: the newest LIBRARY_REQUESTS requests of an account.
 
-import { partsLibrary, type LibraryFile, type LibraryItem, type LibraryOffer, type LibraryOrder, type LibraryRfq, type LibrarySent, type PartsLibrary } from '../../../shared/src/business/customer-area';
+import { partsLibrary, realParts, type LibraryFile, type LibraryItem, type LibraryOffer, type LibraryOrder, type LibraryRfq, type LibrarySent, type PartsLibrary } from '../../../shared/src/business/customer-area';
 import type { DataEngine } from '../../../shared/src/data/engine';
 import { parseSelect } from '../../../shared/src/data/query/parse-select';
 import type { AuthContext, SqlDriver } from '../../../shared/src/data/types';
+import { withoutOwnFlatPatterns } from '../../../shared/src/business/request-facts';
 import { filterCondition } from '../db/d1';
 import type { Filter } from '../db/postgrest';
 
@@ -37,11 +39,15 @@ export async function ownRows<T>(engine: DataEngine, own: AuthContext, table: 'o
 export async function loadParts(engine: DataEngine, driver: SqlDriver, own: AuthContext): Promise<PartsLibrary> {
   const rfqs = await ownRows<LibraryRfq>(engine, own, 'rfqs', 'id,rfq_number,status,currency,created_at,updated_at,parts_details', [], LIBRARY_REQUESTS);
   if (rfqs.length === 0) return { parts: [], pending: 0, unavailable: 0 };
-  const [files, orders, items] = await Promise.all([
-    ownRows<LibraryFile>(engine, own, 'rfq_files', 'id,rfq_id,part_id,file_name,file_path,sha256', []),
+  const [stored, orders, items] = await Promise.all([
+    ownRows<LibraryFile & { file_type: string | null; source: string | null }>(engine, own, 'rfq_files', 'id,rfq_id,part_id,file_name,file_path,sha256,file_type,source', []),
     ownRows<LibraryOrder>(engine, own, 'orders', 'id,rfq_id,po_number,status,currency,created_at', []),
     ownRows<LibraryItem>(engine, own, 'order_items', 'order_id,product_name,quantity,unit_price', []),
   ]);
+  // Without the patterns our own old nesting stored: some are wrong, and the customer did not send them.
+  const ofRequest = new Map<string, typeof stored>();
+  for (const f of stored) { const list = ofRequest.get(f.rfq_id); if (list) list.push(f); else ofRequest.set(f.rfq_id, [f]); }
+  const files = rfqs.flatMap((r) => withoutOwnFlatPatterns(ofRequest.get(r.id) ?? [], realParts(r.parts_details))).map(({ file_type: _type, source: _source, ...f }) => f);
   const ids = JSON.stringify(rfqs.map((r) => r.id));
   const [offers, sent, prices, hashes] = await Promise.all([
     driver.all({

@@ -1,0 +1,53 @@
+{
+ "name": "box_square_relief",
+ "tests": "Box with four sides and square corner reliefs of 5 mm.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 156.597345,
+  "height": 126.597345
+ },
+ "flat_area": 15159.207888,
+ "other_k": [
+  {"k_factor": 0.33, "width": 156.267477, "height": 126.267477, "flat_area": 15109.727804},
+  {"k_factor": 0.5, "width": 157.068583, "height": 127.068583, "flat_area": 15229.893723}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 53.298672, "y": 48.298672, "diameter": 7.0, "area": 38.48451},
+  {"kind": "slot", "x": 78.298672, "y": 11.0, "length": 30.0, "width": 6.0, "angle": 0.0, "area": 172.274334},
+  {"kind": "round", "x": 146.597345, "y": 81.298672, "diameter": 5.0, "area": 19.634954}
+ ],
+ "bend_count": 4,
+ "bend_lines": 4,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "up", "pieces": [[129.948008, 93.298672, 129.948008, 33.298672]]},
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "up", "pieces": [[33.298672, 99.948008, 123.298672, 99.948008]]},
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "up", "pieces": [[26.649336, 33.298672, 26.649336, 93.298672]]},
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "up", "pieces": [[123.298672, 26.649336, 33.298672, 26.649336]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [33.298672, 33.298672], "to": [33.298672, 0.0]},
+  {"type": "line", "from": [33.298672, 0.0], "to": [123.298672, 0.0]},
+  {"type": "line", "from": [123.298672, 0.0], "to": [123.298672, 33.298672]},
+  {"type": "line", "from": [123.298672, 33.298672], "to": [156.597345, 33.298672]},
+  {"type": "line", "from": [156.597345, 33.298672], "to": [156.597345, 93.298672]},
+  {"type": "line", "from": [156.597345, 93.298672], "to": [123.298672, 93.298672]},
+  {"type": "line", "from": [123.298672, 93.298672], "to": [123.298672, 126.597345]},
+  {"type": "line", "from": [123.298672, 126.597345], "to": [33.298672, 126.597345]},
+  {"type": "line", "from": [33.298672, 126.597345], "to": [33.298672, 93.298672]},
+  {"type": "line", "from": [33.298672, 93.298672], "to": [0.0, 93.298672]},
+  {"type": "line", "from": [0.0, 93.298672], "to": [0.0, 33.298672]},
+  {"type": "line", "from": [0.0, 33.298672], "to": [33.298672, 33.298672]}
+ ],
+ "solid": {
+  "volume": 22844.840584,
+  "box": [106.0, 76.0, 28.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

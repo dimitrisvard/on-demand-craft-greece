@@ -1,0 +1,41 @@
+{
+ "name": "z_profile",
+ "tests": "Z: one bend up, one bend down.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 163.796459,
+  "height": 50
+ },
+ "flat_area": 8139.557489,
+ "other_k": [
+  {"k_factor": 0.33, "width": 163.356636, "height": 50.0, "flat_area": 8117.56634},
+  {"k_factor": 0.5, "width": 164.424778, "height": 50.0, "flat_area": 8170.973416}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 12.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 2,
+ "bend_lines": 2,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[82.199115, 50.0, 82.199115, 0.0]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "down", "pieces": [[116.597345, 50.0, 116.597345, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [163.796459, 0.0]},
+  {"type": "line", "from": [163.796459, 0.0], "to": [163.796459, 50.0]},
+  {"type": "line", "from": [163.796459, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 16341.946831,
+  "box": [131.0, 50.0, 38.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

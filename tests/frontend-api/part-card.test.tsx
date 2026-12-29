@@ -25,7 +25,7 @@ vi.mock('@/lib/agentDb', () => ({ agentDb: { from: query }, agentQueries: new Pr
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u', role: 'admin' }, isAdmin: () => true }) }));
 vi.mock('@/components/dashboard/PersistentDashboardLayout', () => ({ default: (p: { children: unknown }) => p.children }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: 'en', getLocalizedPath: (p: string) => p }) }));
-vi.mock('@/utils/awsS3Storage', () => ({ getSignedUrl: async (path: string) => `https://files.example/${path}?signed`, getStorageUrl: async (path: string) => path }));
+vi.mock('@/utils/awsS3Storage', () => ({ getSignedUrl: async (path: string) => `https://files.example/${path}?signed` }));
 vi.mock('@/utils/rfqFileStorage', () => ({ downloadAndSaveRfqFile: store.download, uploadRfqFile: store.upload, deleteRfqFile: async () => true, downloadAllRfqFiles: async () => 0, getRfqFiles: async () => db.tables.rfq_files ?? [] }));
 // WebGL is not here; the address each of them was given is.
 vi.mock('@/components/ThreeDViewerModal', () => ({ default: (p: { open: boolean; fileUrl: string }) => (p.open ? createElement('div', { 'data-viewer': p.fileUrl }) : null) }));
@@ -34,6 +34,7 @@ vi.mock('@/components/shared/PartThumbnail3D', () => ({ default: (p: { fileName:
 import RfqFileList from '@/components/rfq/RfqFileList';
 import { drawingOf, modelOf, specsOfPart, thumbOf } from '@/components/shared/partFiles';
 import { specOfPart } from '@/components/rfq/partSpec';
+import { customerFiles } from '@/components/customer-portal/portalQuote';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
 import PartConfigurationPage from '@/pages/customer/PartConfigurationPage';
 import OrderDetailsPage from '@/pages/OrderDetailsPage';
@@ -121,12 +122,15 @@ describe('the files of a part', () => {
     expect([thumbOf(f('plate.dxf'), {}), thumbOf(f('a.step', 'plate.dxf'), {}), thumbOf(f('a.step'), { 0: 'u' }), thumbOf(f('plan.pdf'), {})]).toEqual([{ url: '', name: 'plate.dxf' }, null, { url: 'u', name: 'a.step' }, null]);
   });
 
-  it('the flat pattern our own nesting stored is offered last, a DXF the customer sent first', () => {
+  it('the flat pattern our own nesting stored is never offered, a DXF the customer sent first', () => {
+    // The pages leave out what is ours before they ask for the drawing: only the parts tell the two apart.
+    const drawing = (files: Array<{ file_name: string; file_type?: string }>, sent: string[] = ['a.step']) => drawingOf(customerFiles(files, [{ original_values: { files: sent } }] as never))?.file_name;
     const own = { ...f('a.dxf')[0], file_type: 'application/dxf' };
-    expect(drawingOf([own, ...f('a.step', 'plan.pdf')])?.file_name).toBe('plan.pdf');
-    expect(drawingOf([own, ...f('a.step')])).toBe(own);
-    // The same name, but sent: a browser writes another type or none.
-    for (const file_type of ['image/vnd.dxf', 'application/octet-stream', '']) expect(drawingOf([{ ...own, file_type }, ...f('a.step', 'plan.pdf')])?.file_name, file_type).toBe('a.dxf');
+    expect(drawing([own, ...f('a.step', 'plan.pdf')])).toBe('plan.pdf');
+    expect(drawing([own, ...f('a.step')])).toBeUndefined();
+    // The same name, but sent: a browser writes another type or none. Some computers write the type of ours; the part names it then.
+    for (const file_type of ['image/vnd.dxf', 'application/octet-stream', '']) expect(drawing([{ ...own, file_type }, ...f('a.step', 'plan.pdf')]), file_type).toBe('a.dxf');
+    expect(drawing([own, ...f('a.step', 'plan.pdf')], ['a.step', 'a.dxf'])).toBe('a.dxf');
   });
 
   it('the specification comes from the form values, else from the lines of the description', () => {
@@ -166,6 +170,22 @@ describe('a request with a STEP part and a DXF part of 1 piece', () => {
     await click(buttons(bracket, 'View the 3D model')[0]);
     // A signed address: the partner page handed over the key of the file store, which opens nothing.
     expect(document.querySelector('[data-viewer]')?.getAttribute('data-viewer')).toBe(`https://files.example/${RFQ}/bracket.step?signed`);
+  });
+
+  it.each(PAGES)('%s page: the old DXF of our nesting is no file of its part, the DXF of the same name sent for another part is its drawing', async (name, page, at, path) => {
+    // Our nesting stored "bracket.dxf" beside the STEP file of the bracket. For the plate the customer sent a file that is
+    // called the same, from a computer that calls it application/dxf too.
+    const dxf = 'application/dxf';
+    db.tables.rfq_files = [file(1, id(1), 'bracket.step'), { ...file(3, id(1), 'bracket.dxf'), file_type: dxf, file_path: `${RFQ}/ours.dxf` }, { ...file(2, id(2), 'bracket.dxf'), file_type: dxf, file_path: `${RFQ}/sent.dxf` }];
+    db.tables.rfqs[0].parts_details = [PARTS[0], { ...PARTS[1], original_values: { ...PARTS[1].original_values, files: ['bracket.dxf'] } }];
+    const view = await show(page, at, path);
+    const [bracket, plate] = [cardOf(view, 'Bracket'), cardOf(view, 'Plate')];
+    expect(buttons(bracket, 'Download the drawing')).toHaveLength(0);
+    expect(buttons(plate, 'Download the drawing')).toHaveLength(1);
+    await click(buttons(plate, 'Download the drawing')[0]);
+    expect(store.download.mock.calls).toEqual([[`${RFQ}/sent.dxf`, 'bracket.dxf']]);
+    // The request page counts every stored file: its list at the end shows the old pattern too, where staff can delete it.
+    expect([bracket.textContent!.match(/Files: \d/g), plate.textContent!.match(/Files: \d/g)]).toEqual([[name === 'request' ? 'Files: 2' : 'Files: 1'], ['Files: 1']]);
   });
 
   it('list of requests: the opened card shows 1 piece as well', async () => {
