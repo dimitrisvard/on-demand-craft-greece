@@ -2,7 +2,7 @@
 // each SigV4 signature, and a fake R2 binding over the same store. Response bodies are compared with the real
 // api/s3.js, run through the shared Vercel shim with the AWS SDK pointed at the same fake S3.
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { parseQuery, parseVercelBody, runNodeHandler, type VercelHandler } from '../../shared/src/compat/vercel-node';
 import { weakEtag } from '../../shared/src/compat/etag';
 import type { Principal } from '../../shared/src/http/rpc';
@@ -613,6 +613,61 @@ describe('FileConstraints on presign-upload', () => {
     expect(await full.text()).toBe('{"error":"limit_reached"}');
     // Signed-in customers and staff have no object cap.
     expect((await upload({ fileName: 'one-more.step' }, CUSTOMER)).status).toBe(200);
+  });
+
+  describe('the old store is refused or gone (browser test of 29 Dec 2026, F1)', () => {
+    // Every request to the old store is answered with 403 without a body, as S3 does for HEAD, or not at all.
+    const refused: Record<string, typeof fetch> = {
+      '403': async (input, init) => (String(input).includes('.amazonaws.com') ? new Response(null, { status: 403 }) : fake.fetch(input, init)),
+      'no answer': async (input, init) => {
+        if (String(input).includes('.amazonaws.com')) throw new TypeError('network');
+        return fake.fetch(input, init);
+      },
+    };
+    const call = (fetchImpl: typeof fetch, action: string, body: object, constraints: FileConstraints) =>
+      handleFiles({ resolved: build({ search: `?action=${action}`, json: body }).resolved, principal: STAFF, constraints, env, ctx, fetchImpl });
+    const folder = 'RFQ-29122026-1';
+    let logs: MockInstance;
+    beforeEach(() => { logs = vi.spyOn(console, 'log').mockImplementation(() => undefined); });
+    afterEach(() => { logs.mockRestore(); });
+
+    for (const [name, fetchImpl] of Object.entries(refused)) {
+      it(`${name}: a visitor's upload still gets its address and is stored; R2 keeps the rules`, async () => {
+        for (const c of [ANONYMOUS, CUSTOMER]) {
+          const fileName = c === ANONYMOUS ? 'visitor.step' : 'customer.step';
+          const body = { fileName, contentType: 'model/step', prefix: `${folder}/part-a`, size: 1 };
+          const res = await call(fetchImpl, 'presign-upload', body, c);
+          expect(res.status).toBe(200);
+          expect((await fake.fetch((await json(res)).uploadUrl, { method: 'PUT', body: enc('x'), headers: { 'Content-Type': 'model/step' } })).status).toBe(200);
+          const again = await call(fetchImpl, 'presign-upload', body, c);
+          expect(await again.text()).toBe('{"error":"exists"}');
+        }
+        for (let i = 0; i < 50; i++) fake.seed('microns-private', `rfq/RFQ-29122026-2/p/${i}.step`, 'x');
+        const full = await call(fetchImpl, 'presign-upload', { fileName: 'more.step', contentType: 'model/step', prefix: 'RFQ-29122026-2/p', size: 1 }, ANONYMOUS);
+        expect(await full.text()).toBe('{"error":"limit_reached"}');
+        const line = logs.mock.calls.map((c) => c.map(String).join(' ')).join('\n');
+        expect(line).toContain('old file store ignored');
+        expect(line).not.toContain('visitor.step');
+      });
+
+      it(`${name}: files in R2 are listed and deleted; for a name R2 does not know the failure is the answer`, async () => {
+        fake.seed('microns-private', `rfq/${folder}/part-a/a.step`, 'x');
+        fake.seed('microns-private', `rfq/${folder}/part-a/b.step`, 'x');
+        const listed = await json(await call(fetchImpl, 'list', { prefix: `${folder}/` }, NO_FILE_CONSTRAINTS));
+        expect(listed.objects).toHaveLength(2);
+        expect(await (await call(fetchImpl, 'delete', { key: `${folder}/part-a/a.step` }, NO_FILE_CONSTRAINTS)).text()).toBe('{"success":true}');
+        expect(await (await call(fetchImpl, 'delete-folder', { prefix: folder }, STAFF_FOLDER)).text()).toBe('{"success":true,"deletedCount":1}');
+        expect(rfqKeys()).toEqual([]);
+        expect((await call(fetchImpl, 'list', { prefix: 'RFQ-01012026-1/' }, NO_FILE_CONSTRAINTS)).status).toBe(500);
+        expect((await call(fetchImpl, 'delete', { key: 'RFQ-01012026-1/old.pdf' }, NO_FILE_CONSTRAINTS)).status).toBe(500);
+        expect((await call(fetchImpl, 'delete-folder', { prefix: 'RFQ-01012026-1' }, STAFF_FOLDER)).status).toBe(500);
+      });
+    }
+
+    it('articles still live in the old store, so its failure stays an error there', async () => {
+      const res = await call(refused['403'], 'presign-upload', { fileName: 'a.png', contentType: 'image/png', prefix: 'x', size: 1, scope: 'articles' }, CUSTOMER);
+      expect(res.status).toBe(500);
+    });
   });
 
   it('40 sequential anonymous uploads into one fresh RFQ are all allowed', async () => {

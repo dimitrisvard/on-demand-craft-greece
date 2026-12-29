@@ -31,6 +31,12 @@ export const COUNT_QUERIES = Object.freeze({
   'pricing_rules rows': 'SELECT count(*) AS n FROM pricing_rules',
   'leads of the last 30 days by source': `SELECT source, count(*) AS n FROM leads WHERE discovered_at >= ${daysAgo(30)} GROUP BY source ORDER BY n DESC`,
   'rfqs since 11 December 2026 by week (Monday) and source': "SELECT date(substr(created_at,1,10),'weekday 0','-6 days') AS week, source, count(*) AS n FROM rfqs WHERE created_at >= '2026-12-11' GROUP BY week, source ORDER BY week, source",
+  // File names a visitor attached against the files that arrived (browser test of 29 Dec 2026, F1).
+  'web requests with attached files since September 2026 by week: files stored or lost': "SELECT week, count(*) AS with_files, sum(stored = 0) AS none_stored, sum(stored > 0 AND stored < declared) AS some_missing FROM ("
+    + "SELECT date(substr(r.created_at,1,10),'weekday 0','-6 days') AS week, (SELECT count(*) FROM rfq_files f WHERE f.rfq_id = r.id) AS stored, "
+    + "(SELECT count(*) FROM json_each(CASE WHEN json_type(r.parts_details) = 'array' THEN r.parts_details ELSE '[]' END) p, "
+    + "json_each(CASE WHEN p.type = 'object' THEN p.value ELSE '{}' END, '$.original_values.files') n) AS declared "
+    + "FROM rfqs r WHERE r.source = 'web' AND r.created_at >= '2026-09-01') WHERE declared > 0 GROUP BY week ORDER BY week",
   'orders by status': 'SELECT status, count(*) AS n FROM orders GROUP BY status ORDER BY n DESC',
   'migrations applied (head)': 'SELECT name, (SELECT count(*) FROM d1_migrations) AS n FROM d1_migrations ORDER BY id DESC LIMIT 1',
 });
