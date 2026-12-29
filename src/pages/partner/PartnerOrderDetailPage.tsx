@@ -9,7 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ArrowLeft, Download, FileText, Package, ChevronDown, Printer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
+import { customerFiles, formatDay, formatMoney, partsOf, type PortalRfq } from '@/components/customer-portal/portalQuote';
 import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
 import { drawingOf, modelOf, specsOfPart } from '@/components/shared/partFiles';
@@ -96,7 +96,8 @@ export default function PartnerOrderDetailPage() {
           ]);
 
           if (!rfqRes.error && rfqRes.data) setRfq(rfqRes.data as RFQ);
-          if (!filesRes.error && filesRes.data) setFiles(filesRes.data as RfqFile[]);
+          // Without the DXFs our own nesting once made from STEP files: older ones can be wrong, and a partner cuts from what is here.
+          if (!filesRes.error && filesRes.data) setFiles(customerFiles(filesRes.data as RfqFile[], partsOf((rfqRes.data ?? {}) as Pick<PortalRfq, 'parts_details'>)));
         }
       } catch (err) {
         console.error('Unexpected error:', err);

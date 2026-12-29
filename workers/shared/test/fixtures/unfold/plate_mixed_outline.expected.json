@@ -1,0 +1,49 @@
+{
+ "name": "plate_mixed_outline",
+ "tests": "Outline with a V notch, a half round notch, slanted and rounded corners outside and inside, and a keyhole.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 120,
+  "height": 70
+ },
+ "flat_area": 7143.106707,
+ "other_k": [
+  {"k_factor": 0.33, "width": 120.0, "height": 70.0, "flat_area": 7143.106707},
+  {"k_factor": 0.5, "width": 120.0, "height": 70.0, "flat_area": 7143.106707}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "contour", "x": 40.75, "y": 35.0, "box": [33.5, 12.0], "area": 218.807007, "path": [{"type": "arc", "from": [35.454356, 32.5], "to": [35.454356, 37.5], "centre": [30.0, 35.0], "radius": 6.0, "sweep": -310.751363}, {"type": "line", "from": [35.454356, 37.5], "to": [55.0, 37.5]}, {"type": "arc", "from": [55.0, 37.5], "to": [55.0, 32.5], "centre": [55.0, 35.0], "radius": 2.5, "sweep": -180.0}, {"type": "line", "from": [55.0, 32.5], "to": [35.454356, 32.5]}]}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [10.0, 0.0], "to": [40.0, 0.0]},
+  {"type": "line", "from": [40.0, 0.0], "to": [45.0, 10.0]},
+  {"type": "line", "from": [45.0, 10.0], "to": [50.0, 0.0]},
+  {"type": "line", "from": [50.0, 0.0], "to": [110.0, 0.0]},
+  {"type": "line", "from": [110.0, 0.0], "to": [120.0, 10.0]},
+  {"type": "line", "from": [120.0, 10.0], "to": [120.0, 40.0]},
+  {"type": "arc", "from": [120.0, 40.0], "to": [110.0, 50.0], "centre": [110.0, 40.0], "radius": 10.0, "sweep": 90.0},
+  {"type": "line", "from": [110.0, 50.0], "to": [85.0, 50.0]},
+  {"type": "arc", "from": [85.0, 50.0], "to": [80.0, 55.0], "centre": [85.0, 55.0], "radius": 5.0, "sweep": -90.0},
+  {"type": "line", "from": [80.0, 55.0], "to": [80.0, 70.0]},
+  {"type": "line", "from": [80.0, 70.0], "to": [56.0, 70.0]},
+  {"type": "arc", "from": [56.0, 70.0], "to": [40.0, 70.0], "centre": [48.0, 70.0], "radius": 8.0, "sweep": -180.0},
+  {"type": "line", "from": [40.0, 70.0], "to": [0.0, 70.0]},
+  {"type": "line", "from": [0.0, 70.0], "to": [0.0, 10.0]},
+  {"type": "arc", "from": [0.0, 10.0], "to": [10.0, 0.0], "centre": [10.0, 10.0], "radius": 10.0, "sweep": 90.0}
+ ],
+ "solid": {
+  "volume": 14286.213414,
+  "box": [120.0, 70.0, 2.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

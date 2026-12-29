@@ -1,0 +1,41 @@
+{
+ "name": "l_060",
+ "tests": "One bend of 60 degrees, t = 2, r = 2, with a hole in each leg.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 142.932153,
+  "height": 60.0
+ },
+ "flat_area": 8497.389372,
+ "other_k": [
+  {"k_factor": 0.33, "width": 142.785545, "height": 60.0, "flat_area": 8488.592913},
+  {"k_factor": 0.5, "width": 143.141593, "height": 60.0, "flat_area": 8509.955743}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 130.932153, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 60.0, "inner_radius": 2.0, "direction": "up", "pieces": [[101.466077, 60.0, 101.466077, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [142.932153, 0.0]},
+  {"type": "line", "from": [142.932153, 0.0], "to": [142.932153, 60.0]},
+  {"type": "line", "from": [142.932153, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 17019.911486,
+  "box": [123.464102, 60.0, 37.641016],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

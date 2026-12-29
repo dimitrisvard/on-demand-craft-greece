@@ -1,0 +1,16 @@
+{
+ "name": "deep_drawn_box",
+ "tests": "Tray with rounded corners all around, as made by hollowing out a rounded block.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The corners are curved in two directions; they are drawn, not bent.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 29918.98387,
+  "box": [100.0, 70.0, 30.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

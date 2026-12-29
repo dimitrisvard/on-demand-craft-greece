@@ -1,0 +1,41 @@
+{
+ "name": "plate_disc",
+ "tests": "Round flange plate: the outline is one circle, without a straight edge.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 5.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 100,
+  "height": 100
+ },
+ "flat_area": 6366.437512,
+ "other_k": [
+  {"k_factor": 0.33, "width": 100.0, "height": 100.0, "flat_area": 6366.437512},
+  {"k_factor": 0.5, "width": 100.0, "height": 100.0, "flat_area": 6366.437512}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 7,
+ "holes": [
+  {"kind": "round", "x": 32.5, "y": 19.689111, "diameter": 7.0, "area": 38.48451},
+  {"kind": "round", "x": 67.5, "y": 19.689111, "diameter": 7.0, "area": 38.48451},
+  {"kind": "round", "x": 15.0, "y": 50.0, "diameter": 7.0, "area": 38.48451},
+  {"kind": "round", "x": 32.5, "y": 80.310889, "diameter": 7.0, "area": 38.48451},
+  {"kind": "round", "x": 50.0, "y": 50.0, "diameter": 40.0, "area": 1256.637061},
+  {"kind": "round", "x": 85.0, "y": 50.0, "diameter": 7.0, "area": 38.48451},
+  {"kind": "round", "x": 67.5, "y": 80.310889, "diameter": 7.0, "area": 38.48451}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "arc", "from": [100.0, 50.0], "to": [100.0, 50.0], "centre": [50.0, 50.0], "radius": 50.0, "sweep": 360.0}
+ ],
+ "solid": {
+  "volume": 31832.187562,
+  "box": [100.0, 100.0, 5.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -21,7 +21,7 @@ vi.mock('@/lib/agentDb', () => ({ agentDb: { from: query }, agentQueries: new Pr
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u', role: 'admin' }, isAdmin: () => true }) }));
 vi.mock('@/components/dashboard/PersistentDashboardLayout', () => ({ default: (p: { children: unknown }) => p.children }));
 vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: 'en', getLocalizedPath: (p: string) => p }) }));
-vi.mock('@/utils/awsS3Storage', () => ({ getSignedUrl: async (path: string) => `https://files.example/${path}?signed`, getStorageUrl: async (path: string) => path }));
+vi.mock('@/utils/awsS3Storage', () => ({ getSignedUrl: async (path: string) => `https://files.example/${path}?signed` }));
 vi.mock('@/utils/rfqFileStorage', () => ({ downloadAndSaveRfqFile: store.download, uploadRfqFile: async () => ({}), deleteRfqFile: async () => true, downloadAllRfqFiles: async () => 0, getRfqFiles: async () => db.tables.rfq_files ?? [] }));
 vi.mock('@/components/ThreeDViewerModal', () => ({ default: () => null }));
 vi.mock('@/components/shared/PartThumbnail3D', () => ({ default: () => null }));

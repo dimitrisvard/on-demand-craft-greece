@@ -1,0 +1,16 @@
+{
+ "name": "tray_sharp_low",
+ "tests": "Tray of 12 mm height in 2 mm sheet with sharp corners.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The bends have no radius. The height of the part is not the thickness of the sheet.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 23040.0,
+  "box": [100.0, 80.0, 12.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "name": "l_step_at_edge",
+ "tests": "L with a step milled along the end of the base: 15 mm of it are only half as thick.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "A strip of the part is thinner than the sheet.",
+ "other_answer": "A pattern of the full blank that names the milled step is right as well.",
+ "bare": {
+  "verdict": "flat",
+  "thickness": 4.0,
+  "k_factor": 0.4,
+  "blank": {"width": 148.796459, "height": 60.0},
+  "flat_area": 8849.247749,
+  "other_k": [
+   {"k_factor": 0.33, "width": 148.356636, "height": 60.0, "flat_area": 8822.858371},
+   {"k_factor": 0.5, "width": 149.424778, "height": 60.0, "flat_area": 8886.946861}
+  ],
+  "tolerance": 0.01,
+  "hole_count": 2,
+  "holes": [
+   {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+   {"kind": "round", "x": 136.796459, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+  ],
+  "bend_count": 1,
+  "bend_lines": 1,
+  "bends": [
+   {"angle": 90.0, "inner_radius": 4.0, "direction": "up", "pieces": [[104.39823, 60.0, 104.39823, 0.0]]}
+  ],
+  "outline": [
+   {"type": "line", "from": [0.0, 0.0], "to": [148.796459, 0.0]},
+   {"type": "line", "from": [148.796459, 0.0], "to": [148.796459, 60.0]},
+   {"type": "line", "from": [148.796459, 60.0], "to": [0.0, 60.0]},
+   {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+  ]
+ },
+ "solid": {
+  "volume": 33747.787445,
+  "box": [108.0, 60.0, 48.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "stud_on_plate",
+ "tests": "Plate with a round stud of 8 mm welded on.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Material stands on the sheet.",
+ "other_answer": "A pattern of the bare plate that names the stud is right as well. A hole at the stud is wrong.",
+ "thickness": 3,
+ "bare": {
+  "verdict": "flat",
+  "thickness": 3.0,
+  "k_factor": 0.4,
+  "blank": {"width": 80, "height": 50},
+  "flat_area": 3971.725666,
+  "other_k": [
+   {"k_factor": 0.33, "width": 80.0, "height": 50.0, "flat_area": 3971.725666},
+   {"k_factor": 0.5, "width": 80.0, "height": 50.0, "flat_area": 3971.725666}
+  ],
+  "tolerance": 0.01,
+  "hole_count": 1,
+  "holes": [
+   {"kind": "round", "x": 15.0, "y": 15.0, "diameter": 6.0, "area": 28.274334}
+  ],
+  "bend_count": 0,
+  "bend_lines": 0,
+  "bends": [],
+  "outline": [
+   {"type": "line", "from": [0.0, 0.0], "to": [80.0, 0.0]},
+   {"type": "line", "from": [80.0, 0.0], "to": [80.0, 50.0]},
+   {"type": "line", "from": [80.0, 50.0], "to": [0.0, 50.0]},
+   {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+  ]
+ },
+ "solid": {
+  "volume": 12920.486648,
+  "box": [80.0, 50.0, 23.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

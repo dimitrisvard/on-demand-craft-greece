@@ -1,0 +1,16 @@
+{
+ "name": "plate_standoffs",
+ "tests": "Plate of 1.5 mm with four threaded standoffs of 8 mm on it.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Material stands on the sheet. It is not a plate of 9.5 mm.",
+ "other_answer": "",
+ "thickness": 1.5,
+ "solid": {
+  "volume": 4902.881305,
+  "box": [60.0, 40.0, 9.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

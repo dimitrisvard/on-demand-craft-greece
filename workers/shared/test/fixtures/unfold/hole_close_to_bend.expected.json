@@ -1,0 +1,42 @@
+{
+ "name": "hole_close_to_bend",
+ "tests": "Holes that end 0.5 and 0.2 mm before the bend, and a slot that ends 1 mm before it.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 125.969026,
+  "height": 60
+ },
+ "flat_area": 7209.06193,
+ "other_k": [
+  {"k_factor": 0.33, "width": 125.749115, "height": 60.0, "flat_area": 7195.867241},
+  {"k_factor": 0.5, "width": 126.283185, "height": 60.0, "flat_area": 7227.911486}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 74.5, "y": 20.0, "diameter": 10.0, "area": 78.539816},
+  {"kind": "slot", "x": 60.0, "y": 45.0, "length": 38.0, "width": 6.0, "angle": 0.0, "area": 220.274334},
+  {"kind": "round", "x": 90.169026, "y": 20.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[82.984513, 60.0, 82.984513, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [125.969026, 0.0]},
+  {"type": "line", "from": [125.969026, 0.0], "to": [125.969026, 60.0]},
+  {"type": "line", "from": [125.969026, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 14455.822972,
+  "box": [85.0, 60.0, 45.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

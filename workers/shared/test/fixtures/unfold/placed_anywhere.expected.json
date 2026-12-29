@@ -1,0 +1,52 @@
+{
+ "name": "placed_anywhere",
+ "tests": "The part flange_on_flange turned by an odd angle around a slanted axis and moved 1.6 m away.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 124.08407,
+  "height": 87.340708
+ },
+ "flat_area": 6822.754403,
+ "other_k": [
+  {"k_factor": 0.33, "width": 123.919137, "height": 87.093307, "flat_area": 6809.14738},
+  {"k_factor": 0.5, "width": 124.31969, "height": 87.694137, "flat_area": 6842.193008}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 52.340708, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 109.08407, "y": 72.340708, "diameter": 5.0, "area": 19.634954}
+ ],
+ "bend_count": 3,
+ "bend_lines": 3,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[82.042035, 87.340708, 82.042035, 37.340708]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[119.08407, 35.298672, 94.08407, 35.298672]]},
+  {"angle": 45.0, "inner_radius": 1.0, "direction": "down", "pieces": [[114.08407, 12.628319, 99.08407, 12.628319]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 37.340708], "to": [94.08407, 37.340708]},
+  {"type": "line", "from": [94.08407, 37.340708], "to": [94.08407, 13.256637]},
+  {"type": "line", "from": [94.08407, 13.256637], "to": [99.08407, 13.256637]},
+  {"type": "line", "from": [99.08407, 13.256637], "to": [99.08407, 0.0]},
+  {"type": "line", "from": [99.08407, 0.0], "to": [114.08407, 0.0]},
+  {"type": "line", "from": [114.08407, 0.0], "to": [114.08407, 13.256637]},
+  {"type": "line", "from": [114.08407, 13.256637], "to": [119.08407, 13.256637]},
+  {"type": "line", "from": [119.08407, 13.256637], "to": [119.08407, 37.340708]},
+  {"type": "line", "from": [119.08407, 37.340708], "to": [124.08407, 37.340708]},
+  {"type": "line", "from": [124.08407, 37.340708], "to": [124.08407, 87.340708]},
+  {"type": "line", "from": [124.08407, 87.340708], "to": [15.0, 87.340708]},
+  {"type": "line", "from": [15.0, 87.340708], "to": [0.0, 72.340708]},
+  {"type": "line", "from": [0.0, 72.340708], "to": [0.0, 37.340708]}
+ ],
+ "solid": {
+  "volume": 10263.289511,
+  "box": [64.886739, 76.447049, 89.637032],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

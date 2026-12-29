@@ -1,0 +1,39 @@
+{
+ "name": "plate_countersunk_full_depth",
+ "tests": "Two countersinks as deep as the sheet: the hole is 6 mm on one side and 10 mm on the other.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 80,
+  "height": 40
+ },
+ "flat_area": 3143.451332,
+ "other_k": [
+  {"k_factor": 0.33, "width": 80.0, "height": 40.0, "flat_area": 3143.451332},
+  {"k_factor": 0.5, "width": 80.0, "height": 40.0, "flat_area": 3143.451332}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 20.0, "diameter": 6.0, "area": 28.274334},
+  {"kind": "round", "x": 60.0, "y": 20.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [80.0, 0.0]},
+  {"type": "line", "from": [80.0, 0.0], "to": [80.0, 40.0]},
+  {"type": "line", "from": [80.0, 40.0], "to": [0.0, 40.0]},
+  {"type": "line", "from": [0.0, 40.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 6194.74928,
+  "box": [80.0, 40.0, 2.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

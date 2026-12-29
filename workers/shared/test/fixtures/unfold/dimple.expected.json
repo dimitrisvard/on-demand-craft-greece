@@ -1,0 +1,16 @@
+{
+ "name": "dimple",
+ "tests": "Plate with a round dimple pressed into it.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The sheet is stretched; a dome cannot be laid flat.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 9898.487645,
+  "box": [80.0, 60.0, 8.892444],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

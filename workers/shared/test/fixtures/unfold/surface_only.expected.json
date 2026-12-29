@@ -1,0 +1,15 @@
+{
+ "name": "surface_only",
+ "tests": "File that holds a surface and no solid.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "No solid: the thickness is not known.",
+ "other_answer": "",
+ "solid": {
+  "volume": 0.0,
+  "box": [80.0, 50.0, 0.0],
+  "solids": 0,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

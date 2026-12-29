@@ -1,0 +1,42 @@
+{
+ "name": "l_chamfered_edges",
+ "tests": "Deburred L: a chamfer of 0.3 mm on every edge of the sheet, also along the bend and in the holes.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 3.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 146.597345,
+  "height": 60.0
+ },
+ "flat_area": 8717.300858,
+ "other_k": [
+  {"k_factor": 0.33, "width": 146.267477, "height": 60.0, "flat_area": 8697.508824},
+  {"k_factor": 0.5, "width": 147.068583, "height": 60.0, "flat_area": 8745.575192}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 134.597345, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[103.298672, 60.0, 103.298672, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [146.597345, 0.0]},
+  {"type": "line", "from": [146.597345, 0.0], "to": [146.597345, 60.0]},
+  {"type": "line", "from": [146.597345, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "note": "Full size of the blank. The skin faces are 0.3 mm smaller all around.",
+ "solid": {
+  "volume": 26195.453727,
+  "box": [106.0, 60.0, 46.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

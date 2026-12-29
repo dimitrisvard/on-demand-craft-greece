@@ -129,7 +129,7 @@ describe('HttpUnfoldBackend request', () => {
       ['flat_svg', 'svg', 'flat.svg'],
       ['flat_dxf', 'dxf', 'flat.dxf'],
     ] as const) {
-      const { fetcher, captured } = unfoldFetcher(() => new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'X-Part-Thickness': '1.5' } }));
+      const { fetcher, captured } = unfoldFetcher(() => new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'X-Part-Thickness': '1.5', 'X-Part-Valid': '1' } }));
       const out = await backend(fetcher).run(job({ job_type: jobType }, { drawing_size: 'A4', process: 'cnc' }), inputOf(bytes('bracket-sheet.step'), 'b.step'), AbortSignal.timeout(5000));
       expect((await formOf(captured[0])).get('output_format')).toBe(format);
       expect((await formOf(captured[0])).get('drawing_size')).toBe('A4');
@@ -172,6 +172,24 @@ describe('HttpUnfoldBackend answers', () => {
     expect(out.result.warnings).toEqual(['synthetic flat pattern']);
     expect(out.artefacts[0].name).toBe('flat.dxf');
     expect(new Uint8Array(out.artefacts[0].body)).toEqual(bytes('unfold-flat.dxf'));
+  });
+
+  // The container still runs the image from before the check: it answers 200 with a pattern and no X-Part-Valid.
+  it.each([['no X-Part-Valid', null], ['X-Part-Valid: 0', '0']])('an unchecked pattern (%s) gives no size, no thickness, no bends and no cut file', async (_name, valid) => {
+    const old = () => {
+      const r = okAnswer();
+      r.headers.delete('X-Part-Valid');
+      if (valid !== null) r.headers.set('X-Part-Valid', valid);
+      return r;
+    };
+    const out = await backend(unfoldFetcher(old).fetcher).run(job(), inputOf(bytes('bracket-sheet.step'), 'b.step'), AbortSignal.timeout(5000));
+    if (!out.ok) throw new Error(out.message);
+    expect(out.result).toMatchObject({ source: 'unfold-service', flat: null, bends: null, thickness_mm: null, flat_checked: false, warnings: ['flat_unchecked', 'synthetic flat pattern'] });
+    expect(out.artefacts).toEqual([]);
+    for (const job_type of ['drawing_pdf', 'flat_dxf', 'flat_svg'] as const) {
+      const drawn = await backend(unfoldFetcher(old).fetcher).run(job({ job_type }), inputOf(bytes('bracket-sheet.step'), 'b.step'), AbortSignal.timeout(5000));
+      expect(drawn).toMatchObject({ ok: false, code: 'unsupported', retryable: false, message: 'flat_unchecked' });
+    }
   });
 
   it('maps statuses: 4xx input errors and configuration errors are final, 408/429/5xx retryable', () => {
@@ -280,7 +298,7 @@ describe('InlineBackend', () => {
       outs.push(await inline.run(job({}, { process: 'sheet_metal' }), inputOf(dxf, 'part.dxf'), AbortSignal.timeout(5000)));
       outs.push(await inline.run(job({}, { process: 'cnc' }), inputOf(bytes('cube-10x20x30.stl'), 'cube.stl'), AbortSignal.timeout(5000)));
       outs.push(await inline.run(job({}, { process: 'cnc' }), inputOf(bytes('block-cnc.step'), 'block.step'), AbortSignal.timeout(5000)));
-      const { fetcher } = unfoldFetcher(() => new Response(dxf, { status: 200, headers: { 'content-type': 'application/dxf', 'X-Part-Thickness': '2' } }));
+      const { fetcher } = unfoldFetcher(() => new Response(dxf, { status: 200, headers: { 'content-type': 'application/dxf', 'X-Part-Thickness': '2', 'X-Part-Valid': '1' } }));
       outs.push(await backend(fetcher).run(job(), inputOf(bytes('bracket-sheet.step'), 'b.step'), AbortSignal.timeout(5000)));
     } finally {
       stop();

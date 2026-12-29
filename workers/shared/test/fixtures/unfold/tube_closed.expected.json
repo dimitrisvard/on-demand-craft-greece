@@ -1,0 +1,16 @@
+{
+ "name": "tube_closed",
+ "tests": "Closed round tube.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "A tube without a seam cannot be laid flat.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 15833.626974,
+  "box": [44.0, 44.0, 60.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

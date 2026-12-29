@@ -58,7 +58,7 @@ class ScriptedBackend implements CadBackend {
 }
 
 function okResult() {
-  return { v: 1 as const, kind: 'step' as const, source: 'unfold-service' as const, units: 'mm' as const, thickness_mm: 2, flat: { width_mm: 10, height_mm: 20, area_mm2: 200, cut_length_mm: 60, pierces: 0 }, bends: { count: 1, items: [] }, bbox_mm: null, volume_mm3: null, warnings: [], versions: {}, duration_ms: 1 };
+  return { v: 1 as const, kind: 'step' as const, source: 'unfold-service' as const, units: 'mm' as const, thickness_mm: 2, flat: { width_mm: 10, height_mm: 20, area_mm2: 200, cut_length_mm: 60, pierces: 0 }, bends: { count: 1, items: [] }, bbox_mm: null, volume_mm3: null, warnings: [], versions: {}, duration_ms: 1, flat_checked: true };
 }
 
 interface Setup {
@@ -173,6 +173,17 @@ describe('cad-jobs consumer', () => {
     const b = await s.row(second.body.job_id);
     expect(b).toMatchObject({ status: 'succeeded', backend: 'vps', result: a.result, output_r2_keys: a.output_r2_keys });
     expect(s.finals.map((f) => f.status)).toEqual(['succeeded', 'succeeded']);
+  });
+
+  it('does not reuse a flat pattern that was stored before the patterns were checked', async () => {
+    const s = await setup();
+    const { flat_checked: _checked, ...old } = okResult();
+    s.vps.outcomes = [{ ok: true, result: old, artefacts: [] }];
+    const first = msg(await s.enqueue());
+    await s.run(first);
+    const second = msg(await s.enqueue({ rfq_id: RFQ2 }));
+    await s.run(second);
+    expect(s.vps.runs).toEqual([first.body.job_id, second.body.job_id]);
   });
 
   it('a retryable failure goes back to queued and is retried; the last delivery makes it final once', async () => {

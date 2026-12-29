@@ -39,6 +39,8 @@ export interface CadResultV1 {
   warnings: string[];
   versions: Record<string, string>;
   duration_ms: number;
+  /** The unfold service checked this pattern itself (its header X-Part-Valid: 1). See isUncheckedUnfold in result.ts. */
+  flat_checked?: boolean;
 }
 
 export interface CadArtefact {

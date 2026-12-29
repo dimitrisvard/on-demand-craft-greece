@@ -22,7 +22,7 @@
 
 import { vatAmountOf, vatTreatment, type VatTreatment } from '../../../workers/shared/src/business/vat';
 import { docOfPart, isAddedPart, type QualityDoc } from '../../../workers/shared/src/business/quality-docs';
-import { isOwnFlatPattern } from '../../../workers/shared/src/business/request-facts';
+import { withoutOwnFlatPatterns } from '../../../workers/shared/src/business/request-facts';
 import { partsWithChoice, pricedChoice, quoteSums, requestedLines, roundMoney, surchargePartOf, type ChosenLine, type OfferLine, type QuoteChoice, type QuoteSpeed } from '../../../workers/shared/src/business/quote-options';
 
 export { euCountryCode, vatTreatment, type VatTreatment } from '../../../workers/shared/src/business/vat';
@@ -117,15 +117,10 @@ export function keptValues(part: unknown): Record<string, unknown> {
   return Object.fromEntries(['files', 'dimensions', 'language'].flatMap((k) => (ov[k] === undefined ? [] : [[k, ov[k]]])));
 }
 
-/**
- * The files of the request a customer sees: all of them, except a DXF our own nesting made from a STEP file (isOwnFlatPattern,
- * and not named by any part). That one is a working file, and older ones can be wrong.
- */
-export function customerFiles<T extends { file_name: string; file_type?: string | null }>(files: readonly T[], parts: readonly PortalPart[]): T[] {
-  const sent = new Set(parts.flatMap((p) => (Array.isArray(p.original_values?.files) ? (p.original_values.files as unknown[]) : [])));
-  const names = files.map((f) => f.file_name);
-  return files.filter((f) => sent.has(f.file_name) || !isOwnFlatPattern(f.file_name, f.file_type, names));
-}
+/** The files of the request a customer sees: all of them but the working files of our own nesting (withoutOwnFlatPatterns).
+ *  The rows need their part_id: a name the part gives clears a DXF of that part only. */
+export const customerFiles = <T extends { file_name: string; file_type?: string | null; source?: string | null; part_id?: string | null; file_path?: string | null }>(files: readonly T[], parts: readonly PortalPart[]): T[] =>
+  withoutOwnFlatPatterns(files, parts);
 
 /** The parts of a request (parts_details may arrive as JSON text). */
 export function partsOf(rfq: Pick<PortalRfq, 'parts_details'>): PortalPart[] {

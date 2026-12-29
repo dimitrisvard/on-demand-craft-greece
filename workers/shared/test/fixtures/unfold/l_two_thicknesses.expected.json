@@ -1,0 +1,15 @@
+{
+ "name": "l_two_thicknesses",
+ "tests": "L with a 3 mm base and a 2 mm flange.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The legs have different thicknesses.",
+ "other_answer": "",
+ "solid": {
+  "volume": 22285.486678,
+  "box": [100.0, 60.0, 40.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

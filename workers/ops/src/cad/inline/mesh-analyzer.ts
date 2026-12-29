@@ -7,6 +7,7 @@
  * - 2D projections for orthographic views
  */
 
+import type { Segment } from "../../../../shared/src/unfold";
 import type { Triangle, Vec3 } from "./stl-parser";
 
 // ── Vector math helpers ─────────────────────────────────────────────────────
@@ -72,12 +73,17 @@ export interface BendDetail {
   length_mm: number;
   k_factor: number;
   bend_allowance_mm: number;
-  bend_deduction_mm: number;
+  /** Null at 180 degrees and more, where the outer edges do not meet. */
+  bend_deduction_mm: number | null;
   bend_line_on_flat?: {
-    start: number[];
-    end: number[];
+    start: readonly number[];
+    end: readonly number[];
   };
+  /** The bend line without the stretches where a cut-out interrupts it (patterns of the browser). */
+  bend_lines_on_flat?: Array<{ start: readonly number[]; end: readonly number[] }>;
   distance_from_left_edge_mm: number;
+  /** Of a bend that runs along the blank; 0 for all others. */
+  distance_from_bottom_edge_mm?: number;
 }
 
 /** Unfold data from FreeCAD service */
@@ -92,7 +98,15 @@ export interface UnfoldData {
     /** True blank area (outer − holes) in mm², when the service provides it. */
     area_mm2?: number;
     outline_edges?: Array<{ start: number[]; end: number[] }>;
+    /** Outline and cut-outs with their arcs and circles, from the lower left corner of the blank (patterns of the browser). */
+    contours?: Segment[][];
+    /** Countersinks, recesses and other work that is not a cut. */
+    marks?: Segment[][];
   };
+  /** The K-factor behind the size of the blank; none for a part without bends. */
+  k_factor?: number;
+  /** Remarks on the pattern, printed on the drawing. */
+  warnings?: string[];
   bends?: BendDetail[];
   linear_dimensions?: Array<{
     label: string;
@@ -119,14 +133,18 @@ export interface MeshAnalysis {
   featureEdges: Array<{ start: Vec3; end: Vec3 }>;
   bendLines: BendLine[];
 
-  // Projected views (2D edges)
-  topView: Edge2D[]; // looking down Y axis
-  frontView: Edge2D[]; // looking down Z axis
-  rightView: Edge2D[]; // looking down X axis
+  /** The axis that points up. A mesh has Y up (the default), a STEP file Z. */
+  up?: "z";
+
+  // Projected views (2D edges), x to the right and y up as on the paper
+  topView: Edge2D[]; // from above
+  frontView: Edge2D[]; // from the front
+  rightView: Edge2D[]; // from the right
   isoView: Edge2D[]; // isometric projection
 }
 
 // ── Projection functions ────────────────────────────────────────────────────
+// On the paper x runs to the right and y up: with y down the views would show the mirror image of the part.
 
 /** Project 3D point to 2D for top view (XZ plane, looking down -Y) */
 function projectTop(v: Vec3, center: Vec3): { x: number; y: number } {
@@ -135,12 +153,12 @@ function projectTop(v: Vec3, center: Vec3): { x: number; y: number } {
 
 /** Project 3D point to 2D for front view (XY plane, looking down -Z) */
 function projectFront(v: Vec3, center: Vec3): { x: number; y: number } {
-  return { x: v.x - center.x, y: -(v.y - center.y) };
+  return { x: v.x - center.x, y: v.y - center.y };
 }
 
 /** Project 3D point to 2D for right view (ZY plane, looking down -X) */
 function projectRight(v: Vec3, center: Vec3): { x: number; y: number } {
-  return { x: v.z - center.z, y: -(v.y - center.y) };
+  return { x: center.z - v.z, y: v.y - center.y };
 }
 
 /** Standard isometric projection */
@@ -153,7 +171,7 @@ function projectIso(v: Vec3, center: Vec3): { x: number; y: number } {
   const sin30 = Math.sin(Math.PI / 6);
   return {
     x: (dx - dz) * cos30,
-    y: -dy + (dx + dz) * sin30,
+    y: dy - (dx + dz) * sin30,
   };
 }
 

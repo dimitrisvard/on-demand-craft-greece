@@ -27,6 +27,8 @@ import { isDecisionBodyDashboard, isDecisionBodyRelay, type AgentAction, type Ag
 import { jsonResponse } from '../../../shared/src/http/json';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { DECIDE_STATUS, decide, type DecideInput } from '../agents/decision';
+import { isUncheckedUnfold } from '../cad/result';
+import type { CadResultV1 } from '../cad/types';
 import { LOG_PREFIX, type OpsEnv, type OpsHono } from '../env';
 import { makePorts, type Ports } from '../ports/index';
 import { handleCalls, handleChatQuestions, handleContacts, handleDirectories, handleFlag, handleFlags, handleStaffFile, handleStart, handleStatus } from './agent-admin';
@@ -136,7 +138,9 @@ async function belongsToPartnerOrder(ports: Ports, key: string): Promise<boolean
     const orders = await ports.db.select('orders', { columns: 'id,partner_id', filters: [['id', 'eq', match[2]]], limit: 1 });
     return orders.length === 1 && orders[0].partner_id !== null && orders[0].partner_id !== undefined;
   }
-  const jobs = await ports.db.select<{ rfq_id: string | null }>('cad_jobs', { columns: 'rfq_id', filters: [['id', 'eq', match[3]]], limit: 1 });
+  const jobs = await ports.db.select<{ rfq_id: string | null; result: CadResultV1 | null }>('cad_jobs', { columns: 'rfq_id,result', filters: [['id', 'eq', match[3]]], limit: 1 });
+  // A link sent before the patterns were checked must not hand out a wrong cut file any more (cad/result.ts).
+  if (isUncheckedUnfold(jobs[0]?.result)) return false;
   const rfqId = jobs[0]?.rfq_id;
   if (!rfqId) return false;
   const orders = await ports.db.select('orders', { columns: 'id,partner_id', filters: [['rfq_id', 'eq', rfqId]], limit: 20 });

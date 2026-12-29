@@ -1,0 +1,40 @@
+{
+ "name": "hem_gap_as_wide_as_sheet",
+ "tests": "Hem whose gap is exactly as wide as the sheet is thick: the two faces across the gap must not be taken for a sheet.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 99.654867,
+  "height": 50.0
+ },
+ "flat_area": 4932.477856,
+ "other_k": [
+  {"k_factor": 0.33, "width": 99.215044, "height": 50.0, "flat_area": 4910.486708},
+  {"k_factor": 0.5, "width": 100.283185, "height": 50.0, "flat_area": 4963.893783}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 180.0, "inner_radius": 1.0, "direction": "up", "pieces": [[82.827433, 50.0, 82.827433, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [99.654867, 0.0]},
+  {"type": "line", "from": [99.654867, 0.0], "to": [99.654867, 50.0]},
+  {"type": "line", "from": [99.654867, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 9927.787566,
+  "box": [83.0, 50.0, 6.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

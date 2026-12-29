@@ -1,0 +1,48 @@
+{
+ "name": "plate_holes_slots",
+ "tests": "Flat plate with rounded corners, four round holes, a straight and a turned slot and a square window.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 3.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 120,
+  "height": 80
+ },
+ "flat_area": 8749.424778,
+ "other_k": [
+  {"k_factor": 0.33, "width": 120.0, "height": 80.0, "flat_area": 8749.424778},
+  {"k_factor": 0.5, "width": 120.0, "height": 80.0, "flat_area": 8749.424778}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 7,
+ "holes": [
+  {"kind": "round", "x": 15.0, "y": 15.0, "diameter": 6.0, "area": 28.274334},
+  {"kind": "slot", "x": 60.0, "y": 20.0, "length": 40.0, "width": 8.0, "angle": 0.0, "area": 306.265482},
+  {"kind": "round", "x": 105.0, "y": 15.0, "diameter": 6.0, "area": 28.274334},
+  {"kind": "slot", "x": 35.0, "y": 50.0, "length": 24.0, "width": 6.0, "angle": 30.0, "area": 136.274334},
+  {"kind": "round", "x": 15.0, "y": 65.0, "diameter": 6.0, "area": 28.274334},
+  {"kind": "contour", "x": 85.0, "y": 50.0, "box": [20.0, 12.0], "area": 240.0, "path": [{"type": "line", "from": [95.0, 44.0], "to": [75.0, 44.0]}, {"type": "line", "from": [75.0, 44.0], "to": [75.0, 56.0]}, {"type": "line", "from": [75.0, 56.0], "to": [95.0, 56.0]}, {"type": "line", "from": [95.0, 56.0], "to": [95.0, 44.0]}]},
+  {"kind": "round", "x": 105.0, "y": 65.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [8.0, 0.0], "to": [112.0, 0.0]},
+  {"type": "arc", "from": [112.0, 0.0], "to": [120.0, 8.0], "centre": [112.0, 8.0], "radius": 8.0, "sweep": 90.0},
+  {"type": "line", "from": [120.0, 8.0], "to": [120.0, 72.0]},
+  {"type": "arc", "from": [120.0, 72.0], "to": [112.0, 80.0], "centre": [112.0, 72.0], "radius": 8.0, "sweep": 90.0},
+  {"type": "line", "from": [112.0, 80.0], "to": [8.0, 80.0]},
+  {"type": "arc", "from": [8.0, 80.0], "to": [0.0, 72.0], "centre": [8.0, 72.0], "radius": 8.0, "sweep": 90.0},
+  {"type": "line", "from": [0.0, 72.0], "to": [0.0, 8.0]},
+  {"type": "arc", "from": [0.0, 8.0], "to": [8.0, 0.0], "centre": [8.0, 8.0], "radius": 8.0, "sweep": 90.0}
+ ],
+ "solid": {
+  "volume": 26248.274334,
+  "box": [120.0, 80.0, 3.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

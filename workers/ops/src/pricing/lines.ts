@@ -7,7 +7,8 @@
 //   - Files: the part's rfq_files rows; when the RFQ has exactly one part, files without a part also belong to it.
 //   - Geometry: the first succeeded analyse job of the part's files whose result fits the process (a flat pattern for
 //     sheet metal, a bounding box and volume for CNC); otherwise the reason it is missing: 'cad_pending' (a job is not
-//     final yet), 'inline_too_large' (the file is above its inline cap), 'cad_failed' or 'geometry_missing' (no file
+//     final yet), 'flat_unchecked' (the unfold service drew a pattern that nobody checked, cad/result.ts: no price comes
+//     from it), 'inline_too_large' (the file is above its inline cap), 'cad_failed' or 'geometry_missing' (no file
 //     stored in R2: files only in the legacy store are never fetched).
 //   - Process: the part's own process (web form values such as 'sheet-metal', 'laser-cutting', 'cnc-machining';
 //     intake values 'sheet_metal', 'cnc'); 'mixed' or unknown is decided by the geometry (flat pattern -> sheet metal,
@@ -18,6 +19,7 @@
 import { britishMetal } from '../../../shared/src/business/part-text';
 import { isAddedPart } from '../../../shared/src/business/quality-docs';
 import { SURCHARGE_SOURCE } from '../../../shared/src/business/quote-options';
+import { FLAT_UNCHECKED, isUncheckedUnfold, withoutUncheckedFlat } from '../cad/result';
 import { cadKindOf, isFinalCadStatus, type CadResultV1 } from '../cad/types';
 import { recogniseMaterial } from './materials';
 import type { LineInput, LineProcess, QuoteProcess } from './types';
@@ -149,7 +151,7 @@ export function analysableFiles(files: readonly FileRow[]): FileRow[] {
 export function buildLines(o: { parts: readonly PartRow[]; files: readonly FileRow[]; jobs: readonly JobRow[]; quoteProcess?: QuoteProcess | null }): LineInput[] {
   const parts = o.parts.filter((p) => !isAddedPart(p));
   const byPart = filesByPart(parts, o.files);
-  const analyse = o.jobs.filter((j) => j.job_type === 'analyse');
+  const analyse = o.jobs.filter((j) => j.job_type === 'analyse').map((j) => ({ ...j, result: withoutUncheckedFlat(j.result) }));
   return parts.map((p, i) => {
     const partFiles = byPart.get(String(p.id ?? '')) ?? [];
     const fileIds = new Set(partFiles.map((f) => f.id));
@@ -158,7 +160,7 @@ export function buildLines(o: { parts: readonly PartRow[]; files: readonly FileR
     if (process === null && (o.quoteProcess === 'sheet_metal' || o.quoteProcess === 'cnc')) process = o.quoteProcess;
     const succeeded = jobs.filter((j) => j.status === 'succeeded' && j.result);
     let job = succeeded.find((j) => fitsProcess(j.result, process)) ?? null;
-    if (!job && process === null) job = succeeded[0] ?? null;
+    if (!job && process === null) job = succeeded.find((j) => !isUncheckedUnfold(j.result)) ?? null;
     const geometry = job?.result ?? null;
     if (process === null) {
       if (geometry?.flat) process = 'sheet_metal';
@@ -168,6 +170,7 @@ export function buildLines(o: { parts: readonly PartRow[]; files: readonly FileR
     let geometry_problem: string | null = null;
     if (!geometry) {
       if (jobs.some((j) => !isFinalCadStatus(j.status))) geometry_problem = 'cad_pending';
+      else if (jobs.some((j) => isUncheckedUnfold(j.result))) geometry_problem = FLAT_UNCHECKED;
       else if (jobs.some((j) => /inline_too_large/.test(j.error ?? ''))) geometry_problem = 'inline_too_large';
       else if (jobs.length > 0) geometry_problem = 'cad_failed';
       else geometry_problem = 'geometry_missing';

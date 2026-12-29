@@ -2,12 +2,13 @@
 // form and intake shapes, files per part, geometry choice and the reason geometry is missing; the embedded text.
 import { describe, expect, it } from 'vitest';
 import type { CadResultV1 } from '../../src/cad/types';
+import { priceLine } from '../../src/pricing/calc';
 import { analysableFiles, buildLines, lineEmbeddingText, partProcess, type FileRow, type JobRow, type PartRow } from '../../src/pricing/lines';
 
 const flat: CadResultV1 = {
   v: 1, kind: 'step', source: 'unfold-service', units: 'mm', thickness_mm: 2,
   flat: { width_mm: 200, height_mm: 100, area_mm2: 18000, cut_length_mm: 700, pierces: 2 },
-  bends: { count: 2, items: [] }, bbox_mm: null, volume_mm3: null, warnings: [], versions: {}, duration_ms: 1,
+  bends: { count: 2, items: [] }, bbox_mm: null, volume_mm3: null, warnings: [], versions: {}, duration_ms: 1, flat_checked: true,
 };
 const solid: CadResultV1 = { ...flat, source: 'inline-ts', thickness_mm: null, flat: null, bends: null, bbox_mm: { x: 50, y: 40, z: 20 }, volume_mm3: 30000 };
 
@@ -51,6 +52,19 @@ describe('buildLines', () => {
     expect(buildLines({ parts, files: [file('f1', 'p1', 'a.stl')], jobs: [job('j1', 'f1', 'failed', null, 'too_large: inline_too_large')] })[0].geometry_problem).toBe('inline_too_large');
     expect(buildLines({ parts, files: [file('f1', 'p1', 'a.step')], jobs: [job('j1', 'f1', 'timed_out', null, 'timeout: x')] })[0].geometry_problem).toBe('cad_failed');
     expect(buildLines({ parts, files: [file('f1', 'p1', 'a.step', false)], jobs: [] })[0].geometry_problem).toBe('geometry_missing');
+  });
+
+  it('an unchecked pattern of the unfold service is no geometry, also when it was stored before the check', () => {
+    const { flat_checked: _checked, ...old } = flat;
+    const [l] = buildLines({ parts: [webPart('p1')], files: [file('f1', 'p1', 'a.step')], jobs: [job('j1', 'f1', 'succeeded', old)] });
+    expect(l).toMatchObject({ process: 'sheet_metal', geometry: null, geometry_problem: 'flat_unchecked', cad_job_id: null, thickness_mm: 3 });
+    // a part without a process says so too
+    const [open] = buildLines({ parts: [webPart('p1', { process: 'unknown' })], files: [file('f1', 'p1', 'a.step')], jobs: [job('j1', 'f1', 'succeeded', old)] });
+    expect(open).toMatchObject({ process: 'other', geometry: null, geometry_problem: 'flat_unchecked' });
+    expect(priceLine(open, [], []).manual_reasons).toEqual(['process_not_priced', 'flat_unchecked']);
+    // the customer's own DXF of the same part still counts
+    const own = { ...solid, kind: 'dxf' as const, flat: flat.flat, bbox_mm: null, volume_mm3: null };
+    expect(buildLines({ parts: [webPart('p1')], files: [file('f1', 'p1', 'a.step'), file('f2', 'p1', 'a.dxf')], jobs: [job('j1', 'f1', 'succeeded', old), job('j2', 'f2', 'succeeded', own)] })[0]).toMatchObject({ geometry_problem: null, cad_job_id: 'j2' });
   });
 
   it('chooses the result that fits the process; mixed or unknown is decided by the geometry', () => {

@@ -1,0 +1,45 @@
+{
+ "name": "notch_in_bend_end",
+ "tests": "Notch of 7 mm in the end of a wide bend: the outline runs into the bend and back.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 156.9646,
+  "height": 60
+ },
+ "flat_area": 9286.557447,
+ "other_k": [
+  {"k_factor": 0.33, "width": 156.744689, "height": 60.0, "flat_area": 9274.046927},
+  {"k_factor": 0.5, "width": 157.27876, "height": 60.0, "flat_area": 9304.429618}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 144.9646, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 10.0, "direction": "up", "pieces": [[108.4823, 53.0, 108.4823, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [156.9646, 0.0]},
+  {"type": "line", "from": [156.9646, 0.0], "to": [156.9646, 60.0]},
+  {"type": "line", "from": [156.9646, 60.0], "to": [112.252211, 60.0]},
+  {"type": "line", "from": [112.252211, 60.0], "to": [112.252211, 53.0]},
+  {"type": "line", "from": [112.252211, 53.0], "to": [104.712389, 53.0]},
+  {"type": "line", "from": [104.712389, 53.0], "to": [104.712389, 60.0]},
+  {"type": "line", "from": [104.712389, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 18608.859237,
+  "box": [112.0, 60.0, 52.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

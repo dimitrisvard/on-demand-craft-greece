@@ -1,0 +1,40 @@
+{
+ "name": "hem_closed",
+ "tests": "Closed hem: 180 degrees, the edge lies 0.2 mm above the base.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 91.570796,
+  "height": 50.0
+ },
+ "flat_area": 4528.274334,
+ "other_k": [
+  {"k_factor": 0.33, "width": 91.350885, "height": 50.0, "flat_area": 4517.27876},
+  {"k_factor": 0.5, "width": 91.884956, "height": 50.0, "flat_area": 4543.982297}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 180.0, "inner_radius": 0.1, "direction": "up", "pieces": [[80.785398, 50.0, 80.785398, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [91.570796, 0.0]},
+  {"type": "line", "from": [91.570796, 0.0], "to": [91.570796, 50.0]},
+  {"type": "line", "from": [91.570796, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 4543.982297,
+  "box": [81.1, 50.0, 2.2],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

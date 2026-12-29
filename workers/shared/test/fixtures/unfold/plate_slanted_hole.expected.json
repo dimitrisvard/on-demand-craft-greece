@@ -1,0 +1,16 @@
+{
+ "name": "plate_slanted_hole",
+ "tests": "Plate with a hole drilled at 30 degrees to the sheet: no straight cut makes it.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "A hole is not square to the sheet.",
+ "other_answer": "A pattern that leaves the slanted hole out or shows it as extra work, and names it, is usable. A 10 mm circle or one of the two ellipses as a cut-out is wrong.",
+ "thickness": 6,
+ "solid": {
+  "volume": 23154.267296,
+  "box": [80.0, 50.0, 6.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

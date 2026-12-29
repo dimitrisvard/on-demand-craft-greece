@@ -1,0 +1,41 @@
+{
+ "name": "u_gap_as_wide_as_sheet",
+ "tests": "Narrow U: 2 mm of air between two legs of 2 mm, with 1 mm of flat between its two bends.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 75.08407,
+  "height": 50
+ },
+ "flat_area": 3725.929189,
+ "other_k": [
+  {"k_factor": 0.33, "width": 74.644247, "height": 50.0, "flat_area": 3703.93804},
+  {"k_factor": 0.5, "width": 75.712389, "height": 50.0, "flat_area": 3757.345115}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 12.0, "y": 15.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 2,
+ "bend_lines": 2,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 0.5, "direction": "up", "pieces": [[41.021018, 50.0, 41.021018, 0.0]]},
+  {"angle": 90.0, "inner_radius": 0.5, "direction": "up", "pieces": [[44.063053, 50.0, 44.063053, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [75.08407, 0.0]},
+  {"type": "line", "from": [75.08407, 0.0], "to": [75.08407, 50.0]},
+  {"type": "line", "from": [75.08407, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 7514.69023,
+  "box": [42.5, 50.0, 6.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -9,9 +9,12 @@
 //     existing final row is reused as it is).
 //   - The consumer claims a job with a conditional update (status 'queued' -> 'dispatched'), so two deliveries of one
 //     message never both run it.
+//   - A stored flat pattern that was never checked (cad/result.ts) is not reused for another request, and cadJobsOf
+//     hands it out without its flat.
 //   - Status values are the CHECK list of the migration (cad_jobs_status_check).
 
 import { cadJobKey } from '../../agents/ids';
+import { isUncheckedUnfold, withoutUncheckedFlat } from '../../cad/result';
 import type { BackendName, CadJobStatus, CadResultV1 } from '../../cad/types';
 import { JOB_DEADLINE_S } from '../../cad/types';
 import type { OpsEnv } from '../../env';
@@ -63,7 +66,7 @@ export async function findReusable(db: Db, idempotencyKey: string, excludeId: st
     order: [{ column: 'finished_at', ascending: false }],
     limit: 5,
   });
-  return rows.find((r) => r.id !== excludeId && r.result !== null) ?? null;
+  return rows.find((r) => r.id !== excludeId && r.result !== null && !isUncheckedUnfold(r.result)) ?? null;
 }
 
 export async function patchCadJob(db: Db, id: string, patch: CadJobPatch): Promise<void> {
@@ -89,7 +92,8 @@ export async function cadJobsOf(db: Db, o: { rfq_id?: string; ids?: string[] }):
     filters.push(['id', 'in', o.ids]);
   }
   if (filters.length === 0) throw new Error('cadJobsOf needs rfq_id or ids');
-  return db.select<CadJobRow & Record<string, unknown>>('cad_jobs', { filters, order: [{ column: 'created_at', ascending: true }] });
+  const rows = await db.select<CadJobRow & Record<string, unknown>>('cad_jobs', { filters, order: [{ column: 'created_at', ascending: true }] });
+  return rows.map((r) => ({ ...r, result: withoutUncheckedFlat(r.result) }));
 }
 
 export interface NewCadJob {

@@ -1,0 +1,16 @@
+{
+ "name": "t_profile",
+ "tests": "L with a third leg that carries on straight: three sheets meet in one line.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Three sheets meet; one sheet cannot be bent like that.",
+ "other_answer": "",
+ "thickness": 3,
+ "solid": {
+  "volume": 32289.025387,
+  "box": [136.0, 60.0, 46.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

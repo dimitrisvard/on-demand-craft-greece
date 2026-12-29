@@ -1,0 +1,47 @@
+{
+ "name": "flanges_three_sides",
+ "tests": "Flanges on three sides, 90 degrees up, 60 degrees up and 90 degrees down.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 156.938052,
+  "height": 93.979351
+ },
+ "flat_area": 12395.884871,
+ "other_k": [
+  {"k_factor": 0.33, "width": 156.498229, "height": 93.832743, "flat_area": 12356.300804},
+  {"k_factor": 0.5, "width": 157.566371, "height": 94.18879, "flat_area": 12452.433539}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 70.969026, "y": 20.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 60.969026, "y": 81.979351, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 3,
+ "bend_lines": 3,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[133.953539, 60.0, 133.953539, 0.0]]},
+  {"angle": 60.0, "inner_radius": 3.0, "direction": "up", "pieces": [[40.969026, 61.989675, 130.969026, 61.989675]]},
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "down", "pieces": [[37.984513, 0.0, 37.984513, 60.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [156.938052, 0.0], "to": [156.938052, 60.0]},
+  {"type": "line", "from": [156.938052, 60.0], "to": [130.969026, 60.0]},
+  {"type": "line", "from": [130.969026, 60.0], "to": [130.969026, 93.979351]},
+  {"type": "line", "from": [130.969026, 93.979351], "to": [40.969026, 93.979351]},
+  {"type": "line", "from": [40.969026, 93.979351], "to": [40.969026, 60.0]},
+  {"type": "line", "from": [40.969026, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]},
+  {"type": "line", "from": [0.0, 0.0], "to": [156.938052, 0.0]}
+ ],
+ "solid": {
+  "volume": 24904.867078,
+  "box": [100.0, 79.330127, 67.480762],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "rolled_with_flats",
+ "tests": "Sheet rolled with r = 30 t between two flats.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 169.587014,
+  "height": 70
+ },
+ "flat_area": 11742.285674,
+ "other_k": [
+  {"k_factor": 0.33, "width": 169.403754, "height": 70.0, "flat_area": 11729.457504},
+  {"k_factor": 0.5, "width": 169.848813, "height": 70.0, "flat_area": 11760.611631}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 15.0, "y": 20.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 154.587014, "y": 50.0, "diameter": 10.0, "area": 78.539816}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 75.0, "inner_radius": 60.0, "direction": "up", "pieces": [[89.793507, 70.0, 89.793507, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [169.587014, 0.0]},
+  {"type": "line", "from": [169.587014, 0.0], "to": [169.587014, 70.0]},
+  {"type": "line", "from": [169.587014, 70.0], "to": [0.0, 70.0]},
+  {"type": "line", "from": [0.0, 70.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 23521.223261,
+  "box": [120.240163, 70.0, 85.10789],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "name": "frame_closed_low",
+ "tests": "Closed frame of 20 mm height in 2 mm sheet with proper bends.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The sheet is closed all round. It is not a plate of 20 mm with a window.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 23473.982237,
+  "box": [200.0, 100.0, 20.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

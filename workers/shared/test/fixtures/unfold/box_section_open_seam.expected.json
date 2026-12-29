@@ -1,0 +1,41 @@
+{
+ "name": "box_section_open_seam",
+ "tests": "Rectangular tube bent from one sheet with an open seam of 4 mm.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 159.876104,
+  "height": 60
+ },
+ "flat_area": 9592.56625,
+ "other_k": [
+  {"k_factor": 0.33, "width": 158.996458, "height": 60.0, "flat_area": 9539.787493},
+  {"k_factor": 0.5, "width": 161.132741, "height": 60.0, "flat_area": 9667.964474}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 0,
+ "holes": [],
+ "bend_count": 4,
+ "bend_lines": 4,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[20.984513, 60.0, 20.984513, 0.0]]},
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[56.953539, 60.0, 56.953539, 0.0]]},
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[102.922565, 60.0, 102.922565, 0.0]]},
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[138.891591, 60.0, 138.891591, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [159.876104, 0.0]},
+  {"type": "line", "from": [159.876104, 0.0], "to": [159.876104, 60.0]},
+  {"type": "line", "from": [159.876104, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 19335.928947,
+  "box": [50.0, 60.0, 40.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

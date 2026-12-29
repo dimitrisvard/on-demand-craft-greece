@@ -1,0 +1,43 @@
+{
+ "name": "hole_in_bend",
+ "tests": "Hole of 8 mm in the middle of the bend, cut into the flat sheet before bending (walls square to the sheet).",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 156.9646,
+  "height": 60
+ },
+ "flat_area": 9289.070721,
+ "other_k": [
+  {"k_factor": 0.33, "width": 156.744689, "height": 60.0, "flat_area": 9276.527621},
+  {"k_factor": 0.5, "width": 157.27876, "height": 60.0, "flat_area": 9306.989435}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 108.4823, "y": 38.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 144.9646, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 10.0, "direction": "up", "pieces": [[108.4823, 60.0, 108.4823, 42.0], [108.4823, 34.0, 108.4823, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [156.9646, 0.0]},
+  {"type": "line", "from": [156.9646, 0.0], "to": [156.9646, 60.0]},
+  {"type": "line", "from": [156.9646, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "note": "Round in the flat for K = 0.4; an ellipse on the folded part.",
+ "solid": {
+  "volume": 18613.97887,
+  "box": [112.0, 60.0, 52.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

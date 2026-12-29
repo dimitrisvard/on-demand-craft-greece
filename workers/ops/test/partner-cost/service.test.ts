@@ -98,6 +98,55 @@ describe('what staff can ask', () => {
     expect(s.mails.el.text).toContain('RFQ-TEST-1');
     expect(await loadState(env, ports, id(99))).toBeNull();
   });
+
+  // The dashboard's nesting once stored the pattern of the old service next to the STEP file, and the service drew a flat
+  // pattern without checking it. A partner cuts from what he gets, so neither may reach him.
+  it('never offers a flat pattern that nobody checked', async () => {
+    const job = id(20);
+    await db.insert('rfq_files', [
+      { id: id(9), rfq_id: RFQ, file_name: 'all.dxf', file_path: 'a/all.dxf', file_type: 'application/dxf', file_size: 3, part_id: P2 },
+      { id: id(10), rfq_id: RFQ, file_name: 'theirs.dxf', file_path: 'a/theirs.dxf', file_type: 'application/dxf', file_size: 3, part_id: P2 },
+    ]);
+    await db.insert('cad_jobs', { id: job, rfq_id: RFQ, rfq_file_id: id(10), tenant_id: TENANT, idempotency_key: `${'a'.repeat(64)}:analyse:${'b'.repeat(64)}`, job_type: 'analyse', status: 'succeeded', input_r2_key: `rfq/${RFQ}/x`, input_sha256: 'a'.repeat(64), params: {}, output_r2_keys: [`cad/${job}/output/flat.dxf`], result: { v: 1, source: 'unfold-service', flat: { width_mm: 1, height_mm: 1 } } });
+    for (const key of ['rfq/a/all.dxf', 'rfq/a/theirs.dxf', `cad/${job}/output/flat.dxf`]) await test.bucket.put(key, 'dxf');
+    const offered = async () => (await state()).lines[1].files.map((f) => f.label);
+    expect(await offered()).toEqual(['theirs.dxf']);
+    await db.update('cad_jobs', { result: { v: 1, source: 'unfold-service', flat_checked: true, flat: { width_mm: 1, height_mm: 1 } } }, { filters: [['id', 'eq', job]] });
+    expect(await offered()).toEqual(['theirs.dxf', 'Our flat pattern of theirs.dxf']);
+
+    // An open link keeps the files as they were when it was sent.
+    const s = await state();
+    expect(await ask(env, ports, bodyFrom(s, { lines: bodyFrom(s).lines.slice(1), files: [] }), null)).toMatchObject({ ok: true });
+    const status = async () => [(await page('/file/1')).status, (await page('/file/2')).status];
+    expect(await status()).toEqual([200, 200]);
+    await db.update('cad_jobs', { result: { v: 1, source: 'unfold-service', flat: { width_mm: 1, height_mm: 1 } } }, { filters: [['id', 'eq', job]] });
+    expect(await status()).toEqual([200, 404]);
+    sqlite.exec('DELETE FROM cad_jobs');
+    expect(await status()).toEqual([200, 404]);
+  });
+
+  // The quote form makes one part per dropped file: bracket.step is part 1, bracket.dxf part 2. The nesting found no DXF at part 1.
+  it('nor one that has the name of a DXF the customer sent for another part', async () => {
+    const [{ parts_details }] = sqlite.rows(`SELECT parts_details FROM rfqs WHERE id = '${RFQ}'`);
+    const files: Record<string, string[]> = { [P1]: ['bracket.step'], [P2]: ['bracket.dxf'] };
+    const parts = (JSON.parse(String(parts_details)) as Array<{ id: string; original_values: object }>).map((p) => ({ ...p, original_values: { ...p.original_values, files: files[p.id] } }));
+    await db.update('rfqs', { parts_details: parts }, { filters: [['id', 'eq', RFQ]] });
+    const row = (n: number, part_id: string, path: string) => ({ id: id(n), rfq_id: RFQ, file_name: path.slice(2), file_path: `${part_id}/${path}`, file_type: 'application/dxf', file_size: 3, part_id });
+    await db.insert('rfq_files', [{ ...row(9, P1, 'a/bracket.step'), file_type: '' }, row(10, P1, 'a/bracket.dxf'), row(13, P2, 'b/bracket.dxf')]);
+    for (const [part, path] of [[P1, 'a/bracket.step'], [P1, 'a/bracket.dxf'], [P2, 'b/bracket.dxf']]) await test.bucket.put(`rfq/${part}/${path}`, 'x');
+    expect((await state()).lines.map((l) => l.files.map((f) => f.label))).toEqual([['Muster_Bracket.pdf', 'bracket.step'], ['bracket.dxf']]);
+  });
+
+  it('nor one of a model that was replaced since: its name is only with the part', async () => {
+    await db.insert('rfq_files', { id: id(9), rfq_id: RFQ, file_name: 'old.dxf', file_path: 'a/old.dxf', file_type: 'application/dxf', file_size: 3, part_id: P2 });
+    await test.bucket.put('rfq/a/old.dxf', 'dxf');
+    const [{ parts_details }] = sqlite.rows(`SELECT parts_details FROM rfqs WHERE id = '${RFQ}'`);
+    const parts = JSON.parse(String(parts_details)) as Array<Record<string, unknown>>;
+    const labels = async () => (await state()).lines[1].files.map((f) => f.label);
+    expect(await labels()).toEqual(['old.dxf']);
+    await db.update('rfqs', { parts_details: parts.map((p) => (p.id === P2 ? { ...p, original_values: { ...(p.original_values as object), files: ['old.step'] } } : p)) }, { filters: [['id', 'eq', RFQ]] });
+    expect(await labels()).toEqual([]);
+  });
 });
 
 describe('asking', () => {

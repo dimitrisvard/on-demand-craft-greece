@@ -1,0 +1,39 @@
+{
+ "name": "plate_stepped_sides",
+ "tests": "Steps of 2 mm along the two long sides, a little more than half as deep as the plate: work after cutting, the blank has the full size.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 2.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 120,
+  "height": 80
+ },
+ "flat_area": 9521.460184,
+ "other_k": [
+  {"k_factor": 0.33, "width": 120.0, "height": 80.0, "flat_area": 9521.460184},
+  {"k_factor": 0.5, "width": 120.0, "height": 80.0, "flat_area": 9521.460184}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 30.0, "y": 40.0, "diameter": 10.0, "area": 78.539816}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [120.0, 0.0]},
+  {"type": "line", "from": [120.0, 0.0], "to": [120.0, 80.0]},
+  {"type": "line", "from": [120.0, 80.0], "to": [0.0, 80.0]},
+  {"type": "line", "from": [0.0, 80.0], "to": [0.0, 0.0]}
+ ],
+ "note": "A step is not a broken edge. The warning has to say so.",
+ "solid": {
+  "volume": 23155.650459,
+  "box": [120.0, 80.0, 2.5],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

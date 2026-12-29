@@ -1,0 +1,42 @@
+{
+ "name": "split_faces_and_bends",
+ "tests": "U whose flats are split into coplanar faces, whose bends are split into two and three, and whose holes are two half cylinders each.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 178.927727,
+  "height": 60
+ },
+ "flat_area": 10657.12383,
+ "other_k": [
+  {"k_factor": 0.33, "width": 178.414601, "height": 60.0, "flat_area": 10626.336222},
+  {"k_factor": 0.5, "width": 179.660766, "height": 60.0, "flat_area": 10701.106127}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 57.958701, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 143.927727, "y": 45.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 2,
+ "bend_lines": 2,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[130.943214, 60.0, 130.943214, 0.0]]},
+  {"angle": 120.0, "inner_radius": 3.0, "direction": "up", "pieces": [[33.979351, 0.0, 33.979351, 60.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [178.927727, 0.0], "to": [178.927727, 60.0]},
+  {"type": "line", "from": [178.927727, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]},
+  {"type": "line", "from": [0.0, 0.0], "to": [178.927727, 0.0]}
+ ],
+ "solid": {
+  "volume": 21402.212253,
+  "box": [100.0, 60.0, 50.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "hole_drilled_through_thick_bend",
+ "tests": "Hole of 36 mm drilled through a bend of 8 mm sheet: much of the material in the bend is gone, and the volume must still agree.",
+ "verdict": "flat",
+ "must_unfold": false,
+ "thickness": 8.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 195.292031,
+  "height": 60.0
+ },
+ "flat_area": 10593.674327,
+ "flat_area_range": [10468.700181, 10718.648473],
+ "other_k": [],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 183.292031, "y": 45.0, "diameter": 6.0, "area": 28.274334},
+  {"kind": "contour", "x": 127.646015, "y": 38.0, "box": [37.458846, 36.0], "area": 1045.307699, "box_range": [[32.86028, 42.057412], [36.0, 36.0]], "area_range": [920.333553, 1170.281845]}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 32.0, "direction": "up", "pieces": [[127.646015, 60.0, 127.646015, 56.0], [127.646015, 20.0, 127.646015, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [195.292031, 0.0]},
+  {"type": "line", "from": [195.292031, 0.0], "to": [195.292031, 60.0]},
+  {"type": "line", "from": [195.292031, 60.0], "to": [0.0, 60.0]},
+  {"type": "line", "from": [0.0, 60.0], "to": [0.0, 0.0]}
+ ],
+ "note": "The exact shape in the flat depends on the side of the sheet that is measured. Anything between the two is right.",
+ "solid": {
+  "volume": 85285.456212,
+  "box": [140.0, 60.0, 80.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "name": "l_narrow_strip",
+ "tests": "Strip 4 mm wide and 3 mm thick with one bend: the walls are nearly as large as the faces.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 3.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 96.597345,
+  "height": 4
+ },
+ "flat_area": 386.389378,
+ "other_k": [
+  {"k_factor": 0.33, "width": 96.267477, "height": 4.0, "flat_area": 385.069909},
+  {"k_factor": 0.5, "width": 97.068583, "height": 4.0, "flat_area": 388.274334}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 0,
+ "holes": [],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 3.0, "direction": "up", "pieces": [[63.298672, 4.0, 63.298672, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [96.597345, 0.0]},
+  {"type": "line", "from": [96.597345, 0.0], "to": [96.597345, 4.0]},
+  {"type": "line", "from": [96.597345, 4.0], "to": [0.0, 4.0]},
+  {"type": "line", "from": [0.0, 4.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 1164.823002,
+  "box": [66.0, 4.0, 36.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

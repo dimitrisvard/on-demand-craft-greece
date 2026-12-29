@@ -19,7 +19,7 @@ const LEASE = { lease_id: 'lease-1', slot: 'cad-1' };
 function okUnfold(): Response {
   return new Response(FLAT, {
     status: 200,
-    headers: { 'content-type': 'application/dxf', 'x-part-thickness': '2.0', 'x-part-bends': '2', 'x-part-flat-width': '180.0', 'x-part-flat-height': '120.0' },
+    headers: { 'content-type': 'application/dxf', 'x-part-thickness': '2.0', 'x-part-bends': '2', 'x-part-flat-width': '180.0', 'x-part-flat-height': '120.0', 'x-part-valid': '1' },
   });
 }
 

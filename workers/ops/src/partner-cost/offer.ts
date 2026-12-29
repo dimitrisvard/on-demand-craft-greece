@@ -4,8 +4,9 @@
 //   - Lines are numbered as on a quote (pricing/lines.ts), so an answer finds its quote line again.
 //   - Only the technical fields of a part are offered. The customer's own words (description, comments) and any price go
 //     to staff as customer_text, never into a field the partner gets; a field that names the customer starts empty.
-//   - A file is offered only when it is in our storage. It gets a neutral name: the customer's file name often carries a
-//     company or project name.
+//   - A file is offered only when it is in our storage, and never a DXF our own nesting made from a STEP file
+//     (withoutOwnFlatPatterns): older ones can be wrong, and nobody may cut from them. It gets a neutral name: the
+//     customer's file name often carries a company or project name.
 
 import {
   customerNames,
@@ -17,6 +18,7 @@ import {
 } from '../../../shared/src/business/partner-cost';
 import { cadOutputsOf, partnerKeysOf } from '../db/repos/orders';
 import type { Ports } from '../ports/index';
+import { withoutOwnFlatPatterns } from '../../../shared/src/business/request-facts';
 import { qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { buildLines, isAddedPart, type FileRow, type PartRow } from '../pricing/lines';
 
@@ -72,12 +74,13 @@ async function stored(ports: Ports, files: readonly StoredOffer[]): Promise<Stor
 }
 
 export async function readOffer(ports: Ports, rfq: OfferRfq): Promise<{ lines: StoredLine[]; files: StoredOffer[] }> {
-  const rows = await ports.db.select<FileRow & { file_path: string } & Record<string, unknown>>('rfq_files', {
-    columns: 'id,file_name,file_path,part_id,r2_key,sha256,content_type',
+  const listed = await ports.db.select<FileRow & { file_path: string; source: string | null } & Record<string, unknown>>('rfq_files', {
+    columns: 'id,file_name,file_path,part_id,r2_key,sha256,content_type,file_type,source',
     filters: [['rfq_id', 'eq', rfq.id]],
     order: [{ column: 'created_at', ascending: true }],
     limit: LIMITS.files,
   });
+  const rows = withoutOwnFlatPatterns(listed, rfq.parts);
   const jobs = await cadOutputsOf(ports.db, rfq.id);
   const offers = (f: FileRow & { file_path: string }): StoredOffer[] => {
     const ext = extensionOf(f.file_name);

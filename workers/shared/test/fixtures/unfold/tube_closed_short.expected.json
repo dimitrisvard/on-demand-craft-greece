@@ -1,0 +1,16 @@
+{
+ "name": "tube_closed_short",
+ "tests": "Ring cut off a tube of 60 mm, only 20 mm high.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "A tube without a seam cannot be laid flat.",
+ "other_answer": "",
+ "thickness": 2,
+ "solid": {
+  "volume": 7288.494956,
+  "box": [60.0, 60.0, 20.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

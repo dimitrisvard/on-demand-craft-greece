@@ -1,0 +1,16 @@
+{
+ "name": "plate_mostly_milled",
+ "tests": "Plate of 5 mm milled down to 2.5 mm nearly everywhere: only a rim of 5 mm has the full thickness.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "It looks the same as a sheet of 2.5 mm with a frame on it, so the thickness of the sheet is not clear.",
+ "other_answer": "",
+ "thickness": 5,
+ "solid": {
+  "volume": 73000.0,
+  "box": [200.0, 130.0, 5.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

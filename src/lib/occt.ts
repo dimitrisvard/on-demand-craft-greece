@@ -4,6 +4,8 @@
 // Rules
 //   - The file is read in a worker, so the page stays responsive. The worker is stopped when it has had nothing to do for
 //     a minute: the memory a large file needed is only given back that way.
+//   - One file at a time. A reading that may be ended (a signal) is one that somebody waits for: it gets a second worker
+//     when the first is busy with the pictures of the page. A part with a thousand holes takes a minute to read.
 //   - Lengths come out in millimetres, whatever unit the file uses.
 //   - The corners of the triangles lie on the true surfaces of the part (only the straight pieces between them are
 //     approximate), and neighbouring faces share the corners of their common edge. `faces` names the triangles of each
@@ -46,44 +48,88 @@ const paramsOf = (q: StepQuality) => ({
   ...(q.angle ? { angularDeflection: q.angle } : {}),
 });
 
-let worker: Worker | null = null;
-let nextId = 1;
+interface Job { bytes: Uint8Array; quality: StepQuality; resolve: (m: StepMesh[]) => void; reject: (e: unknown) => void }
+
 const IDLE_MS = 60_000;
-let idle: ReturnType<typeof setTimeout> | undefined;
-const waiting = new Map<number, { resolve: (m: StepMesh[]) => void; reject: (e: Error) => void }>();
+let nextId = 1;
 
-function stopWorker(reason: string): void {
-  worker?.terminate();
-  worker = null;
-  for (const w of waiting.values()) w.reject(new Error(reason));
-  waiting.clear();
-}
+/** One worker with the files that wait for it. It gets one file at a time, so that a file can be taken back. */
+function makeReader() {
+  let worker: Worker | null = null;
+  let current: Job | null = null;
+  const queue: Job[] = [];
+  let idle: ReturnType<typeof setTimeout> | undefined;
 
-function readInWorker(bytes: Uint8Array, quality: StepQuality): Promise<StepMesh[]> {
-  if (!worker) {
-    worker = new Worker('/occt-worker.js');
-    worker.onmessage = (event: MessageEvent<Reply>) => {
-      const w = waiting.get(event.data.id);
-      waiting.delete(event.data.id);
-      if (event.data.meshes) w?.resolve(event.data.meshes);
-      else w?.reject(new Error(event.data.error || 'STEP file could not be read')); // i18n-ignore (logged, not shown)
-      if (!waiting.size) idle = setTimeout(() => stopWorker('idle'), IDLE_MS);
+  const stop = (): void => {
+    worker?.terminate();
+    worker = null;
+  };
+
+  /** Ends the file being read and goes on with the next one. */
+  const done = (finish: (job: Job) => void): void => {
+    const job = current;
+    current = null;
+    if (job) finish(job);
+    next();
+  };
+
+  const start = (): Worker => {
+    const w = new Worker('/occt-worker.js');
+    w.onmessage = ({ data }: MessageEvent<Reply>) => {
+      if (w === worker) done((job) => (data.meshes ? job.resolve(data.meshes) : job.reject(new Error(data.error || 'STEP file could not be read')))); // i18n-ignore (logged, not shown)
     };
-    // Also when the script or the WebAssembly file could not be loaded: the next call starts afresh.
-    worker.onerror = () => stopWorker('STEP reader stopped');
-  }
-  clearTimeout(idle);
-  const id = nextId++;
-  return new Promise((resolve, reject) => {
-    waiting.set(id, { resolve, reject });
-    worker?.postMessage({ id, bytes, params: paramsOf(quality) });
-  });
+    // Also when the script or the WebAssembly file could not be loaded: the next file starts afresh.
+    w.onerror = () => {
+      if (w !== worker) return;
+      stop();
+      done((job) => job.reject(new Error('STEP reader stopped'))); // i18n-ignore (logged, not shown)
+    };
+    return w;
+  };
+
+  const next = (): void => {
+    if (current) return;
+    clearTimeout(idle);
+    current = queue.shift() ?? null;
+    if (!current) {
+      idle = setTimeout(stop, IDLE_MS);
+      return;
+    }
+    worker ??= start();
+    worker.postMessage({ id: nextId++, bytes: current.bytes, params: paramsOf(current.quality) });
+  };
+
+  return {
+    busy: (): boolean => current !== null,
+    read: (bytes: Uint8Array, quality: StepQuality, signal?: AbortSignal): Promise<StepMesh[]> => new Promise((resolve, reject) => {
+      if (signal?.aborted) return reject(signal.reason);
+      const job: Job = { bytes, quality, resolve, reject };
+      queue.push(job);
+      signal?.addEventListener('abort', () => {
+        if (current === job) {
+          // OpenCascade cannot be interrupted, only stopped.
+          stop();
+          done((j) => j.reject(signal.reason));
+        } else if (queue.includes(job)) {
+          queue.splice(queue.indexOf(job), 1);
+          reject(signal.reason);
+        }
+      }, { once: true });
+      next();
+    }),
+  };
 }
 
-/** The parts of a STEP file as triangles. Rejects when the file cannot be read or holds no solid or surface. */
-export async function readStep(file: ArrayBuffer | Uint8Array, quality: StepQuality = viewerQuality(file.byteLength)): Promise<StepMesh[]> {
+const shared = makeReader();
+const second = makeReader();
+
+/**
+ * The parts of a STEP file as triangles. Rejects when the file cannot be read or holds no solid or surface, and with the
+ * reason of the signal when that ends the reading.
+ */
+export async function readStep(file: ArrayBuffer | Uint8Array, quality: StepQuality = viewerQuality(file.byteLength), signal?: AbortSignal): Promise<StepMesh[]> {
   const bytes = file instanceof Uint8Array ? file : new Uint8Array(file);
-  const meshes = await readInWorker(bytes, quality);
+  const meshes = await (signal && shared.busy() ? second : shared).read(bytes, quality, signal);
   if (meshes.length === 0) throw new Error('no geometry'); // i18n-ignore (logged, not shown)
   return meshes;
 }

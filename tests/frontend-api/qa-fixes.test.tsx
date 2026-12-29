@@ -1,5 +1,6 @@
 // Fixes after the QA report of 28 December 2026: the security check of the quote form, country names, the part specification in the dashboard, the files in the portal, the flat
-// pattern messages and the shading of the 3D viewers. Consent (P0-4) and conversions (P1-8): google-tag.test.tsx and request-conversion.test.tsx.
+// pattern button and the shading of the 3D viewers. Consent (P0-4) and conversions (P1-8): google-tag.test.tsx and request-conversion.test.tsx.
+// The flat pattern itself, made in the browser since: flat-pattern.test.tsx.
 import { readFileSync } from 'node:fs';
 import { createElement, createRef } from 'react';
 import { act, BROWSER_UA, flush, render, setUserAgent, type Mounted } from './helpers';
@@ -13,7 +14,7 @@ import { formCountry } from '@/components/quote-form/countries';
 import { emptyPart } from '@/components/quote-form/quoteOptions';
 import { applySpec, specOfPart } from '@/components/rfq/partSpec';
 import { buildPart } from '@/lib/viewer3d/partModel';
-import { canUnfold, extractFlatPattern, textFromBase64 } from '@/utils/serverManufacturingPdf';
+import { canUnfold } from '@/utils/serverManufacturingPdf';
 import { materialText, onceEach } from '../../workers/shared/src/business/part-text';
 import { aboutMaking } from '../../workers/shared/src/business/lead-relevance';
 
@@ -84,13 +85,6 @@ describe('the flat pattern in the browser (P1-1)', () => {
     expect([canUnfold('a.step'), canUnfold('a.STP', 'Sheet metal'), canUnfold('a.stl'), canUnfold('a.dxf', 'sheet-metal'), canUnfold('a.step', 'cnc-milling'), canUnfold('a.step', '3D Printing')])
       .toEqual([true, true, false, false, false, false]);
   });
-  it('reads the drawing as UTF-8 and passes on why the service refused', async () => {
-    expect(textFromBase64(Buffer.from('90° – ok', 'utf8').toString('base64'))).toBe('90° – ok');
-    invoke.mockResolvedValueOnce({ data: null, error: { context: new Response('{"error":"No sheet metal part","detail":"d"}', { status: 422 }) } });
-    expect(await extractFlatPattern('u', 'a.step')).toMatchObject({ status: 'error', error: 'No sheet metal part', detail: 'd' });
-    invoke.mockRejectedValueOnce(new TypeError('offline'));
-    expect((await extractFlatPattern('u', 'a.step')).error).toMatch(/could not be reached/);
-  });
 });
 
 describe('what a part says (P2)', () => {
@@ -109,6 +103,16 @@ describe('what a part says (P2)', () => {
     const f = (file_name: string) => ({ file_name });
     const files = [f('a.step'), f('a.dxf'), f('plan.pdf'), f('own.dxf'), f('b.stp'), f('b.dxf')];
     expect(customerFiles(files, [{ original_values: { files: ['b.dxf'] } }] as never).map((x) => x.file_name)).toEqual(['a.step', 'plan.pdf', 'own.dxf', 'b.stp', 'b.dxf']);
+    // A DXF that came by mail is known by its source. An r2_key says nothing: the copies of a reorder have one too.
+    const mailed = [f('c.step'), { ...f('c.dxf'), file_type: 'application/dxf', source: 'email', r2_key: 'rfq/x/c.dxf' }];
+    expect(customerFiles(mailed, [])).toEqual(mailed);
+    expect(customerFiles([mailed[0], { ...mailed[1], source: 'web' }], [])).toEqual([mailed[0]]);
+    // two parts with files of the same name: the DXF sent for part 2 says nothing about the old pattern beside the model of part 1
+    const twins = [{ ...f('bracket.step'), part_id: '1' }, { ...f('bracket.dxf'), file_type: 'application/dxf', part_id: '1' }, { ...f('bracket.dxf'), file_type: 'application/dxf', part_id: '2' }];
+    expect(customerFiles(twins, [{ id: '1', original_values: { files: ['bracket.step'] } }, { id: '2', original_values: { files: ['bracket.dxf'] } }] as never)).toEqual([twins[0], twins[2]]);
+    // the STEP file was replaced: only the part still names it
+    const later = [{ file_name: 'bracket_v2.step', file_type: '' }, { file_name: 'bracket.dxf', file_type: 'application/dxf' }];
+    expect(customerFiles(later, [{ original_values: { files: ['bracket.step'] } }] as never).map((x) => x.file_name)).toEqual(['bracket_v2.step']);
     expect(keptValues({ original_values: { files: ['x'], dimensions: { x: 1 }, material: 'steel' } })).toEqual({ files: ['x'], dimensions: { x: 1 } });
     expect(keptValues(null)).toEqual({});
   });

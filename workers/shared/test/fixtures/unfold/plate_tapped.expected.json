@@ -1,0 +1,41 @@
+{
+ "name": "plate_tapped",
+ "tests": "Tapped holes as cylinders: a core hole, a core hole with the thread as a wider cylinder 6 mm deep, and a hole with a counterbore.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 8.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 90,
+  "height": 40
+ },
+ "flat_area": 3535.974342,
+ "other_k": [
+  {"k_factor": 0.33, "width": 90.0, "height": 40.0, "flat_area": 3535.974342},
+  {"k_factor": 0.5, "width": 90.0, "height": 40.0, "flat_area": 3535.974342}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 15.0, "y": 20.0, "diameter": 4.2, "area": 13.854424},
+  {"kind": "round", "x": 45.0, "y": 20.0, "diameter": 4.2, "area": 13.854424},
+  {"kind": "round", "x": 75.0, "y": 20.0, "diameter": 6.8, "area": 36.316811}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [90.0, 0.0]},
+  {"type": "line", "from": [90.0, 0.0], "to": [90.0, 40.0]},
+  {"type": "line", "from": [90.0, 40.0], "to": [0.0, 40.0]},
+  {"type": "line", "from": [0.0, 40.0], "to": [0.0, 0.0]}
+ ],
+ "note": "Only the narrow part goes through.",
+ "solid": {
+  "volume": 28076.962451,
+  "box": [90.0, 40.0, 8.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

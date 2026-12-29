@@ -1,0 +1,42 @@
+{
+ "name": "l_d_holes",
+ "tests": "L with D-shaped holes for connectors and switches in both legs.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 1.5,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 103.298672,
+  "height": 50
+ },
+ "flat_area": 4924.433941,
+ "other_k": [
+  {"k_factor": 0.33, "width": 103.133739, "height": 50.0, "flat_area": 4916.18726},
+  {"k_factor": 0.5, "width": 103.534292, "height": 50.0, "flat_area": 4936.214913}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "contour", "x": 19.12132, "y": 25.0, "box": [10.242641, 12.0], "area": 102.823002, "path": [{"type": "arc", "from": [24.242641, 20.757359], "to": [24.242641, 29.242641], "centre": [20.0, 25.0], "radius": 6.0, "sweep": -270.0}, {"type": "line", "from": [24.242641, 29.242641], "to": [24.242641, 20.757359]}]},
+  {"kind": "contour", "x": 87.980483, "y": 15.0, "box": [8.863621, 9.5], "area": 68.838336, "path": [{"type": "line", "from": [92.412293, 17.375], "to": [92.412293, 12.625]}, {"type": "arc", "from": [92.412293, 12.625], "to": [92.412293, 17.375], "centre": [88.298672, 15.0], "radius": 4.75, "sweep": -300.0}]},
+  {"kind": "contour", "x": 87.980483, "y": 35.0, "box": [8.863621, 9.5], "area": 68.838336, "path": [{"type": "arc", "from": [92.412293, 32.625], "to": [92.412293, 37.375], "centre": [88.298672, 35.0], "radius": 4.75, "sweep": -300.0}, {"type": "line", "from": [92.412293, 37.375], "to": [92.412293, 32.625]}]}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 1.5, "direction": "up", "pieces": [[71.649336, 50.0, 71.649336, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [103.298672, 0.0]},
+  {"type": "line", "from": [103.298672, 0.0], "to": [103.298672, 50.0]},
+  {"type": "line", "from": [103.298672, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 7404.32237,
+  "box": [73.0, 50.0, 33.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

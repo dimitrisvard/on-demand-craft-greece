@@ -1,0 +1,42 @@
+{
+ "name": "plate_rounded_edges",
+ "tests": "Plate with edges rounded by 0.8 mm on both sides: the blank has the full size.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 4.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 90,
+  "height": 50
+ },
+ "flat_area": 4244.0,
+ "other_k": [
+  {"k_factor": 0.33, "width": 90.0, "height": 50.0, "flat_area": 4244.0},
+  {"k_factor": 0.5, "width": 90.0, "height": 50.0, "flat_area": 4244.0}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 45.0, "y": 25.0, "diameter": 16.0, "area": 201.06193}
+ ],
+ "bend_count": 0,
+ "bend_lines": 0,
+ "bends": [],
+ "outline": [
+  {"type": "line", "from": [8.0, 0.0], "to": [82.0, 0.0]},
+  {"type": "arc", "from": [82.0, 0.0], "to": [90.0, 8.0], "centre": [82.0, 8.0], "radius": 8.0, "sweep": 90.0},
+  {"type": "line", "from": [90.0, 8.0], "to": [90.0, 42.0]},
+  {"type": "arc", "from": [90.0, 42.0], "to": [82.0, 50.0], "centre": [82.0, 42.0], "radius": 8.0, "sweep": 90.0},
+  {"type": "line", "from": [82.0, 50.0], "to": [8.0, 50.0]},
+  {"type": "arc", "from": [8.0, 50.0], "to": [0.0, 42.0], "centre": [8.0, 42.0], "radius": 8.0, "sweep": 90.0},
+  {"type": "line", "from": [0.0, 42.0], "to": [0.0, 8.0]},
+  {"type": "arc", "from": [0.0, 8.0], "to": [8.0, 0.0], "centre": [8.0, 8.0], "radius": 8.0, "sweep": 90.0}
+ ],
+ "solid": {
+  "volume": 16889.051998,
+  "box": [90.0, 50.0, 4.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

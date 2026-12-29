@@ -1,0 +1,16 @@
+{
+ "name": "l_gusset",
+ "tests": "L with a triangular rib welded into the angle.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "More than one sheet: a rib stands on the part.",
+ "other_answer": "",
+ "thickness": 3,
+ "solid": {
+  "volume": 28184.056326,
+  "box": [106.0, 60.0, 46.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

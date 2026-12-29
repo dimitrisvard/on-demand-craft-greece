@@ -1,0 +1,15 @@
+{
+ "name": "loft_square_to_round",
+ "tests": "Transition from a square to a circle.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "Free-form surface: it is not made of flats and round bends.",
+ "other_answer": "",
+ "solid": {
+  "volume": 22989.205301,
+  "box": [80.0, 80.0, 50.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "name": "angled_bend_lines",
+ "tests": "Two bends whose lines meet at 70 degrees.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 132.199115,
+  "height": 100.602122
+ },
+ "flat_area": 9441.009157,
+ "other_k": [
+  {"k_factor": 0.33, "width": 132.089159, "height": 100.395472, "flat_area": 9418.046488},
+  {"k_factor": 0.5, "width": 132.356194, "height": 100.897335, "flat_area": 9473.812969}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 20.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 33.799304, "y": 81.545715, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 2,
+ "bend_lines": 2,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[10.149068, 75.043314, 91.355215, 45.486693]]},
+  {"angle": 45.0, "inner_radius": 2.0, "direction": "up", "pieces": [[101.099557, 36.0, 101.099557, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [132.199115, 0.0]},
+  {"type": "line", "from": [132.199115, 0.0], "to": [132.199115, 36.0]},
+  {"type": "line", "from": [132.199115, 36.0], "to": [100.0, 36.0]},
+  {"type": "line", "from": [100.0, 36.0], "to": [100.0, 40.0]},
+  {"type": "line", "from": [100.0, 40.0], "to": [90.603074, 43.420201]},
+  {"type": "line", "from": [90.603074, 43.420201], "to": [100.657861, 71.045501]},
+  {"type": "line", "from": [100.657861, 71.045501], "to": [19.451713, 100.602122]},
+  {"type": "line", "from": [19.451713, 100.602122], "to": [9.396926, 72.976822]},
+  {"type": "line", "from": [9.396926, 72.976822], "to": [0.0, 76.397023]},
+  {"type": "line", "from": [0.0, 76.397023], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 18947.625938,
+  "box": [124.041631, 76.735592, 29.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

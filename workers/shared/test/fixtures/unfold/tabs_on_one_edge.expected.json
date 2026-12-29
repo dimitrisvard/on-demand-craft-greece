@@ -1,0 +1,56 @@
+{
+ "name": "tabs_on_one_edge",
+ "tests": "Three separate tabs along one edge: three bends on one line.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 100,
+  "height": 79.39823
+ },
+ "flat_area": 6404.988921,
+ "other_k": [
+  {"k_factor": 0.33, "width": 100.0, "height": 79.178318, "flat_area": 6391.794232},
+  {"k_factor": 0.5, "width": 100.0, "height": 79.712389, "flat_area": 6423.838477}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 3,
+ "holes": [
+  {"kind": "round", "x": 86.0, "y": 63.39823, "diameter": 5.0, "area": 19.634954},
+  {"kind": "round", "x": 50.0, "y": 63.39823, "diameter": 5.0, "area": 19.634954},
+  {"kind": "round", "x": 14.0, "y": 63.39823, "diameter": 5.0, "area": 19.634954}
+ ],
+ "bend_count": 3,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[4.0, 52.199115, 24.0, 52.199115]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[40.0, 52.199115, 60.0, 52.199115]]},
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[76.0, 52.199115, 96.0, 52.199115]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [100.0, 0.0]},
+  {"type": "line", "from": [100.0, 0.0], "to": [100.0, 50.0]},
+  {"type": "line", "from": [100.0, 50.0], "to": [96.0, 50.0]},
+  {"type": "line", "from": [96.0, 50.0], "to": [96.0, 79.39823]},
+  {"type": "line", "from": [96.0, 79.39823], "to": [76.0, 79.39823]},
+  {"type": "line", "from": [76.0, 79.39823], "to": [76.0, 50.0]},
+  {"type": "line", "from": [76.0, 50.0], "to": [60.0, 50.0]},
+  {"type": "line", "from": [60.0, 50.0], "to": [60.0, 74.39823]},
+  {"type": "line", "from": [60.0, 74.39823], "to": [40.0, 74.39823]},
+  {"type": "line", "from": [40.0, 74.39823], "to": [40.0, 50.0]},
+  {"type": "line", "from": [40.0, 50.0], "to": [24.0, 50.0]},
+  {"type": "line", "from": [24.0, 50.0], "to": [24.0, 69.39823]},
+  {"type": "line", "from": [24.0, 69.39823], "to": [4.0, 69.39823]},
+  {"type": "line", "from": [4.0, 69.39823], "to": [4.0, 50.0]},
+  {"type": "line", "from": [4.0, 50.0], "to": [0.0, 50.0]},
+  {"type": "line", "from": [0.0, 50.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 12847.676953,
+  "box": [100.0, 54.0, 29.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

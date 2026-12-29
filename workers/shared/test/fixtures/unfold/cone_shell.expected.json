@@ -1,0 +1,16 @@
+{
+ "name": "cone_shell",
+ "tests": "Half of a conical transition.",
+ "verdict": "refuse",
+ "must_unfold": false,
+ "refuse_because": "The ends are not square to the sheet, and the bend is conical.",
+ "other_answer": "",
+ "thickness": 2.042649,
+ "solid": {
+  "volume": 10747.388468,
+  "box": [84.4, 42.2, 50.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

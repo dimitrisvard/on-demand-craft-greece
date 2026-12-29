@@ -1,0 +1,45 @@
+{
+ "name": "flange_narrow_no_relief",
+ "tests": "Flange narrower than the base without any relief: the sheet tears at the ends of the bend.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 2.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 134.39823,
+  "height": 80
+ },
+ "flat_area": 9497.654855,
+ "other_k": [
+  {"k_factor": 0.33, "width": 134.178318, "height": 80.0, "flat_area": 9487.758838},
+  {"k_factor": 0.5, "width": 134.712389, "height": 80.0, "flat_area": 9511.792022}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 1,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 20.0, "diameter": 8.0, "area": 50.265482}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 2.0, "direction": "up", "pieces": [[102.199115, 70.0, 102.199115, 25.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [100.0, 0.0]},
+  {"type": "line", "from": [100.0, 0.0], "to": [100.0, 25.0]},
+  {"type": "line", "from": [100.0, 25.0], "to": [134.39823, 25.0]},
+  {"type": "line", "from": [134.39823, 25.0], "to": [134.39823, 70.0]},
+  {"type": "line", "from": [134.39823, 70.0], "to": [100.0, 70.0]},
+  {"type": "line", "from": [100.0, 70.0], "to": [100.0, 80.0]},
+  {"type": "line", "from": [100.0, 80.0], "to": [0.0, 80.0]},
+  {"type": "line", "from": [0.0, 80.0], "to": [0.0, 0.0]}
+ ],
+ "note": "A flat pattern exists; a hint that reliefs are missing is welcome.",
+ "solid": {
+  "volume": 19023.584043,
+  "box": [104.0, 80.0, 34.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

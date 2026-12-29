@@ -1,0 +1,41 @@
+{
+ "name": "l_t12_r12",
+ "tests": "Plate of 12 mm with r = t.",
+ "verdict": "flat",
+ "must_unfold": true,
+ "thickness": 12.0,
+ "k_factor": 0.4,
+ "blank": {
+  "width": 226.389378,
+  "height": 70
+ },
+ "flat_area": 15768.716664,
+ "other_k": [
+  {"k_factor": 0.33, "width": 225.069909, "height": 70.0, "flat_area": 15676.35384},
+  {"k_factor": 0.5, "width": 228.274334, "height": 70.0, "flat_area": 15900.663555}
+ ],
+ "tolerance": 0.01,
+ "hole_count": 2,
+ "holes": [
+  {"kind": "round", "x": 20.0, "y": 15.0, "diameter": 8.0, "area": 50.265482},
+  {"kind": "round", "x": 214.389378, "y": 55.0, "diameter": 6.0, "area": 28.274334}
+ ],
+ "bend_count": 1,
+ "bend_lines": 1,
+ "bends": [
+  {"angle": 90.0, "inner_radius": 12.0, "direction": "up", "pieces": [[133.194689, 70.0, 133.194689, 0.0]]}
+ ],
+ "outline": [
+  {"type": "line", "from": [0.0, 0.0], "to": [226.389378, 0.0]},
+  {"type": "line", "from": [226.389378, 0.0], "to": [226.389378, 70.0]},
+  {"type": "line", "from": [226.389378, 70.0], "to": [0.0, 70.0]},
+  {"type": "line", "from": [0.0, 70.0], "to": [0.0, 0.0]}
+ ],
+ "solid": {
+  "volume": 190807.962665,
+  "box": [144.0, 70.0, 104.0],
+  "solids": 1,
+  "unit": "mm",
+  "schema": "AP214IS"
+ }
+}

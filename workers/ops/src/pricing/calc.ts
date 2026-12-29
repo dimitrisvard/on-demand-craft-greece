@@ -47,6 +47,7 @@
 import { lineCostOf, MARGIN_RULE, priceFromCost, type LinePartnerCost, type PartnerLineCost, type PartnerPrice } from '../../../shared/src/business/partner-cost';
 import { docPartId, docRuleKey, QUALITY_DOC_PART_NAMES, QUALITY_DOC_SCOPE, qualityDocsOf, type DocumentEdit, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { canHaveOptions, cheaperOnly, editedOptions, lineOffer, MAX_BREAKS, optionProblem, QTY_MAX, quoteSums, roundMoney, SUGGESTED_MULTIPLES, type LineBreak, type LineOptions, type LineOptionsEdit } from '../../../shared/src/business/quote-options';
+import { FLAT_UNCHECKED } from '../cad/result';
 import { DENSITY_KG_M3, eurPerKg, matchCatalog, type MaterialFamily } from './materials';
 import { findRule, ruleValue, ruleWarnings, type RuleContext, type RuleKey } from './rules';
 import type { CatalogMaterialRow, LineInput, PricingLineV1, PricingRuleRow, PricingV1, QuoteDocuments } from './types';
@@ -292,7 +293,7 @@ export function priceLine(l: LineInput, rules: readonly PricingRuleRow[], catalo
       if (out.margin_pct !== null) out.suggested_unit_price = round2(out.unit_cost * (1 + out.margin_pct));
     }
   } else {
-    comps.push(missing('process_not_priced'));
+    comps.push(missing('process_not_priced', ...(l.geometry_problem === FLAT_UNCHECKED ? [FLAT_UNCHECKED] : [])));
   }
 
   out.rule_ids = [...new Set(comps.flatMap((c) => c.rule_ids))].sort();

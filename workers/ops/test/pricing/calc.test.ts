@@ -63,6 +63,7 @@ function geometry(over: Partial<CadResultV1> = {}): CadResultV1 {
     bbox_mm: null,
     volume_mm3: null,
     warnings: [],
+    flat_checked: true,
     versions: {},
     duration_ms: 10,
     ...over,

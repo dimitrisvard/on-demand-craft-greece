@@ -118,14 +118,56 @@ export function isDrawingFile(name: string): boolean {
 }
 
 /**
- * A DXF our own nesting made from a STEP file and stored with the request (src/pages/RfqDetails.tsx): it has the name of
- * that file and the type only that code writes; a browser gives a DXF another type or an empty one. Where the type
- * was not read (null) the name decides.
+ * A DXF that looks like one our own nesting made from a STEP file and stored with the request, as it did until December
+ * 2026: it has the name of that file and the type that code wrote. Most browsers give a DXF another type or an empty one,
+ * but some computers call a customer's DXF 'application/dxf' too, so this alone proves nothing where the parts of the
+ * request are known (withoutOwnFlatPatterns). Where the type was not read (null) the name decides.
  */
 export function isOwnFlatPattern(name: string, type: string | null | undefined, names: readonly string[]): boolean {
   if (!/\.dxf$/i.test(name) || (type != null && type !== 'application/dxf')) return false;
   const stem = (n: string): string => n.replace(/\.[^.]+$/, '');
   return names.some((n) => /\.(step|stp)$/i.test(n) && stem(n) === stem(name));
+}
+
+const UUID_FOLDER = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\//i;
+
+/** The names of files a stored part gives (original_values.files). */
+function namesOf(p: Rec): string[] {
+  const f = rec(p.original_values).files;
+  return Array.isArray(f) ? f.filter((x): x is string => typeof x === 'string') : [];
+}
+
+/**
+ * The files of a request without the patterns our own nesting once stored (isOwnFlatPattern): older ones can be wrong, and
+ * nobody but us needs them. `parts`: the parts of the same request as stored; their ids are the ones the files carry.
+ *   - A file a part names was sent with the form, and one that came by mail is known by its source.
+ *   - A name counts for its own part only. The quote form makes one part per dropped file, so bracket.step and bracket.dxf
+ *     are two parts, and the pattern our nesting stored with the first has the name of the second. A file without a part,
+ *     or whose part is gone, is judged by the names of all parts.
+ *   - The names of a part count as models too: a STEP file that was replaced since is no longer stored, its old pattern may
+ *     be. So does a stored STEP file without a part: it may belong to any.
+ *   - Our nesting stored its pattern in the folder of the STEP file. A DXF in another folder came from the customer,
+ *     whatever type his computer gave it. The folder of the quote form (RFQ-1/part-x) held the STEP files its part names,
+ *     also when they were deleted since; the folders of the portal and the dashboard begin with the id of the request, and
+ *     there only a STEP file that is still stored counts. Files of a mail lie in the folder of the request itself; a DXF of
+ *     a part that did not come by mail can only be ours there. Rows without file_path are judged by the names alone.
+ */
+export function withoutOwnFlatPatterns<T extends { file_name: string; file_type?: string | null; source?: string | null; part_id?: string | null; file_path?: string | null }>(files: readonly T[], parts: readonly unknown[]): T[] {
+  const list = parts.map(rec);
+  const partOf = (f: T): number => (f.part_id ? list.findIndex((p) => p.id === f.part_id) : -1);
+  const folder = (f: T): string | null => (f.file_path ? f.file_path.slice(0, f.file_path.lastIndexOf('/') + 1) : null);
+  return files.filter((f) => {
+    const at = partOf(f);
+    const named = at < 0 ? list.flatMap(namesOf) : namesOf(list[at]);
+    const near = at < 0 ? files : files.filter((x) => [at, -1].includes(partOf(x)));
+    if (named.includes(f.file_name) || f.source === 'email' || f.source === 'techpilot' || !isOwnFlatPattern(f.file_name, f.file_type, [...near.map((x) => x.file_name), ...named])) return true;
+    const here = folder(f), added = here !== null && UUID_FOLDER.test(here);
+    if (here === null || (at >= 0 && here.replace(UUID_FOLDER, '') === '')) return false;
+    const models = near.filter((x) => isOwnFlatPattern(f.file_name, f.file_type, [x.file_name]));
+    if (!added && at >= 0 && (named.length === 0 ? models.length > 0 : isOwnFlatPattern(f.file_name, f.file_type, named))) return false;
+    if (models.length === 0) return added && !near.some((x) => /\.(step|stp)$/i.test(x.file_name) && folder(x) === here);
+    return models.every((m) => folder(m) !== null && folder(m) !== here);
+  });
 }
 
 function materialOf(words: readonly unknown[]): Pick<PartFacts, 'material' | 'material_known' | 'material_named' | 'material_open'> {
@@ -178,10 +220,7 @@ function partsOf(raw: unknown): Rec[] {
 
 /** Which stored file belongs to which part, by the names the visitor attached to each. */
 function namedFiles(list: readonly Rec[]) {
-  const names = list.map((p) => {
-    const f = rec(p.original_values).files;
-    return new Set(Array.isArray(f) ? f.filter((x): x is string => typeof x === 'string') : []);
-  });
+  const names = list.map((p) => new Set(namesOf(p)));
   const partOf = (f: FactFile): number => (f.part_id ? list.findIndex((p) => p.id === f.part_id) : -1);
   /** The stored file is the one part `i` names. Two parts may name different files alike: each has its own then. */
   const isNamed = (f: FactFile, i: number): boolean => {

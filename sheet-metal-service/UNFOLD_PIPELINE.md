@@ -104,8 +104,8 @@ stages in order, then forks into the export-format-specific exporter.
 `supabase/functions/generate-manufacturing-pdf/index.ts`. It returns JSON
 with `flat_pattern.dimensions`, `flat_pattern.bends[]`,
 `flat_pattern.outline_edges[]`, top-level `bends[]`, `analysis.dimensions`,
-`warnings[]`, `validation {ok, problems}`, and base64 `dxf_base64` (only when `validation.ok`) / `svg_base64`. The frontend
-consumer is `src/utils/serverManufacturingPdf.ts`.
+`warnings[]`, `validation {ok, problems}`, and base64 `dxf_base64` (only when `validation.ok`) / `svg_base64`. The dashboard no
+longer calls it: it unfolds in the browser (`workers/shared/src/unfold`, `src/lib/flatPattern`).
 
 ## Fixtures and tests
 

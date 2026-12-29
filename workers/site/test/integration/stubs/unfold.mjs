@@ -80,9 +80,9 @@ export function createStubModule({ expectedApiKey = EXPECTED_API_KEY, fixturesDi
       const headers = JSON.parse(readFileSync(path.join(fixturesDir, 'cad', 'unfold-headers.json'), 'utf8'));
       send(res, 200, readFileSync(path.join(fixturesDir, 'cad', 'unfold-flat.dxf')), { 'content-type': 'application/dxf', ...headers });
     } else if (format === 'pdf') {
-      send(res, 200, readFileSync(path.join(fixturesDir, 'pdf', 'one-page.pdf')), { 'content-type': 'application/pdf', 'X-Part-Thickness': '2.0', 'X-Part-Num-Bends': '2' });
+      send(res, 200, readFileSync(path.join(fixturesDir, 'pdf', 'one-page.pdf')), { 'content-type': 'application/pdf', 'X-Part-Thickness': '2.0', 'X-Part-Num-Bends': '2', 'X-Part-Valid': '1' });
     } else {
-      send(res, 200, SVG, { 'content-type': 'image/svg+xml' });
+      send(res, 200, SVG, { 'content-type': 'image/svg+xml', 'X-Part-Valid': '1' });
     }
   }
 

@@ -307,7 +307,8 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
         part_id: item.partId,
         file_name: item.file.name,
         file_path: key,
-        file_type: item.file.type,
+        // Some computers call a DXF 'application/dxf', a mark of the patterns our own old nesting stored (isOwnFlatPattern).
+        file_type: /\.dxf$/i.test(item.file.name) ? 'image/vnd.dxf' : item.file.type,
         file_size: item.file.size,
       });
       if (fileError) throw new Error('reference');

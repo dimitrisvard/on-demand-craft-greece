@@ -1,6 +1,7 @@
 import PictureThumb, { firstPicture } from '@/components/rfq/PictureThumb';
 import { drawingOf, isModelFile, modelOf, specsOfPart, thumbOf } from '@/components/shared/partFiles';
 import { materialOfValues } from '../../workers/shared/src/business/part-text';
+import { customerFiles } from '@/components/customer-portal/portalQuote';
 import React, { useState, useEffect, Suspense, useRef, lazy } from 'react';
 import { choiceNet, choiceOf, CREATE_ORDER_PARAM, createOrder, offerWithChoices, OrderChoice, OrderChoiceError } from '@/components/quotes/OrderChoice';
 import type { Picks, PortalRfq, QuoteOffer } from '@/components/customer-portal/portalQuote';
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
-import { getSignedUrl, getStorageUrl } from '@/utils/awsS3Storage';
+import { getSignedUrl } from '@/utils/awsS3Storage';
 
 const PartThumbnail3D = lazy(() => import('@/components/shared/PartThumbnail3D'));
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,7 +32,7 @@ import TargetPriceCard from '@/components/rfq/TargetPriceCard';
 import SuggestionCard from '@/components/rfq/SuggestionCard';
 import { applySpec, specOfPart, type PartSpec } from '@/components/rfq/partSpec';
 import { PartSpecFields } from '@/components/rfq/PartSpecFields';
-import { docOfPart } from '../../workers/shared/src/business/quality-docs';
+import { docOfPart, isAddedPart } from '../../workers/shared/src/business/quality-docs';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -88,8 +89,8 @@ import { generateAndSendRFQPDF } from '@/utils/rfqPdfEmailService';
 import { bytesToBase64, offerPdfInput, renderOfferPdf } from '@/utils/offerPdf';
 import { saveBlob } from '@/utils/zipFiles';
 import { unpricedParts, UnpricedPartsNotice } from '@/components/quotes/unpricedParts';
-import { canUnfold, downloadManufacturingPdf, extractFlatPattern, saveDxf, textFromBase64, type FlatPatternResponse, type PartInfo } from '@/utils/serverManufacturingPdf';
-import { TechnicalDrawingViewer } from '@/components/sheetmetal/TechnicalDrawingViewer';
+import { canUnfold, downloadManufacturingPdf, dxfForNesting, extractFlatPattern, reasonAgainst, unfoldOptions, type PartInfo } from '@/utils/serverManufacturingPdf';
+import { FlatPatternDialog } from '@/components/sheetmetal/TechnicalDrawingViewer';
 import { fetchWithAuth, useApiUnauthorized } from '@/utils/apiAuth';
 import { CARD, DT, MONO, PAGE_H1, SPINNER, pill } from '@/components/dashboard/orders/opsStyles';
 
@@ -162,13 +163,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const [rfqNumber, setRfqNumber] = useState<string>("");
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerFile, setViewerFile] = useState<any>(null);
-  const [drawingViewer, setDrawingViewer] = useState<{
-    open: boolean;
-    file?: QuoteFile;
-    item?: any;
-    data: FlatPatternResponse | null;
-    loading: boolean;
-  }>({ open: false, data: null, loading: false });
+  const [drawingViewer, setDrawingViewer] = useState<{ file: QuoteFile; item: any } | null>(null);
   const [isCheckingReferences, setIsCheckingReferences] = useState(false);
   const [newOrderTitle, setNewOrderTitle] = useState('');
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
@@ -1124,6 +1119,10 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const [drawingLoading, setDrawingLoading] = useState<string | null>(null);
   const [nestingOpen, setNestingOpen] = useState(false);
   const [nestingLoading, setNestingLoading] = useState(false);
+  const [nestingStep, setNestingStep] = useState('');
+  /** Ends the reading of the files when the dialog is closed; a large one takes a minute or two. */
+  const nestingStop = useRef<AbortController | null>(null);
+  useEffect(() => () => nestingStop.current?.abort(), []);
   const [nestingResult, setNestingResult] = useState<any>(null);
   const [nestingError, setNestingError] = useState<string | null>(null);
   const [selectedSheetSize, setSelectedSheetSize] = useState<{ w: number; h: number } | null>(null);
@@ -1158,163 +1157,173 @@ const RfqDetails = (props: RfqDetailsProps) => {
   }, []);
 
   const handleNesting = async () => {
+    const stop = new AbortController();
+    nestingStop.current = stop;
     setNestingLoading(true);
     setNestingError(null);
     setNestingResult(null);
     setNestingOpen(true);
 
     try {
-      // Collect all DXF files and their associated items
-      const dxfEntries: { file: QuoteFile; item: any }[] = [];
-      const stepItemsWithoutDxf: { file: QuoteFile; item: any }[] = [];
+      /** One DXF for the sheets: the customer's, or the flat pattern of a STEP file with its measured thickness. */
+      type NestEntry = { file: QuoteFile; item: any; dxf: string; thickness?: number };
+      const nestNotes: string[] = [];
+      /** Parts that belong into the result, and those that are not in it with every piece. */
+      const wanted = new Set<string>();
+      const missing = new Set<string>();
+      const nameOf = (item: any): string => item.product_name || 'A part';
 
+      // A DXF that an earlier nesting stored is left aside: some of those are wrong, and unfolding again takes a moment.
+      const sent = new Set(customerFiles(quoteFiles, rfqItems).map(f => f.id));
+      const dxfJobs: { file: QuoteFile; item: any }[] = [];
+      const stepJobs: { file: QuoteFile; item: any }[] = [];
+      /** The STEP file of a part, if it can be unfolded. */
+      const stepOf = new Map<string, QuoteFile>();
       for (const item of rfqItems) {
         const itemFiles = partFiles[item.id] || [];
-        const dxfFiles = itemFiles.filter(f => /\.dxf$/i.test(f.file_name));
-        if (dxfFiles.length > 0) {
-          for (const file of dxfFiles) {
-            dxfEntries.push({ file, item });
-          }
+        const dxfFiles = itemFiles.filter(f => /\.dxf$/i.test(f.file_name) && sent.has(f.id));
+        const step = itemFiles.find(f => canUnfold(f.file_name, item.original_values?.process));
+        if (step) stepOf.set(item.id, step);
+        if (dxfFiles.length > 0) dxfJobs.push(...dxfFiles.map((file) => ({ file, item })));
+        else if (step) stepJobs.push({ file: step, item });
+        else if (/sheet|laser|plasma|bend/i.test(item.original_values?.process ?? '')) {
+          const old = itemFiles.find(f => /\.dxf$/i.test(f.file_name));
+          nestNotes.push(`Left out: ${item.product_name || 'a part'}. ${old ? `${old.file_name} looks like an old flat pattern of our own, and those can be wrong. If the customer sent it, upload it again.` : 'It has no DXF and no STEP file.'}`);
+          missing.add(item.id);
         } else {
-          // No DXF: a STEP file of a sheet metal part can be unfolded
-          const cadFiles = itemFiles.filter(f => canUnfold(f.file_name, item.original_values?.process));
-          if (cadFiles.length > 0) {
-            stepItemsWithoutDxf.push({ file: cadFiles[0], item });
-          }
+          // Read from a mail that did not say how the part is made.
+          if (!item.original_values?.process && !isAddedPart(item as unknown as Record<string, unknown>)) nestNotes.push(`Not in this result: ${item.product_name || 'a part'}. It has no process, no DXF and no STEP file.`);
+          continue;
         }
+        wanted.add(item.id);
       }
 
-      // Flat patterns of STEP files; only one that passed the check of the service comes with a DXF
-      const notUnfolded: string[] = [];
-      if (stepItemsWithoutDxf.length > 0) {
-        toast({ title: 'Extracting flat patterns', description: `Converting ${stepItemsWithoutDxf.length} CAD file(s) to DXF...` });
-        const { uploadFileToS3 } = await import('@/utils/awsS3Storage');
-        for (const { file, item } of stepItemsWithoutDxf) {
+      // Flat patterns of STEP files, made in the browser; one that did not pass its check is not nested. Nothing is stored.
+      const unfoldAll = async (jobs: { file: QuoteFile; item: any }[]): Promise<NestEntry[]> => {
+        const entries: NestEntry[] = [];
+        for (const [i, { file, item }] of jobs.entries()) {
+          setNestingStep(`Unfolding part ${i + 1} of ${jobs.length}: ${file.file_name}`);
           try {
-            // Always mint a fresh presigned URL — cached ones in signedUrls
-            // expire after 3600s and the unfold service then gets 403 Forbidden.
-            const url = await getStorageUrl(file.file_path);
-            if (!url) continue;
-            const result = await extractFlatPattern(url, file.file_name, buildPartInfo(file, item), id);
-            if (!result.dxf_base64) {
-              notUnfolded.push(`${file.file_name}: ${result.error || result.validation?.problems?.[0] || 'no flat pattern'}`);
-            } else {
-              // Decode base64 DXF and add to entries
-              const dxfContent = textFromBase64(result.dxf_base64);
-              const dxfName = file.file_name.replace(/\.[^.]+$/, '.dxf');
-              dxfEntries.push({
-                file: { ...file, file_name: dxfName },
-                item,
-                _dxfContent: dxfContent,
-              } as any);
-
-              // Persist the DXF back to S3 + rfq_files so the next nesting click
-              // finds it directly without re-extracting.
-              try {
-                const stepDir = (file.file_path || '').split('/').slice(0, -1).join('/');
-                const bytes = new TextEncoder().encode(dxfContent);
-                const dxfFile = new File([bytes], dxfName, { type: 'application/dxf' });
-                const dxfPath = await uploadFileToS3(dxfFile, stepDir);
-                if (dxfPath && id) {
-                  await supabase.from('rfq_files').insert({
-                    rfq_id: id,
-                    part_id: file.part_id || null,
-                    file_name: dxfName,
-                    file_path: dxfPath,
-                    file_type: 'application/dxf',
-                    file_size: bytes.length,
-                  });
-                }
-              } catch (persistErr) {
-                console.warn(`Could not persist extracted DXF for ${file.file_name}:`, persistErr);
-              }
-            }
+            const { result } = await extractFlatPattern(file, buildPartInfo(file, item), stop.signal);
+            const reason = reasonAgainst(result);
+            const dxf = result.ok && !reason ? dxfForNesting(result) : null;
+            if (!result.ok || !dxf) { nestNotes.push(`Left out: ${file.file_name}. ${reason ?? ''}`.trim()); continue; }
+            nestNotes.push(...result.warnings.map((w) => `${file.file_name}: ${w}`));
+            entries.push({ file, item, dxf, thickness: result.thickness });
           } catch (err) {
+            if (stop.signal.aborted) throw err;
             console.warn(`Failed to extract flat pattern from ${file.file_name}:`, err);
+            nestNotes.push(`Left out: ${file.file_name}. ${(err as Error).message}`);
           }
         }
-      }
+        return entries;
+      };
 
-      if (dxfEntries.length === 0) {
-        setNestingError(`There is no flat pattern to nest. Upload a DXF file for each sheet metal part.${notUnfolded.length ? ` ${notUnfolded.join(' ')}` : ''}`);
+      let entries: NestEntry[] = await unfoldAll(stepJobs);
+      if (entries.length + dxfJobs.length === 0) {
+        setNestingError(`There is no flat pattern to nest. Upload a DXF file for each sheet metal part.${nestNotes.length ? ` ${nestNotes.join(' ')}` : ''}`);
         return;
       }
 
-      // Fetch DXF file contents from S3 (or use pre-extracted content)
-      const dxfContents: string[] = [];
-      const partsMetadata: any[] = [];
-
-      for (let i = 0; i < dxfEntries.length; i++) {
-        const entry = dxfEntries[i] as any;
-        const { file, item } = entry;
-
-        // Use pre-extracted DXF content if available (from STEP conversion)
-        if (entry._dxfContent) {
-          dxfContents.push(entry._dxfContent);
-        } else {
-          // Mint a fresh presigned URL — cached ones expire after 3600s.
-          const url = await getSignedUrl(file.file_path);
-          if (!url) {
-            toast({ title: 'Warning', description: `Could not get URL for ${file.file_name}`, variant: 'destructive' });
-            continue;
-          }
-
-          const response = await fetch(url);
-          if (!response.ok) {
-            toast({ title: 'Warning', description: `Could not download ${file.file_name}`, variant: 'destructive' });
-            continue;
-          }
-          const content = await response.text();
-          dxfContents.push(content);
-        }
-
-        const ov = item.original_values as Record<string, any> | undefined;
-        partsMetadata.push({
-          fileIndex: dxfContents.length - 1,
-          name: item.product_name || file.file_name.replace(/\.dxf$/i, ''),
-          material: (ov && materialOfValues(ov)) || 'unknown',
-          thickness: parseFloat(ov?.thickness) || 1.0,
-          quantity: item.quantity || 1,
-        });
+      setNestingStep('Placing the parts on the sheets');
+      for (const { file, item } of dxfJobs) {
+        // Mint a fresh presigned URL — cached ones expire after 3600s.
+        const url = await getSignedUrl(file.file_path);
+        const text = url ? await fetch(url, { signal: stop.signal }).then((r) => (r.ok ? r.text() : null)).catch(() => null) : null;
+        if (stop.signal.aborted) return;
+        if (text === null) nestNotes.push(`Left out: ${file.file_name}. The file could not be downloaded. Please try again.`);
+        else entries.push({ file, item, dxf: text });
       }
 
-      if (dxfContents.length === 0) {
-        setNestingError('Failed to download any DXF files.');
-        return;
-      }
-
-      // Call nesting API
-      const nestResponse = await fetchWithAuth('/api/notifications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'nest',
-          files: dxfContents,
-          metadata: {
-            parts: partsMetadata,
-            config: {
-              gap: 3,
-              edgeMargin: 5,
-              rotationMode: '90deg',
-              optimizationLevel: 'balanced',
-              ...(selectedSheetSize ? { sheetSize: selectedSheetSize } : {}),
+      const place = async (list: NestEntry[]): Promise<any> => {
+        const response = await fetchWithAuth('/api/notifications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: stop.signal,
+          body: JSON.stringify({
+            action: 'nest',
+            files: list.map((entry) => entry.dxf),
+            metadata: {
+              parts: list.map(({ file, item, thickness }, fileIndex) => {
+                const ov = item.original_values as Record<string, any> | undefined;
+                // A part can have more than one DXF: then only the name of the file tells them apart.
+                const several = list.filter((other) => other.item === item).length > 1;
+                return {
+                  fileIndex,
+                  name: several || !item.product_name ? `${item.product_name ? `${item.product_name}, ` : ''}${file.file_name}` : item.product_name,
+                  material: (ov && materialOfValues(ov)) || 'unknown',
+                  thickness: thickness || unfoldOptions(buildPartInfo(file, item)).expectedThickness || 1,
+                  quantity: item.quantity || 1,
+                };
+              }),
+              config: {
+                gap: 3,
+                edgeMargin: 5,
+                rotationMode: '90deg',
+                optimizationLevel: 'balanced',
+                ...(selectedSheetSize ? { sheetSize: selectedSheetSize } : {}),
+              },
             },
-          },
-        }),
-      });
+          }),
+        });
+        const answer = await response.json();
+        if (!response.ok || !answer.success) throw new Error(answer.error || answer.message || 'Nesting failed');
+        return answer;
+      };
+      /** The entries that are not on the sheets with every piece. */
+      const leftOutOf = (answer: any): Set<number> => new Set([
+        ...(answer.skipped ?? []).map((s: { index: number }) => s.index),
+        ...(answer.parts ?? []).filter((p: any) => p.placed < p.wanted).map((p: any) => p.index),
+      ]);
 
-      const result = await nestResponse.json();
-      if (!nestResponse.ok || !result.success) {
-        setNestingError(result.error || result.message || 'Nesting failed');
+      let result = entries.length > 0 ? await place(entries) : null;
+      let skipped = leftOutOf(result ?? {});
+
+      // A DXF that can not be cut from (often a drawing with several views) does not stop a part that has a STEP file too.
+      const instead = [...stepOf].map(([itemId, file]) => ({ file, item: rfqItems.find((i) => i.id === itemId) }))
+        .filter(({ item }) => dxfJobs.some((job) => job.item === item) && !entries.some((entry, index) => entry.item === item && !skipped.has(index)));
+      if (instead.length > 0) {
+        const unfolded = await unfoldAll(instead);
+        if (unfolded.length > 0) {
+          const reasonOf = new Map(unfolded.map(({ item }) => [item, (result?.skipped ?? []).filter((s: any) => entries[s.index]?.item === item).map((s: any) => `${entries[s.index].file.file_name}: ${s.reason}`).join(' ')]));
+          setNestingStep('Placing the parts on the sheets');
+          entries = [...entries.filter((entry) => !reasonOf.has(entry.item)), ...unfolded];
+          result = await place(entries);
+          skipped = leftOutOf(result);
+          for (const [index, { file, item }] of entries.entries()) {
+            if (reasonOf.has(item)) nestNotes.push(`${nameOf(item)}: the flat pattern of ${file.file_name} ${skipped.has(index) ? 'was tried' : 'is on the sheets'}, not the DXF. ${reasonOf.get(item)}`.trim());
+          }
+        }
+      }
+
+      if (!result) {
+        setNestingError(`There is nothing to nest. ${nestNotes.join(' ')}`);
         return;
       }
 
-      setNestingResult(result);
+      for (const itemId of wanted) if (!entries.some((entry, index) => entry.item.id === itemId && !skipped.has(index))) missing.add(itemId);
+      for (const { file, item, thickness } of entries) {
+        if (!thickness && !unfoldOptions(buildPartInfo(file, item)).expectedThickness) nestNotes.push(`${file.file_name}: no thickness was given, so 1 mm was assumed. Enter the thickness of the part before you buy or cut.`);
+      }
+      // Where the names and folders do not tell whose DXF it is, a person has to look.
+      for (const [index, { file, item }] of entries.entries()) {
+        const step = stepOf.get(item.id);
+        if (step && step !== file && file.file_type === 'application/dxf' && !skipped.has(index)) nestNotes.push(`${nameOf(item)}: ${file.file_name} is on the sheets, not the flat pattern of ${step.file_name}. Check that the DXF is not older than the STEP file.`);
+      }
+      // A drawing and its revision, or two flat patterns: only a person can tell.
+      for (const item of new Set(entries.map((entry) => entry.item))) {
+        const count = entries.filter((entry, index) => entry.item === item && !skipped.has(index)).length;
+        if (count > 1) nestNotes.push(`${nameOf(item)} has ${count} DXF files. ${count === 2 ? 'Both' : 'All'} are in the result, ${item.quantity || 1} of each. If they show the same part, the totals are too high.`);
+      }
+
+      setNestingResult({ ...result, warnings: [...nestNotes, ...(result.warnings ?? [])], leftOut: missing.size, wanted: wanted.size });
     } catch (error: any) {
+      if (stop.signal.aborted) return;
       console.error('Nesting error:', error);
       setNestingError(error.message || 'An unexpected error occurred during nesting.');
     } finally {
-      setNestingLoading(false);
+      // A run that was replaced or closed leaves the state of the next one alone.
+      if (nestingStop.current === stop) setNestingLoading(false);
     }
   };
 
@@ -1328,6 +1337,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
       tolerance: ov?.toleranceLabel || ov?.tolerance || '',
       surfaceRoughness: ov?.surfaceRoughnessLabel || ov?.surfaceRoughness || '',
       surfaceTreatment: ov?.surfaceTreatmentLabel || ov?.surfaceTreatment || '',
+      quantity: Number(item?.quantity) > 0 ? Number(item.quantity) : undefined,
       needsBending: ov?.needsBending === true || ov?.needsBending === 'true',
     };
   };
@@ -1335,45 +1345,13 @@ const RfqDetails = (props: RfqDetailsProps) => {
   const handleManufacturingDrawing = async (file: QuoteFile, item: any) => {
     try {
       setDrawingLoading(file.id);
-      const url = await getStorageUrl(file.file_path);
-      if (!url) {
-        toast({ title: 'Error', description: 'Could not get file URL', variant: 'destructive' });
-        return;
-      }
-      await downloadManufacturingPdf(url, file.file_name, buildPartInfo(file, item));
+      await downloadManufacturingPdf(file, buildPartInfo(file, item));
       toast({ title: 'Manufacturing Drawing Generated', description: 'PDF downloaded successfully.' });
     } catch (error: any) {
       console.error('Manufacturing drawing error:', error);
       toast({ title: 'Drawing Error', description: error.message || 'Failed to generate manufacturing drawing PDF.', variant: 'destructive' });
     } finally {
       setDrawingLoading(null);
-    }
-  };
-
-  const handleViewDrawing = async (file: QuoteFile, item: any) => {
-    setDrawingViewer({ open: true, file, item, data: null, loading: true });
-    try {
-      const url = await getStorageUrl(file.file_path);
-      if (!url) {
-        setDrawingViewer((s) => ({
-          ...s,
-          loading: false,
-          data: { status: 'error', source: 'client', error: 'Could not get file URL' } as FlatPatternResponse,
-        }));
-        return;
-      }
-      const data = await extractFlatPattern(url, file.file_name, buildPartInfo(file, item));
-      setDrawingViewer((s) => ({ ...s, loading: false, data }));
-    } catch (error: any) {
-      setDrawingViewer((s) => ({
-        ...s,
-        loading: false,
-        data: {
-          status: 'error',
-          source: 'client',
-          error: error?.message || 'Failed to fetch flat pattern',
-        } as FlatPatternResponse,
-      }));
     }
   };
 
@@ -1428,7 +1406,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
         description: "Creating zip file of all RFQ files...",
       });
       
-      const count = await downloadAllRfqFiles(id, rfqNumber);
+      const count = await downloadAllRfqFiles(id, rfqNumber, rfqItems);
       
       toast({
         title: "Zip saved",
@@ -1493,6 +1471,9 @@ const RfqDetails = (props: RfqDetailsProps) => {
       </div>
     );
   }
+
+  // All files but the patterns our own nesting once stored; the list of the files at the end of the page shows those too.
+  const sentFiles = new Set(customerFiles(quoteFiles, rfqItems).map((f) => f.id));
 
   return (
     <ErrorBoundary>
@@ -1721,7 +1702,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                       const specs = specsOfPart(item);
                       const itemPartFiles = partFiles[item.id] || [];
                       const threeDFile = modelOf(itemPartFiles);
-                      const drawing = drawingOf(itemPartFiles);
+                      const drawing = drawingOf(itemPartFiles.filter((f) => sentFiles.has(f.id)));
                       const thumb = thumbOf(itemPartFiles, signedUrls);
 
                       return (
@@ -1791,11 +1772,11 @@ const RfqDetails = (props: RfqDetailsProps) => {
                                       variant="outline"
                                       size="sm"
                                       className="gap-1.5 text-xs"
-                                      onClick={() => handleViewDrawing(file, item)}
-                                      title="View the flat pattern, bend schedule and parameters"
+                                      onClick={() => setDrawingViewer({ file, item })}
+                                      title="Flat pattern, bend table and DXF"
                                     >
                                       <FileOutput className="h-3.5 w-3.5" />
-                                      View drawing
+                                      Flat pattern
                                     </Button>
                                     <Button
                                       variant="outline"
@@ -1803,10 +1784,10 @@ const RfqDetails = (props: RfqDetailsProps) => {
                                       className="gap-1.5 text-xs"
                                       disabled={drawingLoading === file.id}
                                       onClick={() => handleManufacturingDrawing(file, item)}
-                                      title="Generate manufacturing drawing PDF with isometric view and flat pattern"
+                                      title="PDF with the flat pattern, the bend table and views of the part"
                                     >
                                       <Download className="h-3.5 w-3.5" />
-                                      {drawingLoading === file.id ? 'Generating...' : 'Download PDF'}
+                                      {drawingLoading === file.id ? 'Making the PDF' : 'Shop drawing (PDF)'}
                                     </Button>
                                   </div>
                                 ))}
@@ -2373,8 +2354,8 @@ const RfqDetails = (props: RfqDetailsProps) => {
         </Dialog>
 
         {/* Nesting Layout Dialog */}
-        <Dialog open={nestingOpen} onOpenChange={setNestingOpen}>
-          <DialogContent className="sm:max-w-[95vw] lg:max-w-[1400px] max-h-[90vh] overflow-y-auto">
+        <Dialog open={nestingOpen} onOpenChange={(open) => { setNestingOpen(open); if (!open) nestingStop.current?.abort(); }}>
+          <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-[95vw] lg:max-w-[1400px] max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Nesting Layout</DialogTitle>
               <DialogDescription>
@@ -2451,7 +2432,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
             {nestingLoading && (
               <div className="flex flex-col items-center justify-center py-16">
                 <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
-                <p className="text-sm text-mh-muted">Running nesting algorithm...</p>
+                <p className="max-w-full break-words px-4 text-center text-sm text-mh-muted" role="status">{nestingStep}</p>
               </div>
             )}
 
@@ -2463,9 +2444,25 @@ const RfqDetails = (props: RfqDetailsProps) => {
             )}
 
             {nestingResult && (
-              <div className="space-y-6">
+              <div className="min-w-0 space-y-6">
+                {/* Above the totals: they are too small when a part is missing. */}
+                {nestingResult.warnings?.length > 0 && (
+                  <div role="alert" className="rounded-lg border border-mh-warn/40 bg-[#FFFBEB] p-3 text-sm text-mh-graphite">
+                    <p className="mb-1 mt-0 font-bold">
+                      {nestingResult.groups?.length === 0 ? 'There is nothing on the sheets.'
+                        : nestingResult.leftOut > 0 ? `${nestingResult.leftOut} of ${nestingResult.wanted} parts ${nestingResult.leftOut === 1 ? 'is' : 'are'} not in this result: the totals below are too low.`
+                          : 'Check before you buy or cut'}
+                    </p>
+                    <ul className="m-0 list-disc space-y-0.5 break-words pl-5">
+                      {nestingResult.warnings.map((w: string, i: number) => (
+                        <li key={i}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {/* Summary */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {nestingResult.groups?.length !== 0 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="rounded-[10px] border border-mh-rule bg-white p-3 text-center">
                     <p className="font-mono text-2xl font-semibold text-mh-graphite">{nestingResult.summary?.totalParts || 0}</p>
                     <p className="text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">Total Parts</p>
@@ -2483,24 +2480,24 @@ const RfqDetails = (props: RfqDetailsProps) => {
                     <p className="text-xs font-bold uppercase tracking-[0.05em] text-mh-muted">Material to buy</p>
                     <p className="text-[11px] text-mh-muted mt-0.5">Finished: {nestingResult.summary?.totalPartsWeightKg ?? '—'} kg</p>
                   </div>
-                </div>
+                </div>}
 
                 {/* Groups */}
                 {nestingResult.groups?.map((group: any, gi: number) => (
                   <div key={gi} className="rounded-[10px] border border-mh-rule overflow-hidden">
                     <div className="bg-mh-paper border-b border-mh-rule px-4 py-2.5">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                         <h4 className="font-semibold text-sm text-mh-graphite">
                           {group.material} &middot; {group.thickness}mm
                         </h4>
-                        <div className="flex items-center gap-3 text-xs text-mh-muted">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mh-muted">
                           <span className="font-medium">Sheet: {group.sheetSize?.w} x {group.sheetSize?.h}mm</span>
                           <span>{group.totalSheets} sheet{group.totalSheets !== 1 ? 's' : ''}</span>
                           <span>Avg. util: {group.avgUtilization}%</span>
                         </div>
                       </div>
                       {/* Material summary: total dimensions + weight */}
-                      <div className="flex items-center gap-4 mt-1.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs">
                         <span className="bg-mh-tint text-mh-teal px-2 py-0.5 rounded font-medium">
                           Total area: {group.totalMaterialDimensions?.totalAreaM2 || '—'} m²
                         </span>
@@ -2567,7 +2564,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                           </div>
                           {sheet.previewSvg && (
                             <div
-                              className="border rounded bg-white overflow-hidden"
+                              className="overflow-x-auto rounded border bg-white"
                               dangerouslySetInnerHTML={{ __html: sheet.previewSvg }}
                             />
                           )}
@@ -2599,17 +2596,6 @@ const RfqDetails = (props: RfqDetailsProps) => {
                   </div>
                 )}
 
-                {/* Warnings */}
-                {nestingResult.warnings?.length > 0 && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    <p className="text-xs font-medium text-amber-800 mb-1">Warnings</p>
-                    <ul className="text-xs text-amber-800 list-disc pl-4 space-y-0.5">
-                      {nestingResult.warnings.map((w: string, i: number) => (
-                        <li key={i}>{w}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
               </div>
             )}
           </DialogContent>
@@ -2637,57 +2623,13 @@ const RfqDetails = (props: RfqDetailsProps) => {
         />
       )}
 
-      {/* Technical Drawing Viewer */}
-      <Dialog
-        open={drawingViewer.open}
-        onOpenChange={(open) =>
-          setDrawingViewer((s) => ({ ...s, open }))
-        }
-      >
-        <DialogContent className="max-w-5xl max-h-[92vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              Technical drawing — {drawingViewer.file?.file_name || 'Part'}
-            </DialogTitle>
-          </DialogHeader>
-          {drawingViewer.loading ? (
-            <div className="p-6 text-center text-sm text-mh-muted">
-              Generating flat pattern…
-            </div>
-          ) : (
-            <TechnicalDrawingViewer
-              flatPattern={drawingViewer.data}
-              partName={
-                drawingViewer.file?.file_name?.replace(/\.[^.]+$/, '') || 'Part'
-              }
-              material={
-                drawingViewer.item
-                  ? buildPartInfo(drawingViewer.file as QuoteFile, drawingViewer.item).material
-                  : undefined
-              }
-              onDownloadPdf={
-                drawingViewer.file && drawingViewer.item
-                  ? () =>
-                      handleManufacturingDrawing(
-                        drawingViewer.file as QuoteFile,
-                        drawingViewer.item,
-                      )
-                  : undefined
-              }
-              onDownloadDxf={
-                drawingViewer.data?.dxf_base64
-                  ? () =>
-                      saveDxf(
-                        drawingViewer.data!.dxf_base64!,
-                        (drawingViewer.file?.file_name?.replace(/\.[^.]+$/, '') ||
-                          'part') + '_flat.dxf',
-                      )
-                  : undefined
-              }
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {drawingViewer && (
+        <FlatPatternDialog
+          file={drawingViewer.file}
+          part={buildPartInfo(drawingViewer.file, drawingViewer.item)}
+          onClose={() => setDrawingViewer(null)}
+        />
+      )}
     </ErrorBoundary>
   );
 };
