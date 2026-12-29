@@ -5,13 +5,13 @@ export type CustomerLanguage = 'cs' | 'da' | 'de' | 'en' | 'es' | 'fi' | 'fr' | 
 export interface CustomerCatalogue {
   common: { hello: string; hello_anon: string; regards: string };
   rfq_received: {
-    subject: string; thanks: string; sent_heading: string; quantity: string; files: string; files_line: string;
+    subject: string; thanks: string; sent_heading: string; quantity: string; files: string; files_line: string; files_missing: string;
     next_heading: string; step1: string; step2: string; step3: string; add: string;
     portal: string; portal_button: string;
   };
   rfq_received_email: { subject: string; thanks: string; files_count: string; add: string };
   missing_info: {
-    subject: string; intro: string; drawing: string; material: string; thickness: string; quantity: string;
+    subject: string; intro: string; files: string; drawing: string; material: string; thickness: string; quantity: string;
     country: string; outro: string;
   };
   contact_reply: {
@@ -19,13 +19,13 @@ export interface CustomerCatalogue {
     next1: string; next2: string; next3: string;
   };
   quote_sent: {
-    subject: string; intro: string; accept: string; questions: string; details: string; ref: string;
+    subject: string; intro: string; accept: string; portal: string; portal_button: string; questions: string; details: string; ref: string;
     company: string; contact: string; date: string;
   };
   password_reset: { subject: string; intro: string; action: string; button: string; outro: string };
   portal_link: { subject: string; intro: string; action: string; button: string; outro: string };
   access_page: {
-    title: string; open: string; open_button: string; first_link: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
+    title: string; open: string; open_button: string; first_link: string; missing: string; used: string; signed_in: string; expired: string; email: string; send: string; sent: string; busy: string; script: string;
   };
   drawing_check: { subject: string; intro: string; first_check: string; next: string; not_you: string };
   nda_accepted: { subject: string; intro: string; attached: string; next: string; not_you: string };

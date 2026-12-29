@@ -91,7 +91,9 @@ it('limits and unknown values: broken details never refuse a request', () => {
 it('the missing-information rules ask neither for a drawing nor for what the page asked', async () => {
   const w = world();
   await send(w, GOOD);
-  const facts = factsOfRequest(w.rows('rfqs')[0]);
+  const facts = factsOfRequest(w.rows('rfqs')[0], [{ id: 'f1', name: 'a.jpg', part_id: PART }]);
   expect(facts.parts[0]).toMatchObject({ drawing: null, material_open: true, quantity: null });
   expect(missingPoints(facts).map((p) => p.code)).toEqual(['country']);
+  // A photo that never arrived is asked for.
+  expect(missingPoints(factsOfRequest(w.rows('rfqs')[0])).map((p) => p.code)).toEqual(['files', 'country']);
 });

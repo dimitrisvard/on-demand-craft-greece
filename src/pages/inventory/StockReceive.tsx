@@ -149,7 +149,7 @@ export default function StockReceive() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <Label>Name *</Label>
-                    <Input value={newMaterial.name} onChange={e => setNewMaterial(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Aluminum 5052" />
+                    <Input value={newMaterial.name} onChange={e => setNewMaterial(p => ({ ...p, name: e.target.value }))} placeholder="e.g. Aluminium 5052" />
                   </div>
                   <div className="space-y-1">
                     <Label>Category *</Label>

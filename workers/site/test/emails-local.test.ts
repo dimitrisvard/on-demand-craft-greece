@@ -3,6 +3,7 @@
 // Resend is reached through a stubbed global fetch; nothing leaves the process.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { customerText } from '../../shared/src/mail/customer-messages.js';
 import type { Env } from '../src/env';
 import type { LocalInput } from '../src/api/emails';
 import { MemoryKV, TestContext } from './helpers/kv';
@@ -235,6 +236,62 @@ describe('customer e-mails in the customer\'s language (step i18n-emails)', () =
     await handleEmails(input('POST', '/api/emails', JSON.stringify({ ...base, customerName: ' ', customerEmail: 'c@example.test', language: 'en' })));
     expect(sentTo('c@example.test').html).toContain('>Hello,</h2>');
     for (const m of [pl, sentTo('b@example.test')]) expect(m.html).not.toMatch(/\b(24|48)\s*(h|hours)\b|Stunden|godzin/);
+  });
+});
+
+describe('the portal link in the quote mail (rfq-pdf)', () => {
+  const LINK = `https://www.micronshub.eu/auth/v1/access?token=${'t'.repeat(42)}1&lang=de`;
+  const quote = { action: 'rfq-pdf', customerName: 'Ada', customerEmail: 'a@example.test', companyName: 'C', rfqNumber: 'RFQ-1', pdfBase64: 'JVBERi0=', country: 'Germany' };
+  type Ask = (i: unknown) => Promise<unknown>;
+  const send = async (body: object, quoteLink?: Ask, cls: 'STAFF' | 'ADMIN' | 'CUSTOMER' | 'ANON' = 'STAFF') => {
+    const { handleEmails } = await import('../src/api/emails');
+    const i = input('POST', '/api/emails', JSON.stringify(body), makeEnv({ RESEND_API_KEY: DUMMY, ...(quoteLink ? { OPS: { quoteLink } as never } : {}) }));
+    const res = await handleEmails({ ...i, principal: { class: cls } });
+    const answer = await res.text();
+    return { status: res.status, answer, html: (JSON.parse(outbound.at(-1)!.body) as { html: string }).html };
+  };
+  const hrefs = (html: string) => [...html.matchAll(/href="([^"]*\/auth\/v1\/access[^"]*)"/g)].map((m) => m[1].replaceAll('&amp;', '&'));
+
+  it('has the link to this quote with the words of the language; the answer to the browser and the log do not have it', async () => {
+    const asked: unknown[] = [];
+    const sent = await send(quote, async (x) => { asked.push(x); return LINK; });
+    expect(asked).toEqual([{ rfq_number: 'RFQ-1', email: 'a@example.test', language: 'de' }]);
+    expect(hrefs(sent.html)).toEqual([LINK]);
+    expect(sent.html).toContain(customerText('de', 'quote_sent', 'portal'));
+    expect(sent.html).toContain(`>${customerText('de', 'quote_sent', 'portal_button')}</a>`);
+    expect(sent.html).toContain(customerText('de', 'quote_sent', 'accept'));
+    expect(sent.status).toBe(200);
+    const said = [...vi.mocked(console.log).mock.calls, ...vi.mocked(console.error).mock.calls].flat().join(' ');
+    for (const place of [sent.answer, said]) expect(place).not.toMatch(/auth\/v1\/access|t{20}/);
+  });
+
+  it('without a link the mail goes out as before: none possible, an error, no answer in time, no binding', async () => {
+    const plain = (await send(quote)).html;
+    expect(plain).not.toMatch(/auth\/v1|undefined|null/);
+    expect(plain).not.toContain(customerText('de', 'quote_sent', 'portal'));
+    for (const ask of [async () => null, async () => { throw new TypeError('no such method'); }] as Ask[]) expect((await send(quote, ask)).html).toBe(plain);
+    const { LINK_TIMEOUT_MS } = await import('../src/api/emails');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const late = send(quote, () => new Promise(() => undefined));
+    await vi.advanceTimersByTimeAsync(LINK_TIMEOUT_MS);
+    expect((await late).html).toBe(plain);
+  });
+
+  it('a link a caller sends is dropped, and only staff cause one to be made', async () => {
+    const mine = { ...quote, quoteLink: 'https://evil.example/auth/v1/access?token=x' };
+    expect(hrefs((await send(mine, async () => null)).html)).toEqual([]);
+    expect(hrefs((await send({ ...quote, quoteLink: LINK })).html)).toEqual([]);
+    const ask = vi.fn(async () => LINK);
+    for (const cls of ['CUSTOMER', 'ANON'] as const) expect(hrefs((await send(mine, ask, cls)).html)).toEqual([]);
+    expect(ask).not.toHaveBeenCalled();
+    // The handler itself, as it runs without this Worker, takes an address of our site only.
+    expect(hrefs((await send(quote, async () => 'https://micronshub.eu.evil.example/auth/v1/access?token=x')).html)).toEqual([]);
+  });
+
+  it('nothing is asked for the other mails', async () => {
+    const ask = vi.fn(async () => LINK);
+    await send({ action: 'contact', name: 'N', email: 'n@example.test', message: 'm', rfqNumber: 'RFQ-1', customerEmail: 'a@example.test' }, ask);
+    expect(ask).not.toHaveBeenCalled();
   });
 });
 

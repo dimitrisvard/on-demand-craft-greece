@@ -2,19 +2,21 @@
 // Pure; no model decides what is asked, it may only word the questions (workers/ops/src/missing-info/).
 //
 // Rules
-//   - drawing    no drawing, picture or CAD file for the part
+//   - files      files the visitor attached that never arrived (PartFacts.files_missing); the point carries their names
+//   - drawing    no drawing, picture or CAD file for the part, and none that got lost on the way (that one is asked for by
+//                its name)
 //   - material   not named, or named in words nobody can price ("metal"); not when the customer asked for advice. A
 //                material that is written but not on our lists is no gap: a person prices it.
-//   - thickness  sheet and laser parts without one, unless a 3D file carries it
+//   - thickness  sheet and laser parts without one, unless a 3D file carries it (also one that is asked for again)
 //   - quantity, country   not said; not a quantity the page asked for already
 //   - Not asked: the process (a person decides it on the intake card) and the tolerance (general tolerances apply when
 //     nothing is written).
 //   - missingState() is the same text for the same gaps, so "once per state" can use it as a key.
 
-import { SHEET_PROCESSES, type RequestFacts } from './request-facts';
+import { isDrawingFile, isModel3d, SHEET_PROCESSES, type RequestFacts } from './request-facts';
 
 /** In the order they are asked. Label = English name for the dashboard. */
-export const MISSING_POINTS = { drawing: 'Drawing or CAD file', material: 'Material', thickness: 'Sheet thickness', quantity: 'Quantity', country: 'Delivery country' } as const;
+export const MISSING_POINTS = { files: 'Files that did not arrive', drawing: 'Drawing or CAD file', material: 'Material', thickness: 'Sheet thickness', quantity: 'Quantity', country: 'Delivery country' } as const;
 export type MissingCode = keyof typeof MISSING_POINTS;
 export const MISSING_CODES = Object.keys(MISSING_POINTS) as MissingCode[];
 
@@ -22,20 +24,24 @@ export interface MissingPoint {
   code: MissingCode;
   /** Numbers of the parts it is missing for (PartFacts.no); empty for a point of the whole request. */
   parts: number[];
+  /** Only for 'files': their names as the visitor's computer had them (untrusted text). */
+  files?: string[];
 }
 
 export function missingPoints(facts: RequestFacts): MissingPoint[] {
   const { parts } = facts;
+  const lost = parts.filter((p) => p.files_missing?.length);
   const found: Record<MissingCode, number[] | null> = {
-    drawing: parts.filter((p) => p.drawing === false).map((p) => p.no),
+    files: lost.map((p) => p.no),
+    drawing: parts.filter((p) => p.drawing === false && !p.files_missing?.some(isDrawingFile)).map((p) => p.no),
     material: parts.filter((p) => !p.material_named && !p.material_open).map((p) => p.no),
-    thickness: parts.filter((p) => (SHEET_PROCESSES as readonly string[]).includes(p.process ?? '') && p.thickness_mm === null && !p.model_3d).map((p) => p.no),
+    thickness: parts.filter((p) => (SHEET_PROCESSES as readonly string[]).includes(p.process ?? '') && p.thickness_mm === null && !p.model_3d && !p.files_missing?.some(isModel3d)).map((p) => p.no),
     quantity: parts.filter((p) => p.quantity === null && !p.quantity_open).map((p) => p.no),
     country: facts.country === null ? [] : null,
   };
   return MISSING_CODES.flatMap((code) => {
     const list = found[code];
-    return list === null || (code !== 'country' && list.length === 0) ? [] : [{ code, parts: list }];
+    return list === null || (code !== 'country' && list.length === 0) ? [] : [{ code, parts: list, ...(code === 'files' ? { files: [...new Set(lost.flatMap((p) => p.files_missing ?? []))] } : {}) }];
   });
 }
 

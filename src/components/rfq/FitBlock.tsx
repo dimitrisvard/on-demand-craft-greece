@@ -6,14 +6,17 @@
 //     file only shows their answers. No model takes part.
 //   - The limits are the settings of the switch "Ask for missing information"; an empty one shows as "not checked".
 //   - Sizes come from the CAD analysis and are read only when a size limit is set.
+//   - Nothing here is stored: both answers are worked out from the request and its stored files (storedFiles.ts) each time
+//     the page shows them, so a file that arrives later, and an old request, need no recalculation.
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { agentDb, agentQueries, agentRetry } from '@/lib/agentDb';
 import { DT, MONO, pill, type PillTone } from '@/components/dashboard/orders/opsStyles';
-import { factsOfMail, factsOfRequest, type FactFile, type FileSize, type MailAttachment, type RequestFacts } from '../../../workers/shared/src/business/request-facts';
+import { factsOfMail, factsOfRequest, type FileSize, type MailAttachment, type RequestFacts } from '../../../workers/shared/src/business/request-facts';
 import { FIT_LIMITS_FLAG, fitScore, limitsOf, NO_LIMITS, type FitLimits, type FitResult } from '../../../workers/shared/src/business/fit-score';
 import { MISSING_POINTS, missingPoints, openChoices } from '../../../workers/shared/src/business/missing-info';
+import { useStoredFiles } from './storedFiles';
 
 const RESULT: Record<FitResult, { text: string; tone: PillTone }> = {
   yes: { text: 'ok', tone: 'green' },
@@ -60,6 +63,7 @@ export function FitBlock({ facts, limits, limitsFailed = false }: { facts: Reque
             {missing.map((m) => (
               <li key={m.code}>
                 {MISSING_POINTS[m.code]}
+                {m.files && <span className="[overflow-wrap:anywhere]">: {m.files.join(', ')}</span>}
                 {m.parts.length > 0 && <span className="text-mh-muted">{partsText(m.parts)}</span>}
               </li>
             ))}
@@ -98,12 +102,6 @@ export function MailFitBlock({ parsed, attachments, process }: { parsed: Record<
   );
 }
 
-async function readFiles(rfqId: string): Promise<FactFile[]> {
-  const { data, error } = await agentDb.from('rfq_files').select('id, file_name, part_id').eq('rfq_id', rfqId);
-  if (error) throw error;
-  return ((data ?? []) as Array<{ id: string; file_name: string; part_id: string | null }>).map((f) => ({ id: f.id, name: f.file_name, part_id: f.part_id }));
-}
-
 async function readSizes(rfqId: string): Promise<FileSize[]> {
   const { data, error } = await agentDb.from('cad_jobs').select('rfq_file_id, result').eq('rfq_id', rfqId).limit(100);
   if (error) throw error;
@@ -115,10 +113,10 @@ async function readSizes(rfqId: string): Promise<FileSize[]> {
 }
 
 /** A stored request. */
-export function RequestFitCard({ rfq }: { rfq: { id: string; country?: unknown; parts_details?: unknown } | null }) {
+export function RequestFitCard({ rfq }: { rfq: { id: string; country?: unknown; parts_details?: unknown; created_at?: string | null } | null }) {
   const id = rfq?.id ?? '';
   const { limits, failed, ready } = useFitLimits();
-  const files = useQuery({ queryKey: ['fit-files', id], queryFn: () => readFiles(id), enabled: id !== '', retry: 1 });
+  const { files, arriving } = useStoredFiles(rfq);
   const wantSizes = limits.max_size_sheet_mm !== null || limits.max_size_cnc_mm !== null;
   const sizes = useQuery({ queryKey: ['fit-sizes', id], queryFn: () => readSizes(id), enabled: id !== '' && wantSizes, retry: 1 });
   if (!rfq) return null;
@@ -132,6 +130,7 @@ export function RequestFitCard({ rfq }: { rfq: { id: string; country?: unknown; 
           <p role="alert" className="m-0 text-sm text-[#B91C1C]">The files of this request could not be read, so the fit is not shown.</p>
         ) : files.data && ready && !sizes.isLoading ? (
           <>
+            {arriving && <p role="status" className="m-0 mb-3 text-[13px] text-[#92400E]">The request is new and files may still be on their way. This updates by itself.</p>}
             <FitBlock facts={factsOfRequest(rfq, files.data, sizes.data ?? [])} limits={limits} limitsFailed={failed} />
             {sizes.isError && <p role="alert" className="m-0 mt-2 text-[13px] text-[#92400E]">The sizes of the CAD files could not be read.</p>}
           </>

@@ -16,6 +16,9 @@
 //     Content-Disposition decides nothing: mail clients send PDFs, drawings and photos inline as well.
 
 import PostalMime from 'postal-mime';
+import { decodeEntities } from '../../../shared/src/business/post-text';
+
+export { decodeEntities };
 
 export type AttachmentKind = 'step' | 'dxf' | 'stl' | 'pdf' | 'image' | 'zip' | 'other';
 
@@ -109,28 +112,6 @@ export function messageIdTokens(value: string | null | undefined, max = MAX_REFE
     out.push(match[0]);
   }
   return out;
-}
-
-// Named entities common in business mail; any other named entity is left as written.
-const ENTITIES: Record<string, string> = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', shy: '', plusmn: '\u00b1', deg: '\u00b0', euro: '\u20ac',
-  copy: '\u00a9', reg: '\u00ae', trade: '\u2122', times: '\u00d7', divide: '\u00f7', micro: '\u00b5', ndash: '\u2013',
-  mdash: '\u2014', hellip: '\u2026', bull: '\u2022', middot: '\u00b7', lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201c',
-  rdquo: '\u201d', laquo: '\u00ab', raquo: '\u00bb', sect: '\u00a7', para: '\u00b6', sup2: '\u00b2', sup3: '\u00b3',
-  frac12: '\u00bd', frac14: '\u00bc', frac34: '\u00be', oslash: '\u00f8', Oslash: '\u00d8', auml: '\u00e4', Auml: '\u00c4',
-  ouml: '\u00f6', Ouml: '\u00d6', uuml: '\u00fc', Uuml: '\u00dc', szlig: '\u00df', eacute: '\u00e9', Eacute: '\u00c9',
-  egrave: '\u00e8', agrave: '\u00e0', aacute: '\u00e1', iacute: '\u00ed', oacute: '\u00f3', uacute: '\u00fa', ntilde: '\u00f1',
-  ccedil: '\u00e7', aring: '\u00e5', Aring: '\u00c5', aelig: '\u00e6', AElig: '\u00c6',
-};
-
-export function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, body: string) => {
-    if (body[0] === '#') {
-      const code = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ' ';
-    }
-    return ENTITIES[body] ?? ENTITIES[body.toLowerCase()] ?? whole;
-  });
 }
 
 /** replace() for a pattern that ends with `end`: only up to the last `end`, so that tags that never end cost no time. */

@@ -12,9 +12,10 @@
 //      then Show HN: GET <algolia>/search_by_date?tags=show_hn&numericFilters=created_at_i><since>&hitsPerPage=50;
 //      a non-2xx answer is no hits (status counted in algolia_status); hits are merged by objectID (a later hit
 //      replaces an earlier one, first-seen order kept)
-//   5. per hit: live keyword scoring (hn variant: material_specific only); noise is skipped; the live leads row is
-//      upserted with on_conflict=source,external_id, ignore-duplicates, return=representation; an upsert error is
-//      counted; the live Telegram text is sent for a 'high' or 'medium' row only when the upsert inserted it (D-14)
+//   5. per hit: HTML and entities become plain text (plainHit, hnLeadRow); live keyword scoring (hn variant:
+//      material_specific only); noise is skipped; the live leads row is upserted with
+//      on_conflict=source,external_id, ignore-duplicates, return=representation; an upsert error is counted; the
+//      live Telegram text is sent for a 'high' or 'medium' row only when the upsert inserted it (D-14)
 //   6. close 'succeeded' with {scanned, matched, leads_new, high_or_medium, errors, algolia_status}; ack.
 //   A request that throws (network, timeout) or an unreadable answer fails the whole tick, as live (where it
 //   answered 500): the run closes 'failed' with a fixed code and the counts so far, and the message is acked; the
@@ -38,6 +39,7 @@ import {
   type CollectorOptions,
 } from './common';
 import { loadKeywords, matchKeywords } from './keywords';
+import { plainPostText } from '../../../shared/src/business/post-text';
 import { notifyText } from '../notify/index';
 import { hnLeadAlert } from './telegram-lead';
 
@@ -102,7 +104,15 @@ export function hnSince(newestPostedAt: unknown, nowMs: number): number {
   return newestPostedAt ? Math.floor(new Date(newestPostedAt as string).getTime() / 1000) - 60 : Math.floor(nowMs / 1000) - 3600;
 }
 
-/** Pure: the leads row the live collector upserts for a scored hit. */
+const plain = <T>(v: T): T => (typeof v === 'string' ? (plainPostText(v) as T) : v);
+
+/** Pure: the hit with the HTML entities of title and text decoded (I&#x27;m), for the keywords. */
+export function plainHit(hit: HnHit): HnHit {
+  return { ...hit, title: plain(hit.title), story_text: plain(hit.story_text) };
+}
+
+/** Pure: the leads row the live collector upserts for a scored hit, as plain text. The tags go before the entities are
+ *  decoded, so that a "&lt;" somebody wrote stays in the text. */
 export function hnLeadRow(hit: HnHit, m: ReturnType<typeof matchKeywords>): Record<string, unknown> {
   const postUrl = `https://news.ycombinator.com/item?id=${hit.objectID}`;
   const isShowHN = (hit._tags as string[] | null | undefined)?.includes('show_hn');
@@ -111,8 +121,8 @@ export function hnLeadRow(hit: HnHit, m: ReturnType<typeof matchKeywords>): Reco
     source: 'hackernews',
     external_id: hit.objectID,
     subreddit: isShowHN ? 'Show HN' : 'Hacker News',
-    title: hit.title,
-    body: storyText ? storyText.replace(/<[^>]+>/g, '') : null,
+    title: plain(hit.title),
+    body: storyText ? plain(storyText.replace(/<[^>]+>/g, '')) : null,
     url: (hit.url as string) || postUrl,
     author: hit.author,
     score: (hit.points as number) || 0,
@@ -197,7 +207,8 @@ export function makeHnScanHandler(o: CollectorOptions = {}): P5ScrapeHandler {
       out.scanned = allHits.size;
 
       for (const hit of allHits.values()) {
-        const text = `${hit.title} ${(hit.story_text as string) || ''}`;
+        const post = plainHit(hit);
+        const text = `${post.title} ${(post.story_text as string) || ''}`;
         const m = matchKeywords(text, keywords, 'hn');
         if (m.score === 'noise') continue;
         out.matched++;

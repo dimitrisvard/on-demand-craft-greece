@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import { controlClass, Field } from '@/components/quote-form/fields';
 import { Breadcrumbs, CtaBand, MhButton, SectionHeading, SpecTable } from '@/design';
@@ -26,7 +27,7 @@ const NOTE_LIST = 'mh-card m-0 px-6 py-2 list-none divide-y divide-mh-rule max-w
 // Loaded only on their own address (roadmap WP 10.1 and 10.5).
 const DrawingCheckPage = lazy(() => import('./DrawingCheckPage'));
 const BendDataPage = lazy(() => import('./BendDataPage'));
-const LOADING = <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+const LOADING = <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
 
 /**
  * Calculator page (/{lang}/tools/<slug>, roadmap WP 7.6). Texts, example, formula, source and tables come from the

@@ -334,10 +334,11 @@ describe('the request sent afterwards', () => {
       return new Response('{"id":"m1"}', { status: 200, headers: { 'content-type': 'application/json' } });
     });
     const ctx = { waitUntil: (p: Promise<unknown>) => void pending.push(p), passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
+    // Without the queue the mail does not wait for the file (data-plane/rfq-notify-wait.test.ts has that).
     const r = await handleDataPlane(new Request('https://www.micronshub.eu/rest/v1/rpc/create_public_rfq', {
       method: 'POST', headers: { apikey: 'anon', 'content-type': 'application/json' },
       body: JSON.stringify({ p_payload: { contact_email: 'ada@customer.test', language: 'de', parts: [{ quantity: 1, original_values: { files: ['a.step'] } }], ...more } }),
-    }), { ...env, TELEGRAM_BOT_TOKEN: undefined, AUTH_JWT_SECRET: 'x'.repeat(40) } as unknown as DataPlaneEnv, ctx);
+    }), { ...env, AGENT_EVENTS: undefined, TELEGRAM_BOT_TOKEN: undefined, AUTH_JWT_SECRET: 'x'.repeat(40) } as unknown as DataPlaneEnv, ctx);
     while (pending.length) await pending.shift();
     vi.unstubAllGlobals();
     expect(r.status).toBe(200);

@@ -24,6 +24,7 @@
 // follow descriptions on the web; the services do not publish their format. Other services (Syften, KWatch, Google Alerts)
 // are read by what any alert must have: a linked title, or a title followed by its address.
 
+import { plainPostText } from '../../../shared/src/business/post-text';
 import { readFlag } from '../agents/flags';
 import { loadKeywords, matchKeywords } from '../collectors/keywords';
 import { DbError, type Db } from '../db/postgrest';
@@ -360,7 +361,7 @@ export function readRedditAlert(mail: Pick<RouteMail, 'text' | 'links'>): AlertR
 /** The posts of inbound_emails.parsed, checked again. */
 function postsOf(parsed: Record<string, unknown>): AlertPost[] {
   const list = Array.isArray(parsed.posts) ? parsed.posts.slice(0, MAX_POSTS) : [];
-  const text = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
+  const text = (v: unknown): string | null => (typeof v === 'string' && v ? plainPostText(v) : null);
   return list.flatMap((p: Record<string, unknown> | null) => {
     const id = text(p?.thread_id);
     if (!p || !id || !THREAD_ID.test(id)) return [];

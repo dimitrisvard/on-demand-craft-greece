@@ -463,7 +463,7 @@
     "screw-holes": {
       "name": "Csavarfuratok",
       "title": "Átmenőfurat és süllyesztés: táblázat",
-      "description": "Átmenőfuratok az ISO 273 szerint M1,6-tól M36-ig, hengeres süllyesztések és 90°-os kúpos süllyesztések egy táblázatban.",
+      "description": "Átmenőfuratok az ISO 273 szerint M1,6-tól M36-ig, valamint hengeres és 90°-os kúpos süllyesztések csavarokhoz, egy táblázatban.",
       "h1": "Átmenőfuratok és süllyesztések",
       "lead": "Válasszon csavarméretet, és olvassa le a rajzra kerülő furatokat.",
       "formula": "Az ISO 273 három illeszkedésben adja meg az átmenőfuratokat. A hengeres süllyesztés hengeresfejű, a kúpos süllyesztettfejű, belső kulcsnyílású csavarokhoz való.",

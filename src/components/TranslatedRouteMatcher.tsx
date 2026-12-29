@@ -15,6 +15,7 @@ import { isReplacementSlug } from '../../middleware/replacement-parts/slugs';
 import { renamedServiceRedirectTarget } from '../../middleware/slugs';
 import { isSupplierFormSlug } from '../../middleware/supplier-form/slugs';
 import type { Lang } from '../../middleware/types';
+import PagePlaceholder from '@/components/PagePlaceholder';
 
 // Lazy load page components (code-splitting)
 const Services = lazy(() => import('../pages/Services'));
@@ -186,16 +187,16 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
   }
   
   if (currentSlug && !currentSubSlug && isReplacementSlug(lang, currentSlug)) {
-    return <Suspense fallback={<main id="main" className="mh min-h-[60vh]" aria-busy="true" />}><ReplacementPartsPage lang={lang as Lang} /></Suspense>;
+    return <Suspense fallback={<PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>}><ReplacementPartsPage lang={lang as Lang} /></Suspense>;
   }
   if (currentSlug && !currentSubSlug && isDesignOfficesSlug(lang, currentSlug)) {
-    return <Suspense fallback={<main id="main" className="mh min-h-[60vh]" aria-busy="true" />}><DesignOfficesPage lang={lang as Lang} /></Suspense>;
+    return <Suspense fallback={<PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>}><DesignOfficesPage lang={lang as Lang} /></Suspense>;
   }
 
   // Supplier enquiry form (roadmap WP 9.5): its slugs come from a table of their own; the page is the 404 while it is off.
   if (currentSlug && !currentSubSlug && isSupplierFormSlug(lang, currentSlug)) {
     return (
-      <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+      <Suspense fallback={<PagePlaceholder><div className="min-h-screen" aria-busy="true" /></PagePlaceholder>}>
         <SupplierFormPage lang={lang as Lang} />
       </Suspense>
     );
@@ -216,7 +217,7 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
     const Component = ROUTE_MAP[pathSegment];
     if (Component) {
       return (
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+        <Suspense fallback={<PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>}>
           <Component />
         </Suspense>
       );
@@ -236,7 +237,7 @@ const TranslatedRouteMatcher: React.FC<TranslatedRouteMatcherProps> = ({ slug, s
   const Component = ROUTE_MAP[englishPath];
   if (Component) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading...</div>}>
+      <Suspense fallback={<PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>}>
         <Component />
       </Suspense>
     );

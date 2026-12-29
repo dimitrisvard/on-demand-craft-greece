@@ -20,6 +20,7 @@
 //   - agent_runs and log lines carry ids and codes only.
 
 import { UUID_RE } from '../../../shared/src/agent-api';
+import { plainLead } from '../../../shared/src/business/post-text';
 import { DEFAULT_TENANT_ID, readFlag } from '../agents/flags';
 import { monthlyCapReached } from '../agents/monthly-cap';
 import { loadPrompt, registerPromptSource, selectPrompt } from '../agents/prompts/registry';
@@ -144,7 +145,8 @@ function addressOf(lead: LeadRow): string | null {
 }
 
 async function loadLead(db: Db, id: string): Promise<LeadRow | null> {
-  return (await db.select<LeadRow & Record<string, unknown>>('leads', { columns: COLUMNS, filters: [['id', 'eq', id]], limit: 1 }))[0] ?? null;
+  const lead = (await db.select<LeadRow & Record<string, unknown>>('leads', { columns: COLUMNS, filters: [['id', 'eq', id]], limit: 1 }))[0];
+  return lead ? plainLead(lead) : null;
 }
 
 type ReplyMessage = Extract<AgentEventV1, { type: 'reddit-reply' }>;

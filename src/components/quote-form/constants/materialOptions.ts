@@ -7,9 +7,9 @@ export interface MaterialOption {
 export const materialOptions: MaterialOption[] = [
   {
     value: 'aluminum',
-    label: 'Aluminum',
+    label: 'Aluminium',
     subtypes: [
-      { value: 'any', label: 'Any available aluminum grade' },
+      { value: 'any', label: 'Any available aluminium grade' },
       { value: '2007', label: 'Aluminium 2007 / 3.1645 / Al‑CuMgPb' },
       { value: '2017A', label: 'Aluminium 2017A / 3.1325 / Al‑Cu4Mg' },
       { value: '5083', label: 'Aluminium 5083 / 3.3547 / Al‑Mg4.5Mn' },

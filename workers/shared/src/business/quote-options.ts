@@ -18,17 +18,22 @@
 //   - Rounding: roundMoney() (half up to the cent) for every unit price, line total and sum; only a price made from a
 //     partner's cost is rounded up (priceFromCost). Totals: quoteSums(). The minimum order value counts once per quote, on
 //     the chosen lines, before shipping; shipping is the approved amount whatever is chosen.
-//   - Delivery date of an order with a choice: the slowest chosen line, in working days (Monday to Friday) from the
+//   - Delivery date of an order with a choice: the slowest chosen line, in working days (working-days.ts) from the
 //     acceptance; standard delivery takes the working days printed on every offer. A quality document (quality-docs.ts)
 //     comes with the parts and counts no days.
 
 import type { LinePartnerCost, PartnerPrice } from './partner-cost';
 import type { QualityDoc } from './quality-docs';
+import { addWorkingDays } from './working-days';
 
 export const QUOTE_OPTIONS_FLAG = 'quote.options' as const;
 
 /** Standard delivery time printed on every offer (owner, 14 Dec 2026: keep 21 working days). */
 export const STANDARD_WORKING_DAYS = 21;
+/** Working days of each speed the quote form offers, for a quote without choices (rfqs.delivery_speed). */
+const SPEED_WORKING_DAYS: ReadonlyMap<unknown, number> = new Map([['urgent', 7], ['express', 14], ['standard', STANDARD_WORKING_DAYS]]);
+/** A request without a speed gets the time its offer names. */
+export const workingDaysOfSpeed = (speed: unknown): number => SPEED_WORKING_DAYS.get(speed) ?? STANDARD_WORKING_DAYS;
 /** Days an offer is valid; it can be accepted to the end of the last day. */
 export const OFFER_VALID_DAYS = 14;
 /** Quantities next to the requested one. */
@@ -293,16 +298,6 @@ export function requestedLines(offer: readonly OfferLine[]): QuoteChoice['lines'
 
 export function isSameChoice(stored: QuoteChoice['lines'], lines: QuoteChoice['lines']): boolean {
   return stored.length === lines.length && stored.every((s) => lines.some((l) => l.line_no === s.line_no && l.qty === s.qty && l.speed === s.speed));
-}
-
-/** The day n working days (Monday to Friday) after `from`, as YYYY-MM-DD (UTC). Public holidays are not known here. */
-export function addWorkingDays(from: Date, n: number): string {
-  let day = Date.parse(`${from.toISOString().slice(0, 10)}T00:00:00Z`);
-  for (let left = n; left > 0; ) {
-    day += DAY_MS;
-    if (![0, 6].includes(new Date(day).getUTCDay())) left--;
-  }
-  return new Date(day).toISOString().slice(0, 10);
 }
 
 /** The slowest line decides: an order is one delivery. */

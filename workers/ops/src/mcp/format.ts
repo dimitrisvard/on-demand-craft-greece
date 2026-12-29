@@ -3,6 +3,8 @@
 // :1723-1750). The remote texts use plain-text markers instead of pictographs, ISO timestamps (UTC) instead of the
 // host's locale, and masked e-mail addresses in lists.
 
+import { plainLead } from '../../../shared/src/business/post-text';
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 
@@ -34,7 +36,8 @@ export function isoDate(value: unknown, fallback = 'N/A'): string {
   return Number.isNaN(d.getTime()) ? fallback : d.toISOString().slice(0, 10);
 }
 
-export function formatLead(lead: Row): string {
+export function formatLead(row: Row): string {
+  const lead = plainLead(row);
   const score = lead.manual_score || lead.auto_score;
   return [
     `[${score?.toUpperCase?.() ?? 'UNSCORED'}] ${lead.title}`,

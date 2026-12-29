@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Download } from 'lucide-react';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import ToolsUnavailable from '@/components/content/ToolsUnavailable';
@@ -27,7 +28,7 @@ export default function BendDataPage({ lang }: { lang: Lang }) {
   const { state, again } = useBendData();
   const text = useBendDataText(state === 'off' ? null : lang);
   if (state === 'off') return <NotFound />;
-  if (state === 'loading' || !text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (state === 'loading' || !text) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   if (state === 'failed') return <ToolsUnavailable title={withBrand(text.ui.title)} h1={text.ui.h1} onRetry={again} />;
   return <Page lang={lang} data={state} text={text} />;
 }

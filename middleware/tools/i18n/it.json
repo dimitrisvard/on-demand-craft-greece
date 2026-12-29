@@ -508,7 +508,7 @@
     "bar-tube-weight": {
       "name": "Peso di barre e tubi",
       "title": "Calcolo del peso di barre e tubi",
-      "description": "Peso di barre tonde, quadre, piatte ed esagonali e di tubi in acciaio, inox, alluminio, leghe di rame e plastiche.",
+      "description": "Calcola il peso di barre tonde, quadre, piatte ed esagonali e di tubi in acciaio, inox, alluminio, leghe di rame e plastiche.",
       "h1": "Calcolo del peso di barre e tubi",
       "lead": "Scegliete forma e materiale e inserite le misure. Ottenete il peso per pezzo, per metro e totale.",
       "formula": "A è la sezione, l la lunghezza, ρ la densità, d un diametro, s la chiave e t lo spessore della parete.",

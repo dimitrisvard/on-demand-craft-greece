@@ -20,6 +20,8 @@
 //        Business records (roadmap WP 1.1): what an RPC reports (attribution, events) and the events of a direct write
 //        to rfqs or orders are stored after the answer, through ctx.waitUntil (src/business/); a write that names a
 //        status costs one read of the row before it
+//        The mails about a new request (rfq-notify.ts) go out after the answer; those of a request with files after its
+//        last file, which every insert into rfq_files is checked for (rfq-notify-wait.ts)
 //   6. CORS headers for a matching origin; one log line `data <surface> <target> <method> <status> <ms>` (G7-8).
 //   7. A failed create_public_rfq, whatever the reason, adds one to a counter without any data of the request
 //      (roadmap WP 1.7, form-errors.ts).
@@ -50,7 +52,8 @@ import { resolveDataPrincipal, sessionCheckerFor } from './principal';
 import { handleStorage } from './storage/router';
 import { handleT2Admin, t2FaultFor } from './t2-admin';
 import { refuseAnonymousRfq } from './public-rfq-gate';
-import { hintsOfRequest, notifyNewRfq, recordQuoteConsent, rfqIdOfAnswer, type SubmitHints } from './rfq-notify';
+import { hintsOfRequest, recordQuoteConsent, rfqIdOfAnswer, type SubmitHints } from './rfq-notify';
+import { fileStored, notifyWhenReady, type WaitDeps } from './rfq-notify-wait';
 
 const notFound = (): Response => new Response(null, { status: 404 });
 
@@ -124,6 +127,7 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
     const isNewRfq = request.method.toUpperCase() === 'POST' && isNewRfqPath(rest);
     const rowWrite = rowWriteOf(request.method.toUpperCase(), rest, url.searchParams);
     const requestCopy = isNewRfq ? request.clone() : null;
+    const fileCopy = request.method.toUpperCase() === 'POST' && rest === 'rfq_files' ? request.clone() : null;
     const prepared = rowWrite ? await prepareRowWrite(records(), rowWrite, request.clone()) : null;
     if (isNewRfq && resolved.principal.kind === 'anon') {
       const refused = await refuseAnonymousRfq(request.clone(), env, driver, now());
@@ -136,6 +140,7 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
     if (isNewRfq && requestCopy && ok) {
       ctx.waitUntil(notifyAfterCreate(env, driver, records(), requestCopy, response.clone(), resolved.principal.kind === 'anon'));
     }
+    if (fileCopy && ok) ctx.waitUntil(fileStored(waitDeps(env, driver, records()), fileCopy));
     return response;
   }
 
@@ -154,7 +159,9 @@ async function route(request: Request, url: URL, env: DataPlaneEnv, ctx: Executi
   return handleFunctions(request, rest, { env, ctx, principal, auth, engine, driver, sessions, now, uuid });
 }
 
-/** Reads the new RFQ id from the answer and sends the notifications of src/data-plane/rfq-notify.ts. Never throws. */
+const waitDeps = (env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, db: D1Db): WaitDeps => ({ env, driver, db, mailer: resendMailer({ apiKey: env.RESEND_API_KEY, baseUrl: env.RESEND_API_BASE }) });
+
+/** Reads the new RFQ id from the answer and has the notifications sent, now or after the files (rfq-notify-wait.ts). Never throws. */
 async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1Driver>, db: D1Db, request: Request, response: Response, anonymous: boolean): Promise<void> {
   try {
     const id = rfqIdOfAnswer(await response.json());
@@ -165,9 +172,8 @@ async function notifyAfterCreate(env: DataPlaneEnv, driver: ReturnType<typeof d1
     } catch {
       /* the RPC already accepted the body; hints are optional */
     }
-    const mailer = resendMailer({ apiKey: env.RESEND_API_KEY, baseUrl: env.RESEND_API_BASE });
     if (hints.marketing && hints.contactEmail) await recordQuoteConsent(env, db, hints, request.headers.get('cf-ipcountry'));
-    await notifyNewRfq({ env, driver, db, mailer }, id, hints);
+    await notifyWhenReady(waitDeps(env, driver, db), id, hints);
   } catch {
     console.error(formatLogLine(LOG_PREFIX, 'rfq notify failed', { step: 'hook' }));
   }

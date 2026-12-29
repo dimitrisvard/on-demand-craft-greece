@@ -13,7 +13,7 @@ export type StepKey = 'parts' | 'contact' | 'review';
 /**
  * skipContact: signed-in customers (portal) see only the delivery part of step 2; their contact comes from the profile
  * prefill, which can lack a last name. Validating fields they cannot see would block them with an invisible error.
- * emailOnly (quote.no_account): of the contact step only the e-mail address is required.
+ * emailOnly (quote.no_account): the first and last name are optional; e-mail address and country stay required.
  * targetLang (quote.target_price is on): the typed target price must be an amount as that language writes it, or empty.
  */
 export function buildSchemas(t: Translate, opts: { skipContact?: boolean; askCountry?: boolean; emailOnly?: boolean; targetLang?: string } = {}): Record<StepKey, Yup.AnyObjectSchema> {
@@ -51,9 +51,9 @@ export function buildSchemas(t: Translate, opts: { skipContact?: boolean; askCou
     latestOfferDate: Yup.string(),
   });
 
-  const needed = (message: string) => (opts.emailOnly ? Yup.string().trim() : Yup.string().trim().required(message));
+  const name = (message: string) => (opts.emailOnly ? Yup.string().trim() : Yup.string().trim().required(message));
 
-  const country = needed(t('mh_q_err_country', 'Choose the country the parts go to.'));
+  const country = Yup.string().trim().required(t('mh_q_err_country', 'Choose the country the parts go to.'));
 
   const { targetLang } = opts;
   const target = targetLang === undefined ? {} : {
@@ -70,8 +70,8 @@ export function buildSchemas(t: Translate, opts: { skipContact?: boolean; askCou
       country,
     }),
     contact: Yup.object().shape({
-      firstName: needed(t('mh_q_err_first_name', 'Enter your first name.')),
-      lastName: needed(t('mh_q_err_last_name', 'Enter your last name.')),
+      firstName: name(t('mh_q_err_first_name', 'Enter your first name.')),
+      lastName: name(t('mh_q_err_last_name', 'Enter your last name.')),
       email: Yup.string()
         .trim()
         .email(t('mh_q_err_email_format', 'Enter an e-mail address like name@company.com.'))

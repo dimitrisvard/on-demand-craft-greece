@@ -1,6 +1,6 @@
 {
   "ui": {
-    "title": "Free drawing check for CNC and sheet metal parts",
+    "title": "Free drawing check: CNC and sheet metal parts",
     "description": "Drop one part drawing and see at once what is missing on it and what may raise the price. Free, without an account; the file is deleted after one day.",
     "nav": "Drawing check",
     "h1": "Free drawing check",

@@ -22,6 +22,7 @@ import { LANGUAGES, type Lang, type ServiceId } from '../../middleware/types';
 import { sketchCopy } from '../../middleware/labels/quoteLabels';
 import { useSiteFlag } from '@/lib/siteFlags';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
+import PagePlaceholder from '@/components/PagePlaceholder';
 // Sections on the desk ground. Tables stay on the white sheet (their sticky first column is white).
 const DESK_SECTIONS = new Set<ServiceSectionId>(['processes', 'questions']);
 
@@ -61,7 +62,7 @@ const ServicePage: React.FC<ServicePageProps> = ({ slug }) => {
   );
 
   if (isLoading) {
-    return <main id="main" className="mh min-h-[70vh]" aria-busy="true" />;
+    return <PagePlaceholder><main id="main" className="mh min-h-[70vh]" aria-busy="true" /></PagePlaceholder>;
   }
 
   const quote = getLocalizedPath('/quote');

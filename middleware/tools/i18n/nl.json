@@ -280,7 +280,7 @@
     "bend-allowance": {
       "name": "Uitslag van zetwerk",
       "title": "Uitslag van zetwerk berekenen",
-      "description": "Bereken uitslaglengte en buigaftrek van een gezet plaatdeel uit plaatdikte, binnenradius, buighoek en K-factor.",
+      "description": "Bereken de uitslaglengte en de buigaftrek van een gezet plaatdeel uit de plaatdikte, de binnenradius, de buighoek en de K-factor.",
       "h1": "Uitslag van zetwerk berekenen",
       "lead": "Bereken de uitslaglengte van een plaatdeel met één zetting, samen met de buigaftrek.",
       "formula": "BA is de lengte van de neutrale lijn door de zetting. K geeft aan hoe diep die lijn in de plaat ligt, als deel van de dikte.",
@@ -310,7 +310,7 @@
     "laser-cutting-cost": {
       "name": "Kosten lasersnijden",
       "title": "Kosten van lasersnijden schatten",
-      "description": "Globale kostenmarge voor lasergesneden plaatdelen uit maat, dikte, materiaal en aantal. Een schatting, geen aanbod.",
+      "description": "Bereken een globale kostenmarge voor lasergesneden plaatdelen uit maat, dikte, materiaal en aantal. Een schatting, geen aanbod.",
       "h1": "Kosten van lasersnijden schatten",
       "lead": "Zie een globale kostenmarge voor vlakke lasergesneden delen voordat u een tekening stuurt.",
       "formula": "De schatting is oppervlak maal een factor. Het oppervlak is de rechthoek om het deel maal het aantal. De factor f heeft per materiaal en dikte een lage en een hoge waarde per vierkante meter.",

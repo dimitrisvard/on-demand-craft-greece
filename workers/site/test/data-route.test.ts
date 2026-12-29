@@ -10,6 +10,7 @@
 //     one line `data <surface> <target> <method> <status> <ms>` without a query, header or path value (G7-8).
 // Synthetic data; tokens and keys are built at run time.
 
+import { tampered } from '../../shared/test/helpers/tamper';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signAccessToken } from '../../shared/src/auth/session-token';
 import { INTERNAL_DATA_ORIGIN } from '../../shared/src/data/constants';
@@ -293,7 +294,7 @@ describe('the site in-process handler', () => {
     const local = dataFetch(baseEnv({ DB: sqlite.d1, OPS: ops2 as unknown as SiteDataEnv['OPS'], AUTH_JWT_SECRET: SECRET }));
     const verified = await local(`${INTERNAL_DATA_ORIGIN}/rest/v1/user_roles?select=role`, { headers: { apikey: 'microns-public-anon-key', authorization: `Bearer ${token}` } });
     expect(await verified.json()).toEqual([{ role: 'production_manager' }]);
-    const forged = await local(`${INTERNAL_DATA_ORIGIN}/rest/v1/user_roles?select=role`, { headers: { apikey: 'microns-public-anon-key', authorization: `Bearer ${token.slice(0, -2)}xx` } });
+    const forged = await local(`${INTERNAL_DATA_ORIGIN}/rest/v1/user_roles?select=role`, { headers: { apikey: 'microns-public-anon-key', authorization: `Bearer ${tampered(token)}` } });
     expect([forged.status, ((await forged.json()) as { code: string }).code]).toEqual([401, 'PGRST301']);
     expect(ops2.fetch).not.toHaveBeenCalled();
   });

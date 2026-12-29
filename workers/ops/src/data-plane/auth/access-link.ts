@@ -9,9 +9,17 @@
 // readAccessLink() and uses it up with consumeAccessLink(). Only 'portal' links start a session (access.ts).
 //
 // Rules
-//   - The secret of a link is 32 random bytes. D1 holds its SHA-256 only, and no log line, error or answer names it.
-//   - The link carries the secret behind '#': a browser never sends that part, so it reaches no request log, no
-//     referrer and no mail scanner's request. The page moves it into the body of a POST.
+//   - The secret of a link is 32 random bytes. D1 holds its SHA-256 only, and no log line or error of ours names it.
+//   - The link carries the secret as the query parameter 'token', the first one of the address (accessPath). Until December
+//     2026 it stood behind '#'. That part is never sent to a server, so every mail program and link checker that rewrites
+//     links dropped it, and the customer got a page without a secret. A query parameter survives the rewriting, a redirect,
+//     a reload and "open in another window". First, because a program that cuts the address at '&', or writes it as '&amp;',
+//     then harms the language only, and the row knows that too. What the parameter costs, and what covers it:
+//       a link checker that fetches the address    opening the page changes nothing; only the button's POST does
+//       request logs of the platform               they may hold the address. Our own log lines name the path only. The
+//                                                  secret works once and for a few days
+//       the browser history of a shared computer   the same: after the button the address is worthless
+//       the referrer                               the page sends none and loads nothing (access-page.ts)
 //   - A 'portal' link is never created for an address that must sign in with a password: an account with a staff,
 //     admin or partner role or a role in a tenant, the address of a production partner, or a deleted account
 //     (privilegedAddressSql). The caller's answer to the visitor must not say so.
@@ -20,7 +28,7 @@
 
 import { formatLogLine } from '../../../../shared/src/http/log';
 import type { SqlDriver, SqlStatement } from '../../../../shared/src/data/types';
-import { customerLanguage } from '../../../../shared/src/mail/customer-messages.js';
+import { customerLanguage, type CustomerLanguage } from '../../../../shared/src/mail/customer-messages.js';
 import { readFlag, type AgentFlagKey } from '../../agents/flags';
 import { LOG_PREFIX, type OpsEnv } from '../../env';
 import { siteOrigin } from './redirects';
@@ -34,7 +42,7 @@ export interface AccessPurpose {
   flag: AgentFlagKey | null;
   /** True: no link for an address that must sign in with a password (see the header). */
   customersOnly: boolean;
-  /** The page on the site that reads the secret from the fragment. */
+  /** The page on the site that takes the secret as the query parameter 'token'. */
   path: string;
 }
 
@@ -82,6 +90,12 @@ function errorName(error: unknown): string {
   return error instanceof Error ? error.name : 'unknown';
 }
 
+/** The path and query of the page of a link. The secret holds [A-Za-z0-9_-] only, so nothing in the address needs escaping
+ *  but the '&' in HTML. */
+export function accessPath(purpose: AccessPurposeKey, language: CustomerLanguage, token: string): string {
+  return `${ACCESS_PURPOSES[purpose].path}?token=${token}&lang=${language}`;
+}
+
 /** Creates a link and returns its address, or null (rules in the header). */
 export async function createAccessLink(deps: AccessLinkDeps, input: AccessLinkInput, limit?: AccessLinkLimit): Promise<AccessLink | null> {
   const purpose: AccessPurpose = ACCESS_PURPOSES[input.purpose];
@@ -116,7 +130,7 @@ export async function createAccessLink(deps: AccessLinkDeps, input: AccessLinkIn
     statement.sql += ' RETURNING id';
     const [result] = await deps.driver.batch([statement]);
     if ((result?.rows.length ?? 0) === 0) return null;
-    return { id, url: `${siteOrigin({ SITE_ORIGIN: deps.env.SITE_ORIGIN ?? '' })}${purpose.path}?lang=${language}#${token}`, expires_at: expiresAt };
+    return { id, url: `${siteOrigin({ SITE_ORIGIN: deps.env.SITE_ORIGIN ?? '' })}${accessPath(input.purpose, language, token)}`, expires_at: expiresAt };
   } catch (error) {
     console.error(formatLogLine(LOG_PREFIX, 'access link failed', { purpose: input.purpose, error: errorName(error) }));
     return null;
@@ -143,6 +157,19 @@ export async function readAccessLink(deps: Pick<AccessLinkDeps, 'driver' | 'now'
     params: [await sha256Hex(token), purpose, canonicalNow(deps.now?.() ?? new Date())],
   });
   return rowOf(result.rows[0]);
+}
+
+/** What became of the link of a secret: for the words of a page, never for a decision (consumeAccessLink decides). */
+export type AccessLinkState = 'live' | 'used' | 'expired' | 'unknown';
+
+/** The state of the link of a secret and the language of its mail. Does not use it up. */
+export async function accessLinkState(deps: Pick<AccessLinkDeps, 'driver' | 'now'>, token: unknown, purpose: AccessPurposeKey): Promise<{ state: AccessLinkState; language: string | null }> {
+  if (!isOneTimeTokenShape(token)) return { state: 'unknown', language: null };
+  const { rows } = await deps.driver.all({
+    sql: "SELECT CASE WHEN used_at IS NOT NULL THEN 'used' WHEN expires_at > ? THEN 'live' ELSE 'expired' END AS state, language FROM customer_access_links WHERE token_sha256 = ? AND purpose = ?",
+    params: [canonicalNow(deps.now?.() ?? new Date()), await sha256Hex(token), purpose],
+  });
+  return rows[0] ? { state: rows[0].state as AccessLinkState, language: text(rows[0].language) } : { state: 'unknown', language: null };
 }
 
 /** Uses a link up and returns it; null when it was not live. Of two calls at once exactly one gets the row. */

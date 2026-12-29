@@ -24,6 +24,11 @@
 //                   passing failure is retried like a card's), and the lead score (src/enrichment/leads.ts), which
 //                   runs on the queue "scrapes" so that no message here waits for an outside service;
 //                   a new request also goes to src/missing-info/; one from an AI assistant to none of the last two
+//   missing-info    the same look at a request whose files were still being uploaded, a few minutes later (sent by this
+//                   consumer to itself with a delay until the files are there or the wait is over)
+//   rfq-notice      the mails about a new request whose files did not all arrive in time, or that the mail provider did not
+//                   take at the first try (src/data-plane/rfq-notify-wait.ts; sent with a delay by the data plane when the
+//                   request came in, and by this consumer to itself while files are still arriving or the provider is busy)
 // Rules
 //   - Messages are handled one at a time; a thrown error retries that message only (queue max_retries 3, then the
 //     DLQ agent-events-dlq). An inbound reply that fails on its last attempt is closed: run 'failed' with the error
@@ -36,11 +41,14 @@
 //   - Log lines carry the message type, ids and outcome only.
 
 import { UUID_RE } from '../../../shared/src/agent-api';
+import { d1Driver } from '../../../shared/src/data/driver';
 import { ASSISTANT_CHANNEL } from '../../../shared/src/business/assistant-quote';
 import { describeError } from '../../../shared/src/compat/vercel-node';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { readFlag } from '../agents/flags';
 import { failCaseStudy, handleCaseStudy } from '../case-studies/draft';
+import type { DataPlaneEnv } from '../data-plane/env';
+import { lookAtFiles, type NoticeMessage } from '../data-plane/rfq-notify-wait';
 import { failDraftSend, sendApprovedDraft } from '../drafts/index';
 import type { SenderRegistry } from '../drafts/senders';
 import { isAlreadyExists, postOrderInstanceId } from '../agents/ids';
@@ -54,7 +62,7 @@ import { applyStatusDecision } from '../orders/status-card';
 import { failInboundReply, failReplyPick, handleInboundReply, handleReplyPick, type ReplyDeps } from '../replies/inbound';
 import type { CardV1 } from '../agents/cards/index';
 import { queueLeadScore } from '../enrichment/leads';
-import { askForMissing } from '../missing-info/index';
+import { askForMissing, FILES_CHECK_S } from '../missing-info/index';
 import { announceEvent } from '../notify/digest';
 import { isTransient, notifyVia, type Notice } from '../notify/index';
 import type { NotifyType } from '../notify/rules';
@@ -174,7 +182,23 @@ async function businessEvent(env: OpsEnv, ports: Ports, m: BusinessEventMessageV
   await queueLeadScore(env, m);
   const said = [order, vat, announced].filter((x) => x !== null).join(',');
   if (m.event !== 'rfq_received') return said;
-  return `${said}, ${await askForMissing(env, ports, m.subject_id, { last: attempts >= MAX_ATTEMPTS })}`;
+  return `${said}, ${await missingInfo(env, ports, m.subject_id, attempts)}`;
+}
+
+/** Asks for what is missing, or comes back to it while files are on the way. */
+async function missingInfo(env: OpsEnv, ports: Ports, rfqId: string, attempts: number): Promise<string> {
+  const outcome = await askForMissing(env, ports, rfqId, { last: attempts >= MAX_ATTEMPTS });
+  if (outcome === 'files_pending') {
+    if (!env.AGENT_EVENTS) throw new Error('AGENT_EVENTS binding missing');
+    await env.AGENT_EVENTS.send({ v: 1, type: 'missing-info', rfq_id: rfqId }, { contentType: 'json', delaySeconds: FILES_CHECK_S });
+  }
+  return outcome;
+}
+
+/** The mails about a request whose files did not all arrive. */
+async function rfqNotice(env: DataPlaneEnv, ports: Ports, m: NoticeMessage, attempts: number): Promise<string> {
+  if (!env.DB) throw new Error('DB binding missing');
+  return lookAtFiles({ env, driver: d1Driver(env.DB), db: ports.db, mailer: ports.mailer, now: () => ports.clock.now() }, m, attempts >= MAX_ATTEMPTS);
 }
 
 async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: AgentEventV1, attempts: number): Promise<string> {
@@ -238,6 +262,10 @@ async function handle(env: OpsEnv, ports: Ports, deps: AgentEventsDeps, body: Ag
       }
     case 'business-event':
       return businessEvent(env, ports, body, attempts);
+    case 'missing-info':
+      return missingInfo(env, ports, body.rfq_id, attempts);
+    case 'rfq-notice':
+      return rfqNotice(env, ports, body, attempts);
     default:
       return 'unknown';
   }

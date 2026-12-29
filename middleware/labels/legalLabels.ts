@@ -5,14 +5,14 @@
 //
 // Facts (docs/rebuild/FACTS.md, rule 8): the storage entries and Google tags listed here are the ones the site
 // sets (src/contexts/LanguageContext.tsx, src/components/CookieConsentBanner.tsx, quote popup, supabase-js session,
-// src/lib/attribution.ts after consent,
-// index.html gtag with consent mode). Durations of the Google cookies are Google's documented defaults.
+// the draft of the quote form, src/lib/attribution.ts and src/lib/googleTag.ts after consent). The banner says the same in
+// short (cookie_consent_message). Durations of the Google cookies are Google's documented defaults.
 import type { Lang } from '../types';
 
 /** Date of the cookie policy text below (ISO). Change it whenever the text changes. */
-export const COOKIE_POLICY_UPDATED = '2026-12-24';
+export const COOKIE_POLICY_UPDATED = '2026-12-29';
 
-/** Google tag identifiers loaded by index.html. */
+/** The Analytics property of src/lib/googleTag.ts; it is part of a cookie's name. */
 export const GA_MEASUREMENT_ID = 'G-G6T5PMFLRH';
 
 export interface LegalLayoutCopy {
@@ -38,11 +38,12 @@ export interface CookiePolicyCopy {
   langPurpose: string;
   consentPurpose: string;
   popupPurpose: string;
+  draftPurpose: string;
   sessionName: string;
   sessionPurpose: string;
   analyticsH2: string;
   analyticsText: string;
-  analyticsRestricted: string;
+  analyticsRestricted: string;   // nothing is loaded or stored before the visitor accepts
   gaPurpose: string;
   gaStatePurpose: string;
   adsPurpose: string;
@@ -86,11 +87,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Remembers the language you chose.',
       consentPurpose: 'Remembers your answer to the cookie banner.',
       popupPurpose: 'Stops the quote reminder from appearing again too soon.',
+      draftPurpose: 'Keeps a quote request you have started, without its files, so that you can continue later. It is deleted when you send the request.',
       sessionName: 'Sign-in session',
       sessionPurpose: 'Keeps you signed in to your customer account. Only stored when you sign in.',
       analyticsH2: 'Analytics and advertising, only with your consent',
       analyticsText: 'If you accept, we use Google Analytics to understand how the site is used and Google Ads conversion tracking to see which ads lead to quote requests. The provider is Google Ireland Limited.',
-      analyticsRestricted: 'Until you accept, and after you decline, these Google tags run in a restricted mode: they do not store or read cookies and send only basic signals without cookie identifiers.',
+      analyticsRestricted: 'Until you accept, neither service is loaded: your browser does not contact them and none of the entries below are stored. The same holds after you decline. If you had accepted before, both stop and their cookies are deleted.',
       gaPurpose: 'Google Analytics: tells visits apart.',
       gaStatePurpose: 'Google Analytics: keeps the state of a visit.',
       adsPurpose: 'Google Ads: links an ad click to a quote request.',
@@ -125,11 +127,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Speichert die von Ihnen gewählte Sprache.',
       consentPurpose: 'Speichert Ihre Antwort auf den Cookie-Hinweis.',
       popupPurpose: 'Verhindert, dass der Angebotshinweis zu früh erneut erscheint.',
+      draftPurpose: 'Bewahrt eine angefangene Anfrage ohne die Dateien auf, damit Sie später weitermachen können. Wird gelöscht, wenn Sie die Anfrage absenden.',
       sessionName: 'Anmeldesitzung',
       sessionPurpose: 'Hält Sie in Ihrem Kundenkonto angemeldet. Wird nur bei der Anmeldung gespeichert.',
       analyticsH2: 'Analyse und Werbung, nur mit Ihrer Einwilligung',
       analyticsText: 'Wenn Sie zustimmen, nutzen wir Google Analytics, um zu verstehen, wie die Website genutzt wird, und das Conversion-Tracking von Google Ads, um zu sehen, welche Anzeigen zu Angebotsanfragen führen. Anbieter ist Google Ireland Limited.',
-      analyticsRestricted: 'Bis Sie zustimmen, und nachdem Sie abgelehnt haben, laufen diese Google-Tags in einem eingeschränkten Modus: Sie speichern und lesen keine Cookies und senden nur einfache Signale ohne Cookie-Kennungen.',
+      analyticsRestricted: 'Bis Sie zustimmen, wird keiner der beiden Dienste geladen: Ihr Browser nimmt keine Verbindung zu ihnen auf und keiner der folgenden Einträge wird gespeichert. Das gilt auch, wenn Sie ablehnen. Hatten Sie vorher zugestimmt, enden beide Dienste und ihre Cookies werden gelöscht.',
       gaPurpose: 'Google Analytics: unterscheidet Besuche.',
       gaStatePurpose: 'Google Analytics: speichert den Stand eines Besuchs.',
       adsPurpose: 'Google Ads: ordnet einen Anzeigenklick einer Angebotsanfrage zu.',
@@ -164,11 +167,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Mémorise la langue que vous avez choisie.',
       consentPurpose: 'Mémorise votre réponse au bandeau cookies.',
       popupPurpose: 'Évite que le rappel de devis réapparaisse trop tôt.',
+      draftPurpose: 'Conserve une demande de devis commencée, sans ses fichiers, pour que vous puissiez continuer plus tard. Supprimée lorsque vous envoyez la demande.',
       sessionName: 'Session de connexion',
       sessionPurpose: 'Vous garde connecté à votre compte client. Enregistrée uniquement lorsque vous vous connectez.',
       analyticsH2: 'Mesure d’audience et publicité, uniquement avec votre consentement',
       analyticsText: 'Si vous acceptez, nous utilisons Google Analytics pour comprendre l’utilisation du site et le suivi des conversions Google Ads pour savoir quelles annonces mènent à des demandes de devis. Le fournisseur est Google Ireland Limited.',
-      analyticsRestricted: 'Tant que vous n’avez pas accepté, et après un refus, ces balises Google fonctionnent en mode restreint : elles n’enregistrent ni ne lisent de cookies et n’envoient que des signaux de base sans identifiant de cookie.',
+      analyticsRestricted: 'Tant que vous n’avez pas accepté, aucun des deux services n’est chargé : votre navigateur ne les contacte pas et aucune des entrées ci-dessous n’est enregistrée. Il en va de même après un refus. Si vous aviez accepté auparavant, les deux services s’arrêtent et leurs cookies sont supprimés.',
       gaPurpose: 'Google Analytics : distingue les visites.',
       gaStatePurpose: 'Google Analytics : conserve l’état d’une visite.',
       adsPurpose: 'Google Ads : relie un clic sur une annonce à une demande de devis.',
@@ -203,11 +207,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Recuerda el idioma que eligió.',
       consentPurpose: 'Recuerda su respuesta al aviso de cookies.',
       popupPurpose: 'Evita que el recordatorio de presupuesto vuelva a aparecer demasiado pronto.',
+      draftPurpose: 'Guarda una solicitud de presupuesto empezada, sin sus archivos, para que pueda continuar más tarde. Se borra al enviar la solicitud.',
       sessionName: 'Sesión iniciada',
       sessionPurpose: 'Mantiene abierta la sesión de su cuenta de cliente. Solo se guarda cuando inicia sesión.',
       analyticsH2: 'Analítica y publicidad, solo con su consentimiento',
       analyticsText: 'Si acepta, usamos Google Analytics para entender cómo se usa el sitio y el seguimiento de conversiones de Google Ads para saber qué anuncios generan solicitudes de presupuesto. El proveedor es Google Ireland Limited.',
-      analyticsRestricted: 'Mientras no acepte, y después de rechazar, estas etiquetas de Google funcionan en un modo restringido: no guardan ni leen cookies y solo envían señales básicas sin identificadores de cookies.',
+      analyticsRestricted: 'Mientras no acepte, no se carga ninguno de los dos servicios: su navegador no se conecta con ellos y no se guarda ninguna de las entradas siguientes. Lo mismo ocurre si rechaza. Si había aceptado antes, ambos servicios se detienen y sus cookies se borran.',
       gaPurpose: 'Google Analytics: distingue las visitas.',
       gaStatePurpose: 'Google Analytics: guarda el estado de una visita.',
       adsPurpose: 'Google Ads: relaciona un clic en un anuncio con una solicitud de presupuesto.',
@@ -242,11 +247,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Ricorda la lingua scelta.',
       consentPurpose: 'Ricorda la sua risposta al banner dei cookie.',
       popupPurpose: 'Evita che il promemoria per il preventivo ricompaia troppo presto.',
+      draftPurpose: 'Conserva una richiesta di preventivo iniziata, senza i file, per permetterle di continuare più tardi. Viene eliminata quando invia la richiesta.',
       sessionName: 'Sessione di accesso',
       sessionPurpose: 'La mantiene connesso al suo account cliente. Salvata solo quando accede.',
       analyticsH2: 'Statistiche e pubblicità, solo con il suo consenso',
       analyticsText: 'Se accetta, usiamo Google Analytics per capire come viene usato il sito e il monitoraggio delle conversioni di Google Ads per sapere quali annunci portano a richieste di preventivo. Il fornitore è Google Ireland Limited.',
-      analyticsRestricted: 'Finché non accetta, e dopo un rifiuto, questi tag di Google funzionano in modalità limitata: non salvano né leggono cookie e inviano solo segnali di base senza identificatori dei cookie.',
+      analyticsRestricted: 'Finché non accetta, nessuno dei due servizi viene caricato: il suo browser non li contatta e nessuna delle voci seguenti viene salvata. Lo stesso vale dopo un rifiuto. Se prima aveva accettato, entrambi i servizi si fermano e i loro cookie vengono eliminati.',
       gaPurpose: 'Google Analytics: distingue le visite.',
       gaStatePurpose: 'Google Analytics: conserva lo stato di una visita.',
       adsPurpose: 'Google Ads: collega il clic su un annuncio a una richiesta di preventivo.',
@@ -281,11 +287,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Onthoudt de taal die u hebt gekozen.',
       consentPurpose: 'Onthoudt uw antwoord op de cookiemelding.',
       popupPurpose: 'Voorkomt dat de offerteherinnering te snel opnieuw verschijnt.',
+      draftPurpose: 'Bewaart een offerteaanvraag waaraan u bent begonnen, zonder de bestanden, zodat u later verder kunt gaan. Wordt verwijderd wanneer u de aanvraag verstuurt.',
       sessionName: 'Inlogsessie',
       sessionPurpose: 'Houdt u ingelogd in uw klantaccount. Alleen opgeslagen wanneer u inlogt.',
       analyticsH2: 'Analyse en advertenties, alleen met uw toestemming',
       analyticsText: 'Als u akkoord gaat, gebruiken we Google Analytics om te begrijpen hoe de site wordt gebruikt en conversietracking van Google Ads om te zien welke advertenties tot offerteaanvragen leiden. De aanbieder is Google Ireland Limited.',
-      analyticsRestricted: 'Zolang u niet akkoord bent gegaan, en nadat u hebt geweigerd, werken deze Google-tags in een beperkte modus: ze slaan geen cookies op en lezen er geen, en sturen alleen basissignalen zonder cookie-ID’s.',
+      analyticsRestricted: 'Zolang u niet akkoord bent gegaan, wordt geen van beide diensten geladen: uw browser maakt er geen verbinding mee en geen van de onderstaande gegevens wordt opgeslagen. Hetzelfde geldt nadat u hebt geweigerd. Was u eerder akkoord gegaan, dan stoppen beide diensten en worden hun cookies verwijderd.',
       gaPurpose: 'Google Analytics: onderscheidt bezoeken.',
       gaStatePurpose: 'Google Analytics: bewaart de status van een bezoek.',
       adsPurpose: 'Google Ads: koppelt een klik op een advertentie aan een offerteaanvraag.',
@@ -320,11 +327,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Zapamiętuje wybrany język.',
       consentPurpose: 'Zapamiętuje odpowiedź na komunikat o plikach cookie.',
       popupPurpose: 'Zapobiega zbyt szybkiemu ponownemu wyświetleniu przypomnienia o wycenie.',
+      draftPurpose: 'Przechowuje rozpoczęte zapytanie ofertowe, bez plików, aby można było dokończyć je później. Jest usuwane po wysłaniu zapytania.',
       sessionName: 'Sesja logowania',
       sessionPurpose: 'Utrzymuje zalogowanie na koncie klienta. Zapisywana tylko po zalogowaniu.',
       analyticsH2: 'Analityka i reklama, tylko za Twoją zgodą',
       analyticsText: 'Jeśli wyrazisz zgodę, używamy Google Analytics, aby zrozumieć, jak korzystasz z serwisu, oraz śledzenia konwersji Google Ads, aby sprawdzić, które reklamy prowadzą do zapytań ofertowych. Dostawcą jest Google Ireland Limited.',
-      analyticsRestricted: 'Dopóki nie wyrazisz zgody, a także po odmowie, tagi Google działają w trybie ograniczonym: nie zapisują ani nie odczytują plików cookie i wysyłają tylko podstawowe sygnały bez identyfikatorów cookie.',
+      analyticsRestricted: 'Dopóki nie wyrazisz zgody, żadna z tych usług nie jest ładowana: przeglądarka się z nimi nie łączy i żaden z poniższych wpisów nie jest zapisywany. Tak samo jest po odmowie. Jeśli wcześniej była udzielona zgoda, obie usługi przestają działać, a ich pliki cookie są usuwane.',
       gaPurpose: 'Google Analytics: rozróżnia wizyty.',
       gaStatePurpose: 'Google Analytics: przechowuje stan wizyty.',
       adsPurpose: 'Google Ads: łączy kliknięcie reklamy z zapytaniem ofertowym.',
@@ -359,11 +367,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Lembra o idioma que escolheu.',
       consentPurpose: 'Lembra a sua resposta ao aviso de cookies.',
       popupPurpose: 'Evita que o lembrete de orçamento volte a aparecer demasiado cedo.',
+      draftPurpose: 'Guarda um pedido de orçamento começado, sem os ficheiros, para que possa continuar mais tarde. É apagado quando envia o pedido.',
       sessionName: 'Sessão iniciada',
       sessionPurpose: 'Mantém a sessão da sua conta de cliente iniciada. Só é guardada quando inicia sessão.',
       analyticsH2: 'Análise e publicidade, apenas com o seu consentimento',
       analyticsText: 'Se aceitar, usamos o Google Analytics para perceber como o site é utilizado e o acompanhamento de conversões do Google Ads para saber que anúncios levam a pedidos de orçamento. O fornecedor é a Google Ireland Limited.',
-      analyticsRestricted: 'Enquanto não aceitar, e depois de recusar, estas etiquetas da Google funcionam num modo restrito: não guardam nem leem cookies e enviam apenas sinais básicos sem identificadores de cookies.',
+      analyticsRestricted: 'Enquanto não aceitar, nenhum dos dois serviços é carregado: o seu navegador não os contacta e nenhuma das entradas abaixo é guardada. O mesmo se aplica depois de recusar. Se tinha aceitado antes, ambos os serviços param e os respetivos cookies são apagados.',
       gaPurpose: 'Google Analytics: distingue as visitas.',
       gaStatePurpose: 'Google Analytics: guarda o estado de uma visita.',
       adsPurpose: 'Google Ads: associa um clique num anúncio a um pedido de orçamento.',
@@ -398,11 +407,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Kommer ihåg språket du valde.',
       consentPurpose: 'Kommer ihåg ditt svar på cookiemeddelandet.',
       popupPurpose: 'Hindrar att offertpåminnelsen visas igen för tidigt.',
+      draftPurpose: 'Sparar en påbörjad offertförfrågan, utan filerna, så att du kan fortsätta senare. Raderas när du skickar förfrågan.',
       sessionName: 'Inloggningssession',
       sessionPurpose: 'Håller dig inloggad på ditt kundkonto. Sparas bara när du loggar in.',
       analyticsH2: 'Analys och annonsering, bara med ditt samtycke',
       analyticsText: 'Om du godkänner använder vi Google Analytics för att förstå hur webbplatsen används och konverteringsspårning i Google Ads för att se vilka annonser som leder till offertförfrågningar. Leverantör är Google Ireland Limited.',
-      analyticsRestricted: 'Tills du godkänner, och efter att du har avböjt, körs Google-taggarna i ett begränsat läge: de sparar och läser inga cookies och skickar bara grundläggande signaler utan cookie-ID.',
+      analyticsRestricted: 'Tills du godkänner laddas ingen av tjänsterna: din webbläsare kontaktar dem inte och ingen av posterna nedan sparas. Detsamma gäller efter att du har avböjt. Om du hade godkänt tidigare stoppas båda tjänsterna och deras cookies raderas.',
       gaPurpose: 'Google Analytics: skiljer besök åt.',
       gaStatePurpose: 'Google Analytics: sparar läget för ett besök.',
       adsPurpose: 'Google Ads: kopplar ett annonsklick till en offertförfrågan.',
@@ -437,11 +447,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Husker det sprog, du har valgt.',
       consentPurpose: 'Husker dit svar på cookiebanneret.',
       popupPurpose: 'Forhindrer, at påmindelsen om tilbud vises igen for tidligt.',
+      draftPurpose: 'Gemmer en påbegyndt tilbudsforespørgsel uden filerne, så du kan fortsætte senere. Slettes, når du sender forespørgslen.',
       sessionName: 'Login-session',
       sessionPurpose: 'Holder dig logget ind på din kundekonto. Gemmes kun, når du logger ind.',
       analyticsH2: 'Analyse og annoncering, kun med dit samtykke',
       analyticsText: 'Hvis du accepterer, bruger vi Google Analytics til at forstå, hvordan webstedet bruges, og konverteringssporing i Google Ads til at se, hvilke annoncer der fører til tilbudsforespørgsler. Udbyderen er Google Ireland Limited.',
-      analyticsRestricted: 'Indtil du accepterer, og efter du har afvist, kører disse Google-tags i en begrænset tilstand: de gemmer og læser ikke cookies og sender kun grundlæggende signaler uden cookie-id’er.',
+      analyticsRestricted: 'Indtil du accepterer, indlæses ingen af de to tjenester: din browser kontakter dem ikke, og ingen af posterne nedenfor gemmes. Det samme gælder, efter at du har afvist. Hvis du havde accepteret tidligere, stopper begge tjenester, og deres cookies slettes.',
       gaPurpose: 'Google Analytics: skelner mellem besøg.',
       gaStatePurpose: 'Google Analytics: gemmer status for et besøg.',
       adsPurpose: 'Google Ads: forbinder et annonceklik med en tilbudsforespørgsel.',
@@ -476,11 +487,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Muistaa valitsemasi kielen.',
       consentPurpose: 'Muistaa vastauksesi evästeilmoitukseen.',
       popupPurpose: 'Estää tarjousmuistutusta näkymästä uudelleen liian pian.',
+      draftPurpose: 'Säilyttää aloittamasi tarjouspyynnön ilman tiedostoja, jotta voit jatkaa myöhemmin. Poistetaan, kun lähetät pyynnön.',
       sessionName: 'Kirjautumisistunto',
       sessionPurpose: 'Pitää sinut kirjautuneena asiakastilillesi. Tallennetaan vain, kun kirjaudut sisään.',
       analyticsH2: 'Analytiikka ja mainonta, vain suostumuksellasi',
       analyticsText: 'Jos hyväksyt, käytämme Google Analyticsia ymmärtääksemme, miten sivustoa käytetään, ja Google Adsin konversioseurantaa nähdäksemme, mitkä mainokset johtavat tarjouspyyntöihin. Palveluntarjoaja on Google Ireland Limited.',
-      analyticsRestricted: 'Ennen kuin hyväksyt, ja kieltäytymisen jälkeen, nämä Google-tagit toimivat rajoitetussa tilassa: ne eivät tallenna tai lue evästeitä ja lähettävät vain perussignaaleja ilman evästetunnisteita.',
+      analyticsRestricted: 'Ennen kuin hyväksyt, kumpaakaan palvelua ei ladata: selaimesi ei ota niihin yhteyttä eikä mitään alla olevista tiedoista tallenneta. Sama koskee tilannetta, jossa olet kieltäytynyt. Jos olit aiemmin hyväksynyt, molemmat palvelut pysähtyvät ja niiden evästeet poistetaan.',
       gaPurpose: 'Google Analytics: erottaa käynnit toisistaan.',
       gaStatePurpose: 'Google Analytics: säilyttää käynnin tilan.',
       adsPurpose: 'Google Ads: yhdistää mainoksen napsautuksen tarjouspyyntöön.',
@@ -515,11 +527,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Husker språket du valgte.',
       consentPurpose: 'Husker svaret ditt på varselet om informasjonskapsler.',
       popupPurpose: 'Hindrer at påminnelsen om tilbud vises igjen for tidlig.',
+      draftPurpose: 'Tar vare på en påbegynt tilbudsforespørsel, uten filene, slik at du kan fortsette senere. Slettes når du sender forespørselen.',
       sessionName: 'Påloggingsøkt',
       sessionPurpose: 'Holder deg pålogget kundekontoen din. Lagres bare når du logger på.',
       analyticsH2: 'Analyse og annonsering, bare med ditt samtykke',
       analyticsText: 'Hvis du godtar, bruker vi Google Analytics for å forstå hvordan nettstedet brukes, og konverteringssporing i Google Ads for å se hvilke annonser som fører til tilbudsforespørsler. Leverandøren er Google Ireland Limited.',
-      analyticsRestricted: 'Til du godtar, og etter at du har avslått, kjører disse Google-taggene i en begrenset modus: de lagrer og leser ikke informasjonskapsler og sender bare grunnleggende signaler uten ID-er fra informasjonskapsler.',
+      analyticsRestricted: 'Før du godtar, lastes ingen av tjenestene inn: nettleseren din kontakter dem ikke, og ingen av oppføringene nedenfor lagres. Det samme gjelder etter at du har avslått. Hvis du hadde godtatt tidligere, stopper begge tjenestene, og informasjonskapslene deres slettes.',
       gaPurpose: 'Google Analytics: skiller besøk fra hverandre.',
       gaStatePurpose: 'Google Analytics: tar vare på statusen til et besøk.',
       adsPurpose: 'Google Ads: knytter et annonseklikk til en tilbudsforespørsel.',
@@ -554,11 +567,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Megjegyzi a választott nyelvet.',
       consentPurpose: 'Megjegyzi a sütikről szóló értesítésre adott válaszát.',
       popupPurpose: 'Megakadályozza, hogy az árajánlat-emlékeztető túl hamar újra megjelenjen.',
+      draftPurpose: 'Megőrzi a megkezdett ajánlatkérést a fájlok nélkül, hogy később folytathassa. Az ajánlatkérés elküldésekor törlődik.',
       sessionName: 'Bejelentkezési munkamenet',
       sessionPurpose: 'Bejelentkezve tartja az ügyfélfiókjában. Csak bejelentkezéskor tároljuk.',
       analyticsH2: 'Elemzés és hirdetés, csak az Ön hozzájárulásával',
       analyticsText: 'Ha elfogadja, a Google Analytics segítségével megismerjük, hogyan használják a webhelyet, a Google Ads konverziókövetésével pedig azt, hogy mely hirdetések vezetnek árajánlatkéréshez. A szolgáltató a Google Ireland Limited.',
-      analyticsRestricted: 'Amíg nem fogadja el, és elutasítás után, ezek a Google-címkék korlátozott módban futnak: nem tárolnak és nem olvasnak sütiket, és csak alapvető jeleket küldenek sütiazonosítók nélkül.',
+      analyticsRestricted: 'Amíg nem fogadja el, egyik szolgáltatás sem töltődik be: a böngészője nem kapcsolódik hozzájuk, és az alábbi bejegyzések egyike sem kerül tárolásra. Ugyanez érvényes elutasítás után is. Ha korábban elfogadta, mindkét szolgáltatás leáll, és a sütijeiket töröljük.',
       gaPurpose: 'Google Analytics: megkülönbözteti a látogatásokat.',
       gaStatePurpose: 'Google Analytics: megőrzi egy látogatás állapotát.',
       adsPurpose: 'Google Ads: egy hirdetésre kattintást árajánlatkéréshez kapcsol.',
@@ -593,11 +607,12 @@ export const LEGAL_COPY: Record<Lang, LegalCopy> = {
       langPurpose: 'Pamatuje si zvolený jazyk.',
       consentPurpose: 'Pamatuje si vaši odpověď na oznámení o souborech cookie.',
       popupPurpose: 'Zabraňuje tomu, aby se připomínka nabídky zobrazila znovu příliš brzy.',
+      draftPurpose: 'Uchovává rozepsanou poptávku bez souborů, abyste mohli později pokračovat. Smaže se, když poptávku odešlete.',
       sessionName: 'Přihlašovací relace',
       sessionPurpose: 'Udržuje vás přihlášené k zákaznickému účtu. Ukládá se jen při přihlášení.',
       analyticsH2: 'Analytika a reklama, jen s vaším souhlasem',
       analyticsText: 'Pokud souhlasíte, používáme Google Analytics, abychom pochopili, jak se web používá, a sledování konverzí Google Ads, abychom viděli, které reklamy vedou k poptávkám. Poskytovatelem je Google Ireland Limited.',
-      analyticsRestricted: 'Dokud nesouhlasíte, a po odmítnutí, běží tyto značky Google v omezeném režimu: neukládají ani nečtou soubory cookie a posílají jen základní signály bez identifikátorů cookie.',
+      analyticsRestricted: 'Dokud nesouhlasíte, žádná z těchto služeb se nenačte: váš prohlížeč je nekontaktuje a žádná z níže uvedených položek se neuloží. Totéž platí po odmítnutí. Pokud jste předtím souhlasili, obě služby se zastaví a jejich soubory cookie se smažou.',
       gaPurpose: 'Google Analytics: rozlišuje návštěvy.',
       gaStatePurpose: 'Google Analytics: uchovává stav návštěvy.',
       adsPurpose: 'Google Ads: propojuje kliknutí na reklamu s poptávkou.',
@@ -634,12 +649,13 @@ export function cookieTables(lang: string): { necessary: CookieTableRow[]; analy
       { name: 'preferred-language', purpose: c.langPurpose, duration: c.untilDeleted },
       { name: 'cookie_consent_choice', purpose: c.consentPurpose, duration: c.untilDeleted },
       { name: 'mh_quote_popup_last_shown', purpose: c.popupPurpose, duration: c.untilDeleted },
+      { name: 'mh_quote_draft_v1', purpose: c.draftPurpose, duration: c.untilDeleted },
       { name: 'sb-…-auth-token', purpose: `${c.sessionName}: ${c.sessionPurpose}`, duration: c.untilSignOut },
     ],
     analytics: [
       { name: '_ga', purpose: c.gaPurpose, duration: c.years2 },
       { name: `_ga_${GA_MEASUREMENT_ID.slice(2)}`, purpose: c.gaStatePurpose, duration: c.years2 },
-      { name: '_gcl_au', purpose: c.adsPurpose, duration: c.days90 },
+      { name: '_gcl_au, _gcl_aw, _gcl_ls', purpose: c.adsPurpose, duration: c.days90 },
       { name: 'mh_first_visit', purpose: c.visitPurpose, duration: c.untilTabClosed },
     ],
   };

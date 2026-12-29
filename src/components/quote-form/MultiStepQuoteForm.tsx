@@ -3,7 +3,7 @@
 // create_public_rfq RPC with the same payload, per-file upload with progress, retry and a failed state after the
 // request exists (UploadProgressPanel, uploadRfqFile), the success routing and the consent. New here: the draft
 // (values, never files) is kept in localStorage and restored, errors show next to their fields, focus moves to the
-// first one (roadmap WP 2.1: with quote.no_account only the e-mail address is required, and with
+// first one (roadmap WP 2.1: with quote.no_account the name is optional, and with
 // quote.turnstile_enforce a signed-out visitor sends a security check), and "Next" scrolls to the top of the form and focuses the step heading.
 import React, { lazy, Suspense, useState, useEffect, useRef, useMemo } from 'react';
 import { Formik, Form, type FormikProps, type FormikHelpers } from 'formik';
@@ -22,12 +22,13 @@ import { materialOptions, surfaceRoughnessOptions, toleranceOptions, surfaceTrea
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { firstVisit } from '@/lib/attribution';
+import { uploadsEnded } from '@/lib/uploadsEnded';
 import { useSiteFlag } from '@/lib/siteFlags';
 import { confirmedDocs, QUALITY_DOCS_FLAG, requestedDocs } from '../../../workers/shared/src/business/quality-docs';
 import { TARGET_PRICE_FLAG, typedTarget } from '../../../workers/shared/src/business/target-price';
 import { TURNSTILE_HEADER } from '@/utils/turnstile';
 import SecurityCheck, { SecurityCheckError, type SecurityCheckHandle } from '@/components/security/SecurityCheck';
-import { isStaffRole, trackQuoteRequest, trackFormSubmission, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
+import { countRequest, isStaffRole, trackFormError } from '@/utils/analytics';
 import UploadProgressPanel, { type UploadItem } from './UploadProgressPanel';
 import NdaBox, { type NdaParty } from './NdaBox';
 import { acceptedNda } from './ndaVisit';
@@ -114,6 +115,13 @@ function DraftAutosave({ values, storageKey, enabled }: { values: FormValues; st
   return null;
 }
 
+/** The request as it exists on the server. */
+interface SentRequest {
+  rfqId: string;
+  rfqNumber: string;
+  partCount: number;
+}
+
 interface MultiStepQuoteFormProps {
   isOrder?: boolean;
   skipCompanyStep?: boolean;
@@ -133,7 +141,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const formTopRef = useRef<HTMLDivElement>(null);
   // After the RFQ exists: the files being uploaded to it, and how to finish (see finishSubmission).
   const [uploads, setUploads] = useState<UploadItem[] | null>(null);
-  const [submitted, setSubmitted] = useState<{ rfqId: string; rfqNumber: string; partCount: number } | null>(null);
+  const [submitted, setSubmitted] = useState<SentRequest | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
   const isStaff = isStaffRole(user?.role);
@@ -286,13 +294,16 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
   const updateUpload = (id: string, patch: Partial<UploadItem>) =>
     setUploads((prev) => (prev ? prev.map((u) => (u.id === id ? { ...u, ...patch } : u)) : prev));
 
-  /** Uploads one file to the RFQ and records it in rfq_files; never throws. */
-  const uploadOne = async (rfqId: string, item: UploadItem): Promise<boolean> => {
+  /** The request holds what the visitor wanted to send. The team's own test requests are not conversions. */
+  const count = ({ rfqNumber, partCount }: SentRequest) => countRequest({ rfqNumber, partCount, form: 'quote_request_form', staff: isStaff });
+
+  /** Uploads one file to the RFQ and records it in rfq_files; the first stored file counts the request. Never throws. */
+  const uploadOne = async (sent: SentRequest, item: UploadItem): Promise<boolean> => {
     updateUpload(item.id, { status: 'uploading', progress: 0, error: undefined });
     try {
       const key = await uploadRfqFile(item.file, item.prefix, (f) => updateUpload(item.id, { progress: f }));
       const { error: fileError } = await supabase.from('rfq_files').insert({
-        rfq_id: rfqId,
+        rfq_id: sent.rfqId,
         part_id: item.partId,
         file_name: item.file.name,
         file_path: key,
@@ -301,6 +312,7 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
       });
       if (fileError) throw new Error('reference');
       updateUpload(item.id, { status: 'done', progress: 1 });
+      count(sent);
       return true;
     } catch (err) {
       const message = err instanceof Error && err.name === 'UploadError'
@@ -311,19 +323,17 @@ const MultiStepQuoteForm: React.FC<MultiStepQuoteFormProps> = ({ isOrder = false
     }
   };
 
-  const runUploads = async (rfqId: string, items: UploadItem[]) => {
+  const runUploads = async (sent: SentRequest, items: UploadItem[]) => {
     for (const item of items) {
-      await uploadOne(rfqId, item);
+      await uploadOne(sent, item);
     }
   };
 
   /** Leaves the form: signed-in customers to their portal, everyone else to the success page. */
-  const finishSubmission = (
-    done: { rfqId: string; rfqNumber: string; partCount: number },
-    items: UploadItem[],
-  ) => {
+  const finishSubmission = (done: SentRequest, items: UploadItem[]) => {
     const stored = items.filter((u) => u.status === 'done').map((u) => u.file.name);
     const missing = items.filter((u) => u.status !== 'done').map((u) => u.file.name);
+    if (missing.length) uploadsEnded(done.rfqId);
     if (user) {
       toast({
         title: t('quote_success_title', 'Request received'),
@@ -528,11 +538,6 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
           ]);
         if (orderError) throw orderError;
       }
-      // The team's own test requests are not conversions.
-      if (!isStaff) {
-        trackQuoteRequest({ value: 0, currency: 'EUR', partCount: values.parts.length, industry: 'general' });
-        trackQuoteFormSubmitSuccess({ part_count: values.parts.length, transaction_id: rfqNumber });
-      }
 
       // The request exists and the team has been notified by the server. Now the files: each one is uploaded with
       // visible progress; a failure stays on screen with a retry until it is stored or the visitor goes on without it.
@@ -552,17 +557,18 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         }
       });
       clearDraft();
-      setSubmitted({ rfqId, rfqNumber, partCount: values.parts.length });
+      const sent: SentRequest = { rfqId, rfqNumber, partCount: values.parts.length };
+      setSubmitted(sent);
       if (items.length === 0) {
-        finishSubmission({ rfqId, rfqNumber, partCount: values.parts.length }, []);
+        count(sent);
+        finishSubmission(sent, []);
         return;
       }
       setUploads(items);
       setTimeout(scrollToForm, 0);
-      await runUploads(rfqId, items);
+      await runUploads(sent, items);
     } catch (error) {
-      // Track form submission error
-      trackFormSubmission('quote_request_form', false);
+      trackFormError('quote_request_form');
 
       if (error instanceof Yup.ValidationError) {
         showErrors(error, { setErrors, setTouched });
@@ -593,7 +599,7 @@ ${part.comments ? `Comments: ${part.comments}` : ''}`,
         <UploadProgressPanel
           rfqNumber={submitted.rfqNumber}
           items={uploads}
-          onRetry={(item) => uploadOne(submitted.rfqId, item)}
+          onRetry={(item) => uploadOne(submitted, item)}
           onFinish={() => finishSubmission(submitted, uploads)}
         />
       </div>

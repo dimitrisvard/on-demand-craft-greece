@@ -208,6 +208,16 @@ describe('lead commands from D1', () => {
     expect(h.db.rows('SELECT count(*) AS n FROM lead_activity')).toEqual([{ n: 3 }]);
   });
 
+  it('a lead stored with HTML entities is read as plain text', async () => {
+    h.db.exec(`UPDATE leads SET title = 'I&#x27;m looking for 200 brackets &amp; a quote', body = 'Drawings: https:&#x2F;&#x2F;example.test' WHERE id = '${LEAD_A}'`);
+    h.db.exec(`UPDATE leads SET title = 'Q&amp;A' WHERE id = '${LEAD_B}'`);
+    expect(await command('/high')).toContain("I'm looking for 200 brackets & a quote...");
+    expect(await command('/digest')).toContain('[hackernews] Q&A...');
+    const view = await command(`/view_${LEAD_A}`);
+    expect(view).toContain("I'm looking for 200 brackets & a quote\n");
+    expect(view).toContain('Drawings: https://example.test...');
+  });
+
   it('a status change is one batch: when the activity row cannot be written, the lead is unchanged and the owner is told', async () => {
     // The activity INSERT fails while the batch runs (NOT NULL), after the UPDATE of the same batch has executed.
     const failing: SqlDriver = {

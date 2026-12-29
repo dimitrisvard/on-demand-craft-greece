@@ -227,6 +227,15 @@ describe('ContactForm', () => {
     expect(log.slice(0, 2)).toEqual(['getResponse', 'fetch /api/emails']);
     await waitFor(() => expect(log).toContain('reset'));
   });
+
+  it('says how to send files in whole sentences, in every language (browser test of 29 Dec 2026, remark 10)', async () => {
+    const texts = import.meta.glob<Record<string, string>>('../../src/locales/*/translation.json', { eager: true, import: 'default' });
+    const hints = Object.entries(texts).map(([file, t]) => [file, t.mh_contact_file_hint] as const);
+    expect(hints).toHaveLength(14);
+    // "Drawings, photos or models." was a sentence of four words without a verb.
+    const loose = hints.filter(([, hint]) => hint.split(/(?<=[.?])\s/).some((sentence) => sentence.split(' ').length < 8));
+    expect(loose).toEqual([]);
+  });
 });
 
 describe('InventoryLayout', () => {

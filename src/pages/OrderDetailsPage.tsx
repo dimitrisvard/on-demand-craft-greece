@@ -55,6 +55,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { trackFileDownload, trackUserInteraction } from '@/utils/analytics';
 import { canUnfold, downloadManufacturingPdf, type PartInfo } from '@/utils/serverManufacturingPdf';
 import { fetchWithAuth } from '@/utils/apiAuth';
+import { STANDARD_WORKING_DAYS } from '../../workers/shared/src/business/quote-options';
+import { addWorkingDays } from '../../workers/shared/src/business/working-days';
+import { drawingOf, isModelFile, modelOf, specsOfPart, thumbOf } from '@/components/shared/partFiles';
 
 interface QuoteFile {
   id: string;
@@ -106,15 +109,6 @@ export default function OrderDetailsPage() {
   const [rfq, setRfq] = useState<any>(null);
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
   const { user } = useAuth();
-
-  // Helper function to check if a file is a 3D model
-  const is3DFile = (fileName: string): boolean => {
-    const threeDExtensions = ['.stl', '.obj', '.fbx', '.dae', '.3ds', '.blend', '.max', '.ma', '.mb', '.c4d', '.step', '.stp', '.dxf', '.glb', '.gltf'];
-    const extension = fileName.toLowerCase().substring(fileName.lastIndexOf('.'));
-    return threeDExtensions.includes(extension);
-  };
-  const is3DRenderable = (name: string) => /\.(step|stp|stl|obj|glb|gltf)$/i.test(name);
-  const findBest3DFile = (files: any[]) => files.find(f => is3DRenderable(f.file_name)) || files.find(f => is3DFile(f.file_name));
 
   useEffect(() => {
     fetchOrderDetails();
@@ -391,7 +385,7 @@ export default function OrderDetailsPage() {
 
       // Generate signed URLs for 3D files
       const allFiles = [...general, ...Object.values(byPart).flat()];
-      const threeDFiles = allFiles.filter(f => is3DFile(f.file_name));
+      const threeDFiles = allFiles.filter(f => isModelFile(f.file_name));
       const urlMap: Record<string, string> = {};
       await Promise.all(threeDFiles.map(async (f) => {
         const url = await getSignedUrl(f.file_path);
@@ -659,7 +653,7 @@ export default function OrderDetailsPage() {
     saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `order_${orderNo}.pdf`);
 
     // Track PDF download
-    trackFileDownload(`order_${orderNo}.pdf`, 'pdf');
+    trackFileDownload('pdf');
     trackUserInteraction('download', 'order_pdf');
     
     toast({
@@ -750,7 +744,7 @@ export default function OrderDetailsPage() {
             newPartnerId,
             order.title,
             order.start_date || new Date().toISOString(),
-            order.delivery_date || new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+            order.delivery_date || addWorkingDays(new Date(), STANDARD_WORKING_DAYS),
             order.total_amount,
             order.currency || 'EUR'
           );
@@ -915,7 +909,7 @@ export default function OrderDetailsPage() {
       // Track file download
       if (fileName) {
         const fileExtension = fileName.split('.').pop() || 'unknown';
-        trackFileDownload(fileName, fileExtension);
+        trackFileDownload(fileExtension);
       }
       
       toast({
@@ -980,30 +974,18 @@ export default function OrderDetailsPage() {
     const item = orderItems[idx] as any;
     const ov = rfqPart?.original_values;
 
-    // Prefer the RFQ part's original_values (human-readable labels); fall back
-    // to parsing the order item's free-text description so the manufacturing
-    // drawing gets real material/process/thickness/etc. instead of blanks.
+    // The request part's form values first; what they leave out comes from the lines of the order item's description, so
+    // the shop drawing gets real material, process and thickness instead of blanks.
+    const said = ov ? specsOfPart(rfqPart) : {};
+    const lines = specsOfPart({ description: item?.description });
     const specs = {
-      material: ov?.materialSubtypeLabel || ov?.materialLabel || ov?.material || '',
-      process: ov?.processLabel || ov?.process || '',
-      thickness: ov?.thickness || '',
-      tolerance: ov?.toleranceLabel || ov?.tolerance || '',
-      surfaceRoughness: ov?.surfaceRoughnessLabel || ov?.surfaceRoughness || '',
-      surfaceTreatment: ov?.surfaceTreatmentLabel || ov?.surfaceTreatment || '',
+      material: said.material ?? lines.material ?? '',
+      process: said.process ?? lines.process ?? '',
+      thickness: said.thickness ?? lines.thickness ?? '',
+      tolerance: said.tolerance ?? lines.tolerance ?? '',
+      surfaceRoughness: said.surfaceRoughness ?? lines.surfaceRoughness ?? '',
+      surfaceTreatment: said.surfaceTreatment ?? lines.surfaceTreatment ?? '',
     };
-    if (item?.description) {
-      const lines = item.description.split('\n').map((l: string) => l.trim()).filter(Boolean);
-      for (const line of lines) {
-        const lower = line.toLowerCase();
-        const val = () => line.split(':').slice(1).join(':').trim();
-        if (!specs.process && (lower.startsWith('process:') || lower.startsWith('manufacturing process:'))) specs.process = val();
-        else if (!specs.material && lower.startsWith('material:')) specs.material = val();
-        else if (!specs.surfaceRoughness && (lower.startsWith('surface roughness:') || lower.startsWith('roughness:'))) specs.surfaceRoughness = val();
-        else if (!specs.surfaceTreatment && (lower.startsWith('surface treatment:') || lower.startsWith('treatment:') || lower.startsWith('finishing:'))) specs.surfaceTreatment = val();
-        else if (!specs.tolerance && lower.startsWith('tolerance:')) specs.tolerance = val();
-        else if (!specs.thickness && lower.startsWith('thickness:')) specs.thickness = val().replace(/\s*mm\s*$/i, '');
-      }
-    }
 
     const rawQty = item?.quantity ?? rfqPart?.quantity;
     const quantity = typeof rawQty === 'number'
@@ -1420,41 +1402,20 @@ export default function OrderDetailsPage() {
                     });
                   }
 
-                  // Parse specs - prefer original_values from RFQ parts if available
-                  let descSpecs: Record<string, string> = {};
+                  // The specification of the request's part, else the lines of the order item's description
                   const rfqPart = parts[idx] as any;
-                  if (rfqPart?.original_values) {
-                    const ov = rfqPart.original_values;
-                    descSpecs = {
-                      process: ov.processLabel || ov.process || '',
-                      material: ov.materialSubtypeLabel || ov.materialLabel || ov.material || '',
-                      surfaceRoughness: ov.surfaceRoughnessLabel || ov.surfaceRoughness || '',
-                      surfaceTreatment: ov.surfaceTreatmentLabel || ov.surfaceTreatment || '',
-                      tolerance: ov.toleranceLabel || ov.tolerance || '',
-                      thickness: ov.thickness || '',
-                    };
-                  } else if (item.description) {
-                    const lines = item.description.split('\n').map((l: string) => l.trim()).filter(Boolean);
-                    for (const line of lines) {
-                      const lower = line.toLowerCase();
-                      if (lower.startsWith('process:') || lower.startsWith('manufacturing process:')) descSpecs.process = line.split(':').slice(1).join(':').trim();
-                      else if (lower.startsWith('material:')) descSpecs.material = line.split(':').slice(1).join(':').trim();
-                      else if (lower.startsWith('surface roughness:') || lower.startsWith('roughness:')) descSpecs.surfaceRoughness = line.split(':').slice(1).join(':').trim();
-                      else if (lower.startsWith('surface treatment:') || lower.startsWith('treatment:') || lower.startsWith('finishing:')) descSpecs.surfaceTreatment = line.split(':').slice(1).join(':').trim();
-                      else if (lower.startsWith('tolerance:')) descSpecs.tolerance = line.split(':').slice(1).join(':').trim();
-                      else if (lower.startsWith('thickness:')) descSpecs.thickness = line.split(':').slice(1).join(':').trim().replace(/\s*mm\s*$/i, '');
-                    }
-                  }
+                  const specs = specsOfPart(rfqPart?.original_values ? rfqPart : item);
 
-                  const threeDFile = findBest3DFile(itemFiles);
-                  const has3DFile = !!threeDFile;
+                  const threeDFile = modelOf(itemFiles);
+                  const drawing = drawingOf(itemFiles);
+                  const thumb = thumbOf(itemFiles, signedUrls);
                   const isPartner = user?.role === 'partner_seller';
 
                   return (
                     <div key={item.id} className="flex gap-3 items-start">
                       {/* 3D Thumbnail */}
                       <div className="hidden sm:block flex-shrink-0">
-                        {threeDFile && signedUrls[threeDFile.id] ? (
+                        {thumb ? (
                           <Suspense
                             fallback={
                               <div className="h-[200px] w-[200px] rounded-[10px] bg-mh-paper border border-mh-rule flex items-center justify-center">
@@ -1462,7 +1423,7 @@ export default function OrderDetailsPage() {
                               </div>
                             }
                           >
-                            <PartThumbnail3D fileUrl={signedUrls[threeDFile.id]} fileName={threeDFile.file_name} />
+                            <PartThumbnail3D fileUrl={thumb.url} fileName={thumb.name} />
                           </Suspense>
                         ) : (
                           <PictureThumb
@@ -1489,19 +1450,15 @@ export default function OrderDetailsPage() {
                             quantity: item.quantity,
                             unit_price: isPartner ? undefined : item.unit_price,
                             total_price: isPartner ? undefined : item.total_price,
-                            material: descSpecs.material,
-                            process: descSpecs.process,
-                            tolerance: descSpecs.tolerance,
-                            surfaceRoughness: descSpecs.surfaceRoughness,
-                            surfaceTreatment: descSpecs.surfaceTreatment,
-                            thickness: descSpecs.thickness,
-                            needsBending: rfqPart?.original_values?.needsBending === true || rfqPart?.original_values?.needsBending === 'true' || rfqPart?.needsBending,
+                            ...specs,
+                            needsBending: specs.needsBending || rfqPart?.needsBending,
                             dimensions: rfqPart?.dimensions || rfqPart?.original_values?.dimensions,
                             volume: rfqPart?.volume || rfqPart?.original_values?.volume,
                             surfaceArea: rfqPart?.surfaceArea,
                             fileCount: itemFiles.length,
                           }}
-                          onView3D={has3DFile ? () => handleOpen3DViewer(threeDFile!) : undefined}
+                          onView3D={threeDFile ? () => handleOpen3DViewer(threeDFile) : undefined}
+                          onDownloadDrawing={drawing ? () => void handleDownloadFile(drawing.file_path, drawing.file_name) : undefined}
                           showPricing={!isPartner}
                           showActions={true}
                         />

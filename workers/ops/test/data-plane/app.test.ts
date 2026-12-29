@@ -4,6 +4,7 @@
 // the public quote limiter, CORS, the 503 answers (missing binding, top-level catch) and the request log line.
 // Secrets and tokens are built at run time; data is synthetic.
 
+import { tampered } from '../../../shared/test/helpers/tamper';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signAccessToken } from '../../../shared/src/auth/session-token';
 import { createSqliteDriver, type SqliteD1 } from '../../../shared/test/helpers/sqlite-driver';
@@ -102,7 +103,7 @@ describe('principal per surface', () => {
     const ok = await call('/rest/v1/user_roles?select=role', { headers: { ...anonHeaders, authorization: `Bearer ${token}` } });
     expect([ok.status, await ok.json()]).toEqual([200, [{ role: 'sales_rep' }]]);
 
-    const bad = await call('/rest/v1/user_roles?select=role', { headers: { ...anonHeaders, authorization: `Bearer ${token.slice(0, -2)}xx` } });
+    const bad = await call('/rest/v1/user_roles?select=role', { headers: { ...anonHeaders, authorization: `Bearer ${tampered(token)}` } });
     expect([bad.status, await bad.json()]).toEqual([401, { code: 'PGRST301', details: null, hint: null, message: 'invalid JWT' }]);
     const expired = await call('/rest/v1/user_roles', { headers: { ...anonHeaders, authorization: `Bearer ${await staffToken({ iat: Math.floor(Date.now() / 1000) - 7200 })}` } });
     expect(((await expired.json()) as Record<string, unknown>).message).toBe('JWT expired');
@@ -114,7 +115,7 @@ describe('principal per surface', () => {
     const anon = await call('/storage/v1/bucket', { headers: anonHeaders });
     expect(anon.status).toBe(200);
     expect(Array.isArray(await anon.json())).toBe(true);
-    const bad = await call('/storage/v1/bucket', { headers: { ...anonHeaders, authorization: `Bearer ${(await staffToken()).slice(0, -2)}xx` } });
+    const bad = await call('/storage/v1/bucket', { headers: { ...anonHeaders, authorization: `Bearer ${tampered(await staffToken())}` } });
     expect([bad.status, await bad.json()]).toEqual([401, { statusCode: '401', error: 'InvalidJWT', message: 'invalid JWT' }]);
   });
 

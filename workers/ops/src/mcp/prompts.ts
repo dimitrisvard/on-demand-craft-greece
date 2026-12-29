@@ -2,6 +2,7 @@
 // arguments). They are registered in stages 'read' and 'write' only.
 
 import { z } from 'zod';
+import { plainLead } from '../../../shared/src/business/post-text';
 import type { McpContext } from './context';
 import { formatLead } from './format';
 import { todayStart } from './tools/leads';
@@ -19,8 +20,9 @@ export const PROMPTS: readonly PromptDef[] = [
     description: 'Draft a helpful, non-salesy response to a lead post on behalf of Microns Hub',
     args: { lead_id: z.string().describe('The lead UUID to respond to') },
     async render({ lead_id }, ctx) {
-      const { data: lead } = await ctx.sb().from('leads').select('*').eq('id', lead_id).single();
-      if (!lead) return `Lead not found: ${lead_id}`;
+      const { data } = await ctx.sb().from('leads').select('*').eq('id', lead_id).single();
+      if (!data) return `Lead not found: ${lead_id}`;
+      const lead = plainLead(data);
       return `Draft a response to this post on behalf of Microns Hub:
 
 POST DETAILS:
@@ -33,7 +35,7 @@ MICRONS HUB INFO:
 - European on-demand manufacturing platform (micronshub.eu)
 - Based in Heraklion, Greece - ships across all of Europe
 - Services: CNC machining (3/4/5-axis), sheet metal fabrication (laser, plasma, waterjet, bending), 3D printing (FDM, SLA, SLS, MJF, DMLS/metal), injection molding, vacuum casting, die casting, surface finishing, rapid prototyping
-- 200+ materials: aluminum (6061, 7075), stainless (304, 316L), titanium, PEEK, Delrin, Inconel and many more
+- 200+ materials: aluminium (6061, 7075), stainless (304, 316L), titanium, PEEK, Delrin, Inconel and many more
 - Certifications & inspection reports available
 - Special: educational discounts and sponsorships for Formula Student / student teams
 

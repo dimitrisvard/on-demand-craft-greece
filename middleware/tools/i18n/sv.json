@@ -280,7 +280,7 @@
     "bend-allowance": {
       "name": "Utbredd längd",
       "title": "Beräkna utbredd längd för bockad plåt",
-      "description": "Beräkna utbredd längd och bockningsavdrag för en bockad plåtdetalj från plåttjocklek, inre radie, vinkel och K-faktor.",
+      "description": "Beräkna utbredd längd och bockningsavdrag för en bockad plåtdetalj utifrån plåttjocklek, inre radie, bockningsvinkel och K-faktor.",
       "h1": "Beräkna utbredd längd för plåt",
       "lead": "Få den utbredda längden för en plåtdetalj med en bock, tillsammans med bockningsavdraget.",
       "formula": "BA är neutrallinjens längd genom bocken. K anger hur djupt linjen ligger i plåten, som andel av tjockleken.",

@@ -84,8 +84,10 @@ export function malformedAnchors(body: string): number {
   return bad + (open ? 1 : 0);
 }
 
-/** Internal links inside <main> (or the whole body without one). */
-export function mainInternalLinks(body: string): number {
+/** Internal links inside <main> (or the whole body without one). The header of the first picture (middleware/renderers/
+ *  firstHeader.ts) is the same on every page and says nothing about this one: its links are not counted. */
+export function mainInternalLinks(all: string): number {
+  const body = all.replace(/<div id="mh-first-header"[\s\S]*?<\/header>/i, '');
   const i = body.search(/<main\b/i);
   const j = i >= 0 ? body.indexOf('</main>', i) : -1;
   const part = i >= 0 ? body.slice(i, j > i ? j : undefined) : body;

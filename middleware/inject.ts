@@ -33,6 +33,8 @@ export interface RewriteInput {
   hreflangTags: string;
   jsonLdBlocks?: string[];
   bodyHtml?: string;
+  /** The site header for the first picture (renderers/firstHeader.ts); only together with bodyHtml. */
+  headerHtml?: string;
   /** robots meta content; default index,follow,max-image-preview:large,max-snippet:-1. */
   robots?: string;
   /** Pages with the website assistant (roadmap WP 3.3). Left out while it is off: the HTML is then unchanged. */
@@ -40,7 +42,7 @@ export interface RewriteInput {
 }
 
 export function rewriteHtml(html: string, input: RewriteInput): string {
-  const { meta, lang, canonicalPath, hreflangTags, jsonLdBlocks = [], bodyHtml, robots, chatPages } = input;
+  const { meta, lang, canonicalPath, hreflangTags, jsonLdBlocks = [], bodyHtml, headerHtml = '', robots, chatPages } = input;
   let result = html;
 
   result = result.replace(/<html\s+lang="[^"]*"/, `<html lang="${lang}"`);
@@ -87,13 +89,13 @@ export function rewriteHtml(html: string, input: RewriteInput): string {
   }
   result = result.replace('</head>', `    ${injections.join('\n    ')}\n  </head>`);
 
-  if (bodyHtml) result = injectSeoBody(result, lang, bodyHtml);
+  if (bodyHtml) result = injectSeoBody(result, lang, bodyHtml, headerHtml);
 
   return result;
 }
 
-/** Pattern B: the SSR body sits OUTSIDE <div id="root"> as <article id="seo-content">. */
-function injectSeoBody(html: string, lang: Lang, bodyHtml: string): string {
+/** Pattern B: the SSR body sits OUTSIDE <div id="root"> as <article id="seo-content">, after the header of the site. */
+function injectSeoBody(html: string, lang: Lang, bodyHtml: string, headerHtml: string): string {
   // Pattern B: SSR content sits OUTSIDE <div id="root">.
   // IMPORTANT: Do NOT use the "hidden" HTML attribute here. The hidden attr
   // tells crawlers (including Googlebot first-pass) to ignore the element,
@@ -110,15 +112,19 @@ function injectSeoBody(html: string, lang: Lang, bodyHtml: string): string {
   // #root is guaranteed to exist when we reach for it. Handle the race
   // where React mounted before the listener fires by checking
   // r.children.length on first attempt and hiding immediately.
+  // The first header (#mh-first-header) goes at the same moment: React's own header is then at its place.
   const block = `
+    ${headerHtml}
     <article id="seo-content" lang="${lang}">
       ${bodyHtml}
     </article>
     <script>
     (function(){
       function hide(){
-        var s=document.getElementById('seo-content');
-        if(s)s.style.display='none';
+        ['mh-first-header','seo-content'].forEach(function(id){
+          var s=document.getElementById(id);
+          if(s)s.style.display='none';
+        });
       }
       function attach(){
         var r=document.getElementById('root');
@@ -136,14 +142,15 @@ function injectSeoBody(html: string, lang: Lang, bodyHtml: string): string {
       }
     })();
     </script>`;
-  return html.replace(/(<body[^>]*>)/, `$1${block}`);
+  // A function, not a string: "$1" in an article (a price, a formula) is a pattern in a replacement string.
+  return html.replace(/<body[^>]*>/, (body) => body + block);
 }
 
 /**
  * 404 document (seo.strict_404 on): language, title, description and the not-found body; robots noindex; no
  * canonical, no hreflang and no structured data (a missing page has no alternates).
  */
-export function rewriteNotFoundHtml(html: string, input: { lang: Lang; title: string; description: string; bodyHtml: string }): string {
+export function rewriteNotFoundHtml(html: string, input: { lang: Lang; title: string; description: string; bodyHtml: string; headerHtml?: string }): string {
   let result = html;
   result = result.replace(/<html\s+lang="[^"]*"/, `<html lang="${input.lang}"`);
   result = result.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(input.title)}</title>`);
@@ -152,5 +159,5 @@ export function rewriteNotFoundHtml(html: string, input: { lang: Lang; title: st
     `<meta name="description" content="${escapeHtml(input.description)}" />`,
   );
   result = result.replace('</head>', `    <meta name="robots" content="noindex" />\n  </head>`);
-  return injectSeoBody(result, input.lang, input.bodyHtml);
+  return injectSeoBody(result, input.lang, input.bodyHtml, input.headerHtml ?? '');
 }

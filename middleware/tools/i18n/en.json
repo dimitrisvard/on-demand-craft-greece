@@ -432,7 +432,7 @@
     },
     "cutting-speed": {
       "name": "Cutting speed and feed",
-      "title": "Cutting speed, spindle speed and feed calculator",
+      "title": "Cutting speed, RPM and feed calculator",
       "description": "Calculate spindle speed from cutting speed or the other way round, with feed rate and material removal rate for milling. Formulas and a speed chart.",
       "h1": "Cutting speed, spindle speed and feed",
       "lead": "Enter the tool and the cutting data. You get spindle speed, feed rate and removal rate.",
@@ -462,7 +462,7 @@
     },
     "screw-holes": {
       "name": "Screw holes",
-      "title": "Clearance hole, counterbore and countersink chart",
+      "title": "Clearance hole, counterbore, countersink chart",
       "description": "Clearance holes after ISO 273 for M1.6 to M36, counterbores for socket head cap screws and 90° countersinks for flat head screws, in one chart.",
       "h1": "Clearance holes, counterbores and countersinks",
       "lead": "Choose a screw size and get the holes to draw.",
@@ -568,7 +568,7 @@
     },
     "price-break": {
       "name": "Price break",
-      "title": "Price break calculator: cost per part by quantity",
+      "title": "Price break calculator: cost by quantity",
       "description": "See how the cost per part falls when the setup cost is spread over a larger batch. You enter your own figures, nothing is stored.",
       "h1": "Price break by quantity",
       "lead": "Setup costs the same for one part or a hundred. Enter your own figures and see what a larger batch saves.",

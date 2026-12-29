@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, type FormEvent } from 'rea
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import { controlClass, describedBy, Field } from '@/components/quote-form/fields';
@@ -29,7 +30,7 @@ export default function DesignOfficesPage({ lang }: { lang: Lang }) {
   const on = designOfficesOnPage();
   const text = useDesignOfficesText(on ? lang : null);
   if (!on) return <NotFound />;
-  if (!text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!text) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   return <Page key={lang} lang={lang} text={text} />;
 }
 

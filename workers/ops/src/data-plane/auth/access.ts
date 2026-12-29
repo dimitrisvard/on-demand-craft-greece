@@ -1,6 +1,7 @@
 // Sign-in by a link in a mail (roadmap WP 2.1), only while the flag quote.no_account is on (otherwise 404, as before):
 //
-//   GET  /auth/v1/access            the page behind the link (access-page.ts); it changes nothing
+//   GET  /auth/v1/access?token=&lang=   the page behind the link (access-page.ts). It says what became of the link and
+//                                   changes nothing, however often a mail filter fetches it; HEAD answers without a body
 //   POST /auth/v1/access            token=<secret>&lang=: uses the link up, starts a normal session, 303 to the portal
 //   POST /auth/v1/access/request    {email, language, order?} (login page) or a form (link page): mails a new link
 //
@@ -29,18 +30,20 @@
 //     the answer. Limits: per IP and per address (429 for every address alike), and per address 60 s between two mails
 //     and 5 a day (silent). A mail goes only to an address with an account, a customers row or a request.
 //     What only the quote tool for AI assistants left does not count until we answered it (knownAddressSql).
-//   - Log lines carry the step and the error class only.
+//   - Who holds the secret of a link learns whether it was used or is too old, and nothing about its address: a link of
+//     somebody who must sign in with a password reads as no longer valid.
+//   - Log lines carry the step and the error class only, never the address of the page.
 
 import { CUSTOMER_AREA_FLAG, orderOfPath, orderPath } from '../../../../shared/src/business/customer-area';
 import { SESSION_LIFETIME_SEC } from '../../../../shared/src/data/constants';
 import type { SqlStatement } from '../../../../shared/src/data/types';
 import { fromAssistantSql } from '../../../../shared/src/business/assistant-quote';
 import { formatLogLine } from '../../../../shared/src/http/log';
-import { customerLanguage } from '../../../../shared/src/mail/customer-messages.js';
+import { customerLanguage, languageOf } from '../../../../shared/src/mail/customer-messages.js';
 import { readFlag } from '../../agents/flags';
 import { LOG_PREFIX } from '../../env';
-import { createAccessLink, privilegedAddressSql } from './access-link';
-import { accessPage } from './access-page';
+import { accessLinkState, createAccessLink, privilegedAddressSql } from './access-link';
+import { accessPage, PORTAL_PATH } from './access-page';
 import { authError, authJson, authRedirect, MSG } from './errors';
 import { afterAnswer, mailFrom, portalLinkMail, sendAuthMail } from './mail';
 import { unusablePasswordHash } from './passwords';
@@ -53,7 +56,6 @@ import { DEFAULT_APP_METADATA, isValidEmail, normaliseEmail, userById } from './
 
 /** Requested links of one address: seconds between two, and how many in 24 hours. */
 export const REQUEST_LIMIT = { gapSeconds: 60, perDay: 5 } as const;
-export const PORTAL_PATH = '/customer/projects';
 
 /** True while links are in use. Off = every route here answers as an unknown path. */
 export async function accessEnabled(c: AuthCall): Promise<boolean> {
@@ -70,9 +72,26 @@ export function crossSite(request: Request, url: URL): boolean {
   return origin !== null && origin !== 'null' && origin !== url.origin;
 }
 
-export async function accessPageRoute(_request: Request, url: URL, c: AuthCall): Promise<Response> {
+/** The page for a secret: what became of its link. A look-up that fails shows the button; the POST decides then. */
+async function pageOf(token: string, lang: string | null, c: AuthCall, after: 'open' | 'refused'): Promise<Response> {
+  let found: Awaited<ReturnType<typeof accessLinkState>>;
+  try {
+    found = await accessLinkState(c, token, 'portal');
+  } catch (error) {
+    console.error(formatLogLine(LOG_PREFIX, 'auth access state failed', { error: error instanceof Error ? error.name : 'unknown' }));
+    found = { state: after === 'open' ? 'live' : 'unknown', language: null };
+  }
+  const language = languageOf(lang) ?? found.language;
+  if (found.state === 'live' && after === 'open') return accessPage('open', language, token);
+  return accessPage(found.state === 'used' ? 'used' : 'expired', language);
+}
+
+export async function accessPageRoute(request: Request, url: URL, c: AuthCall): Promise<Response> {
   if (!(await accessEnabled(c))) return notFound();
-  return accessPage('open', url.searchParams.get('lang'));
+  const lang = url.searchParams.get('lang');
+  const token = url.searchParams.get('token');
+  const page = isOneTimeTokenShape(token) ? await pageOf(token, lang, c, 'open') : accessPage('missing', lang);
+  return request.method === 'HEAD' ? new Response(null, page) : page;
 }
 
 /** The statements that use a link up (header, 1 to 5). Exported for the tests of the SQL. */
@@ -192,7 +211,7 @@ export async function openAccessLink(request: Request, url: URL, bodyText: strin
     sessionId, refresh, userId: c.uuid(), roleId: c.uuid(), customerId: c.uuid(),
   }));
   const userId = results[1]?.rows[0]?.user_id;
-  if (typeof userId !== 'string') return accessPage('expired', lang);
+  if (typeof userId !== 'string') return pageOf(token, lang, c, 'refused');
   const revoked = revokedIds(results[3]?.rows);
   if (revoked.length) c.sessions.invalidate(revoked);
   const user = await userById(c.driver, userId);

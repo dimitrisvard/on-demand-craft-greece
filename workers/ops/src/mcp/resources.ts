@@ -1,6 +1,7 @@
 // Resources of the remote MCP server, ported from mcp-server/src/index.ts:982-1054 (same names, URIs and
 // descriptions). They are registered in stages 'read' and 'write' only.
 
+import { plainPostText } from '../../../shared/src/business/post-text';
 import type { McpContext } from './context';
 import { todayStart } from './tools/leads';
 
@@ -32,7 +33,7 @@ export const RESOURCES: readonly ResourceDef[] = [
         + `Total: ${rows.length}\n`
         + `High: ${byScore.high || 0} | Medium: ${byScore.medium || 0} | Low: ${byScore.low || 0}\n\n`
         + `By source: ${Object.entries(bySource).map(([s, n]) => `${s}=${n}`).join(', ')}\n\n`
-        + (rows.slice(0, 5).map((l) => `- [${l.auto_score?.toUpperCase()}] ${String(l.title).slice(0, 60)}...`).join('\n') || 'No leads yet today');
+        + (rows.slice(0, 5).map((l) => `- [${l.auto_score?.toUpperCase()}] ${plainPostText(String(l.title)).slice(0, 60)}...`).join('\n') || 'No leads yet today');
     },
   },
   {

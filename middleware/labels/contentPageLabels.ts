@@ -1,5 +1,6 @@
 import { DIRECT_MANUFACTURER_TEXT } from './directManufacturer.js';
 import { Lang } from '../types.js';
+import { COMPANY as FACTS } from '../company.js';
 import { cleanTitle, hasUnconfirmedClaim, splitSentences } from './claimFilter.js';
 import { labelsFor as serviceLabelsFor } from './servicePageLabels.js';
 import { industryLinks, type IndustryLinks } from './industryLinks.js';
@@ -21,21 +22,21 @@ import { industryLinks, type IndustryLinks } from './industryLinks.js';
 type Translate = (key: string, fallback: string) => string;
 
 // ---------------------------------------------------------------------------------------------------------
-// Facts (docs/rebuild/FACTS.md, confirmed)
+// Facts (docs/rebuild/FACTS.md, confirmed; written in middleware/company.ts)
 // ---------------------------------------------------------------------------------------------------------
 
 export const COMPANY = {
-  legalName: 'MICRONS HUB DV Ε.Ε.',
-  vat: 'EL803129638',
-  gemi: '190254227000',
-  street: 'Industrial Area, Street B 4',
-  postcode: '71601',
-  city: 'Heraklion',
-  region: 'Crete',
-  country: 'Greece',
-  phoneDisplay: '+30 697 007 7401',
-  phoneHref: 'tel:+306970077401',
-  email: 'info@micronshub.eu',
+  legalName: FACTS.legalName,
+  vat: FACTS.vatId,
+  gemi: FACTS.gemi,
+  street: FACTS.streetAddress,
+  postcode: FACTS.postalCode,
+  city: FACTS.locality,
+  region: FACTS.region,
+  country: FACTS.countryName,
+  phoneDisplay: FACTS.telephone,
+  phoneHref: `tel:${FACTS.telephoneE164}`,
+  email: FACTS.email,
 } as const;
 
 export const COMPANY_ADDRESS = `${COMPANY.street}, ${COMPANY.postcode} ${COMPANY.city}, ${COMPANY.region}, ${COMPANY.country}`;

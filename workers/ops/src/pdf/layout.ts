@@ -10,10 +10,11 @@
 //     are fixed and no random value enters the file, so the same input gives the same bytes.
 //   - Every text is drawn as given (no HTML); values longer than a cell wrap inside it, words longer than a line are
 //     broken.
-//   - The seller, bank and condition texts below are the ones the dashboard offer template prints today
-//     (src/pages/RfqDetails.tsx:1036-1045, :1083-1098, :1310-1340).
+//   - Company data come from middleware/company.ts, the same place the site takes them from; no PDF writes a number or an
+//     address of its own. The bank account stands here, not there: the script that every visitor loads would contain it.
 
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
+import { COMPANY } from '../../../../middleware/company';
 import { embedFonts, embedLogo, pdfSafe, type PdfFonts } from './fonts';
 
 export type { PdfFonts } from './fonts';
@@ -67,21 +68,35 @@ export const COLORS = Object.freeze({
   white: rgb(1, 1, 1),
 });
 
+const CITY = `${COMPANY.postalCode} ${COMPANY.locality}, ${COMPANY.region}, ${COMPANY.countryName}`;
+const DIRECTOR = 'Dimitris Vardalachakis';
+const ROLE = 'Founder & Managing Director';
+
 /** Seller block of the offer template. */
 export const SELLER = Object.freeze({
-  name: 'MICRONS HUB DV E.E.',
-  lines: ['Industrial Area Street B, No. 4', '71601 Heraklion, Crete, Greece', 'Tel: +30 697 007 7401', 'info@micronshub.eu · www.micronshub.eu', 'VAT ID: EL803129638'],
-  contact: ['Attn: Mr. Dimitris Vardalachakis', 'Founder & Managing Director', 'Industrial Area Street B, No. 4', '71601 Heraklion, Crete, Greece', 'Tel: +30 697 007 7401', 'info@micronshub.eu'],
-  signature: 'Dimitris Vardalachakis',
-  signature_title: 'Founder & Managing Director, Microns Hub DV E.E.',
+  name: COMPANY.legalNameLatin,
+  street: COMPANY.streetAddress,
+  phone: COMPANY.telephone,
+  email: COMPANY.email,
+  vat_id: COMPANY.vatId,
+  lines: [COMPANY.streetAddress, CITY, `Tel: ${COMPANY.telephone}`, `${COMPANY.email} · www.micronshub.eu`, `VAT ID: ${COMPANY.vatId}`],
+  contact: [`Attn: Mr. ${DIRECTOR}`, ROLE, COMPANY.streetAddress, CITY, `Tel: ${COMPANY.telephone}`, COMPANY.email],
+  signature: DIRECTOR,
+  signature_title: `${ROLE}, Microns Hub DV E.E.`,
 });
+
+/** Lines of the footer band that are the same in every language. */
+export const REGISTER_LINE = `GEMI: ${COMPANY.gemi}`;
+/** Bank account for customers, printed on quotes only. */
+export const BANK = { name: 'National Bank of Greece', iban: 'GR49 0110 2040 0000 2040 0891 170', bic: 'ETHNGRAA' } as const;
+export const BANK_LINES: readonly string[] = [BANK.name, BANK.iban, `SWIFT/BIC: ${BANK.bic}`];
 
 /** Footer band columns of the offer template (printed on every page). */
 export const FOOTER_COLUMNS: ReadonlyArray<FooterColumn> = Object.freeze([
-  { title: 'COMPANY', lines: ['MICRONS HUB DV E.E.', 'Industrial Area Street B No. 4', '71601 Heraklion, Greece'] },
-  { title: 'TRADE REGISTER', lines: ['Greece', 'VAT ID: EL803129638', 'GEMI: 169893827000'] },
-  { title: 'MANAGEMENT', lines: ['Dimitris Vardalachakis', 'Founder & Managing Director', 'info@micronshub.eu'] },
-  { title: 'BANK ACCOUNT', lines: ['National Bank of Greece', 'GR49 0110 2040 0000 2040 0891 170', 'SWIFT/BIC: ETHNGRAA'] },
+  { title: 'COMPANY', lines: [SELLER.name, SELLER.street, `${COMPANY.postalCode} ${COMPANY.locality}, ${COMPANY.countryName}`] },
+  { title: 'TRADE REGISTER', lines: [COMPANY.countryName, `VAT ID: ${SELLER.vat_id}`, REGISTER_LINE] },
+  { title: 'MANAGEMENT', lines: [DIRECTOR, ROLE, SELLER.email] },
+  { title: 'BANK ACCOUNT', lines: BANK_LINES },
 ]);
 
 const TOP_BAR_MM = 8;

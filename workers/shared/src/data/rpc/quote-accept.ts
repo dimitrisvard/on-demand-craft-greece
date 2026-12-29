@@ -33,17 +33,10 @@ import { DEFAULT_TENANT_ID } from '../constants';
 import type { SqlStatement } from '../types';
 import { boolArg, isObject, nowText, raise, RpcError, runBatch, runOne, uuidArg } from './util';
 
-/** Working days of each lead-time choice, as calendar days to the delivery date (until lead_time_options exists). */
-export const DELIVERY_DAYS: Readonly<Record<string, number>> = { urgent: 7, express: 14, standard: 21 };
-
-function deliveryDaysOf(speed: unknown): number {
-  return typeof speed === 'string' && DELIVERY_DAYS[speed] !== undefined ? DELIVERY_DAYS[speed] : 14;
-}
-
 async function loadRfq(rc: RpcContext, id: string | null) {
   if (!id) raise('rfq id is required');
   const row = (await runOne(rc.driver, {
-    sql: 'SELECT "id", "status", "customer_id", "tenant_id", "parts_details", "delivery_speed", "rfq_number", "shipping_cost" FROM "rfqs" WHERE "id" = ?',
+    sql: 'SELECT "id", "status", "customer_id", "tenant_id", "parts_details", "rfq_number", "shipping_cost" FROM "rfqs" WHERE "id" = ?',
     params: [id],
   })).rows[0];
   if (!row) raise('request not found');
@@ -145,7 +138,7 @@ export const quoteAccept: RpcSpec = {
       if (!details) raise(DETAILS_MISSING);
       await runBatch(rc.driver, detailStatements(details, String(rfq.id), String(rfq.customer_id), nowText(rc.now)));
     }
-    const rows = await writeOrderFromRfq(rc, String(rfq.id), rfq.tenant_id ?? null, { deliveryDays: deliveryDaysOf(rfq.delivery_speed), offer, choice, by, terms });
+    const rows = await writeOrderFromRfq(rc, String(rfq.id), rfq.tenant_id ?? null, { offer, choice, by, terms });
     // Two calls at once: the order of the other one stands, with its terms.
     if (terms && rows[0]?.created === false) await sameTermsOrRaise(rc, rows[0].order_id as string, args.p_terms);
     return rows;
@@ -165,7 +158,6 @@ export const orderCreateFromRfq: RpcSpec = {
     const choice = choiceArg(args.p_choice);
     if (choice && allowAdditional) raise('A further order cannot have a choice.');
     const rows = await writeOrderFromRfq(rc, String(rfq.id), rfq.tenant_id ?? null, {
-      deliveryDays: deliveryDaysOf(rfq.delivery_speed),
       allowAdditional,
       ...(allowAdditional ? {} : { offer: await offerOf(rc, rfq), choice, by: 'staff' as const }),
     });

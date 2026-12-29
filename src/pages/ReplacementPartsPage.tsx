@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Camera, FileText, Paperclip, X } from 'lucide-react';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import { HERO_CLS, HeroGrid } from '@/components/content/HeroGrid';
 import { controlClass, describedBy, Field, FieldError, IconButton } from '@/components/quote-form/fields';
@@ -12,10 +13,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Breadcrumbs, MhButton, SectionHeading } from '@/design';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadsEnded } from '@/lib/uploadsEnded';
 import { isPicture, preparedForUpload, uniqueNames } from '@/lib/pictures';
 import { replacementOnPage, sendReplacement, useReplacementText } from '@/lib/replacementParts';
 import { useSiteFlag } from '@/lib/siteFlags';
-import { isStaffRole, trackFormSubmission, trackQuoteFormSubmitSuccess, trackQuoteRequest } from '@/utils/analytics';
+import { countRequest, isStaffRole, trackFormError } from '@/utils/analytics';
 import { uploadRfqFile, type UploadError } from '@/utils/awsS3Storage';
 import { cleanNdaEmail } from '../../workers/shared/src/business/nda';
 import { FILES_MAX, MACHINE_MAX, needsPerson, NOTE_MAX, QUANTITY_MAX, REPLACEMENT_FOLDER, type SafetyAnswer, type Urgency } from '../../workers/shared/src/business/replacement-part';
@@ -41,7 +43,7 @@ export default function ReplacementPartsPage({ lang }: { lang: Lang }) {
   const on = flag.on || (!flag.ready && replacementOnPage());
   const text = useReplacementText(on ? lang : null);
   if (flag.ready && !on) return <NotFound />;
-  if (!on || !text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!on || !text) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   return <Page key={lang} lang={lang} text={text} />;
 }
 
@@ -147,7 +149,7 @@ const RequestForm: React.FC<{ lang: Lang; text: ReplacementText }> = ({ lang, te
   const updateUpload = (id: string, patch: Partial<UploadItem>) => setUploads((prev) => prev.map((u) => (u.id === id ? { ...u, ...patch } : u)));
 
   /** Uploads one file to the request and records it in rfq_files, as the quote form does; never throws. */
-  const uploadOne = async (rfqId: string, item: UploadItem) => {
+  const uploadOne = async ({ rfqId, rfqNumber }: { rfqId: string; rfqNumber: string }, item: UploadItem) => {
     updateUpload(item.id, { status: 'uploading', progress: 0, error: undefined });
     try {
       const path = await uploadRfqFile(item.file, item.prefix, (f) => updateUpload(item.id, { progress: f }));
@@ -156,6 +158,7 @@ const RequestForm: React.FC<{ lang: Lang; text: ReplacementText }> = ({ lang, te
       });
       if (error) throw new Error('reference');
       updateUpload(item.id, { status: 'done', progress: 1 });
+      countRequest({ rfqNumber, partCount: 1, form: 'replacement_part_form', staff: isStaffRole(user?.role) });
     } catch (err) {
       const refused = err instanceof Error && err.name === 'UploadError' && (err as UploadError).reason === 'content';
       updateUpload(item.id, { status: 'failed', error: refused ? messages.file_type.replace('{name}', () => item.file.name) : t('quote_upload_failed_generic', 'The file could not be stored.') });
@@ -189,18 +192,14 @@ const RequestForm: React.FC<{ lang: Lang; text: ReplacementText }> = ({ lang, te
         urgency, can_post: canPost, files: files.map((f) => f.name),
       }, async () => (checkVisitor ? (await turnstile.current?.getToken()) ?? null : null));
       if ('error' in result) {
-        trackFormSubmission('replacement_part_form', false);
+        trackFormError('replacement_part_form');
         return setFailure(result.error);
-      }
-      if (!isStaffRole(user?.role)) {
-        trackQuoteRequest({ value: 0, currency: 'EUR', partCount: 1, industry: 'general' });
-        trackQuoteFormSubmitSuccess({ part_count: 1, event_label: 'replacement_part_form', transaction_id: result.rfqNumber });
       }
       const items = files.map((file, i): UploadItem => ({ id: String(i), file, partId: result.partId, partName: ui.nav, prefix: `${result.rfqNumber}/${REPLACEMENT_FOLDER}`, status: 'waiting', progress: 0 }));
       setUploads(items);
       setSent(result);
       setTimeout(() => top.current?.scrollIntoView?.({ block: 'start' }), 0);
-      for (const item of items) await uploadOne(result.rfqId, item);
+      for (const item of items) await uploadOne(result, item);
     } finally {
       turnstile.current?.reset();
       setBusy(false);
@@ -213,8 +212,11 @@ const RequestForm: React.FC<{ lang: Lang; text: ReplacementText }> = ({ lang, te
     return (
       <div ref={top} className="scroll-mt-6">
         <UploadProgressPanel
-          rfqNumber={sent.rfqNumber} items={uploads} onRetry={(item) => void uploadOne(sent.rfqId, item)}
-          onFinish={() => navigate(getLocalizedPath('/quote/success'), { state: { rfqNumber: sent.rfqNumber, partCount: 1, stored: names(true), missing: names(false), ...(nda ? { ndaVersion: nda.version } : {}) } })}
+          rfqNumber={sent.rfqNumber} items={uploads} onRetry={(item) => void uploadOne(sent, item)}
+          onFinish={() => {
+            if (names(false).length) uploadsEnded(sent.rfqId);
+            navigate(getLocalizedPath('/quote/success'), { state: { rfqNumber: sent.rfqNumber, partCount: 1, stored: names(true), missing: names(false), ...(nda ? { ndaVersion: nda.version } : {}) } });
+          }}
         />
       </div>
     );

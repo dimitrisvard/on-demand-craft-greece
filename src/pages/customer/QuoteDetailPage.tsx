@@ -28,7 +28,7 @@ import { qualityDocLabel } from '@/lib/qualityDocLabels';
 import { isAddedPart } from '../../../workers/shared/src/business/quality-docs';
 import { openPartFile } from '@/components/customer-portal/areaApi';
 import { finishLabel, gradeLabel, materialLabel, processLabel, toleranceLabel, type Translate } from '@/components/quote-form/quoteOptions';
-import { materialText } from '../../../workers/shared/src/business/part-text';
+import { britishMetal, materialText } from '../../../workers/shared/src/business/part-text';
 import { acceptQuote, declineQuote, fetchOwnCustomer, fetchQuoteOffer } from '@/components/customer-portal/portalApi';
 import {
   STATUS_TONE, canAccept, canEditParts, customerFiles, formatDay, formatMoney, isOfferExpired, partDocument, partsOf, portalStatusOf, quoteTotals, requestName,
@@ -76,7 +76,7 @@ function specsOf(part: PortalPart, t: Translate): ParsedSpecs {
     const value = line.slice(at + 1).trim();
     if (!value) continue;
     if (key === 'process' || key === 'manufacturing process') specs.process = value;
-    else if (key === 'material') specs.material = value;
+    else if (key === 'material') specs.material = britishMetal(value);
     else if (key === 'surface treatment' || key === 'treatment' || key === 'finishing') specs.treatment = value;
     else if (key === 'tolerance' || key === 'tolerances') specs.tolerance = value;
     else if (key === 'thickness') specs.thickness = value.replace(/\s*mm\s*$/i, '');

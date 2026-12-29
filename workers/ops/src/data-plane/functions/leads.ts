@@ -27,12 +27,15 @@
 //   - Staff only: 401 {"error":"unauthorized"} without a session, 403 {"error":"forbidden"} otherwise (P6-4 bodies).
 //   - The search text is matched as a substring of title or body (ASCII case-insensitive) with its %, _ and \
 //     escaped, so they never widen the match (a * stays a wildcard, as the PostgREST pattern syntax reads it).
+//   - Leads are answered as plain text (plainLead): rows stored before 29 Dec 2026 hold HTML entities. The search reads what
+//     is stored.
 //   - Activity rows are lead_activity {lead_id, action, details: {old_value?, new_value?, performed_by}}.
 //   - Stats count every lead of the period (read in pages of 1,000, at most STATS_MAX_ROWS rows).
 //   - A refused write answers 400 {error: <message>} as the deployed function did; a database that cannot answer
 //     throws to the router (503).
 //   - The data-plane app writes the request's log line; this handler logs only a refused activity row (its code).
 
+import { plainLead } from '../../../../shared/src/business/post-text';
 import { jsonResponse } from '../../../../shared/src/http/json';
 import { formatLogLine } from '../../../../shared/src/http/log';
 import { MAX_ROWS } from '../../../../shared/src/data/constants';
@@ -156,7 +159,7 @@ async function listLeads(c: Call): Promise<Response> {
   } catch (e) {
     return refused(e);
   }
-  return jsonResponse(200, { leads: result.rows, total: result.total, limit, offset });
+  return jsonResponse(200, { leads: (result.rows as object[]).map(plainLead), total: result.total, limit, offset });
 }
 
 async function getLead(c: Call, id: string): Promise<Response> {
@@ -169,7 +172,7 @@ async function getLead(c: Call, id: string): Promise<Response> {
   }
   if (rows.length !== 1) return jsonResponse(404, { error: 'Lead not found' });
   const activity = await c.fc.engine.select('lead_activity', read({ where: [cond('lead_id', 'eq', id)], order: [desc('created_at')] }), c.ctx);
-  return jsonResponse(200, { lead: rows[0], activity: activity.rows });
+  return jsonResponse(200, { lead: plainLead(rows[0] as object), activity: activity.rows });
 }
 
 async function patchLead(c: Call, id: string): Promise<Response> {
@@ -212,7 +215,7 @@ async function patchLead(c: Call, id: string): Promise<Response> {
       console.error(formatLogLine(LOG_PREFIX, 'data functions leads-api activity not written', { code: e.body.code }));
     }
   }
-  return jsonResponse(200, { lead: one.row });
+  return jsonResponse(200, { lead: plainLead(one.row as object) });
 }
 
 async function deleteRow(c: Call, table: string, id: string): Promise<Response> {

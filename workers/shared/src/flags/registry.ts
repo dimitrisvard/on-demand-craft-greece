@@ -542,7 +542,7 @@ export const FLAG_REGISTRY = {
   'quote.no_account': {
     group: 'quotes',
     label: 'Quote request with an e-mail address only',
-    summary: 'Customers send files with only an e-mail address and open their portal with a link in the confirmation mail, without a password.',
+    summary: 'Customers send files with only an e-mail address and a country and open their portal with a link in the confirmation mail, without a password.',
     edit: true,
     needs: [{ kind: 'env', names: ['RESEND_API_KEY'], first: 'Connect the mail service that sends the confirmation mails.' }],
     settings: [{ field: 'marketing_box', label: 'Show the news box', type: 'boolean', help: 'An unticked box "tell me about news and offers" in the last step. Switch it on only after the owner has approved its text.' }],

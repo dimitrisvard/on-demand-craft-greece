@@ -72,7 +72,7 @@ The numbers of the packages come from the stages, not from the order. WP 7.5 is 
 
 ### 0.5 The only reasons to stop
 
-1. A deploy fails twice for the same package, or production is worse after a deploy. Roll back first (Actions, "Cloudflare production (microns-site)", action `deploy`, the previous version ID; for `microns-ops` revert the commit), then stop and report.
+1. A deploy fails twice for the same package, or production is worse after a deploy. Roll back first (Actions, "Cloudflare production (microns-site)", action `deploy`, the previous version ID; for `microns-ops` revert the commit), then stop and report. Requests that wait for their files at that moment send no mails any more, also not after the version is live again. Find them with `SELECT subject_id, started_at FROM agent_runs WHERE agent = 'rfq_notice' AND status = 'running'` (the subject is the request) and answer them by hand.
 2. A database migration fails or touches rows it should not.
 3. The result of a deploy cannot be seen at all from the session. Fifty blind production deploys are not acceptable: stop in WP 0 and say which access is missing.
 4. The secret scan finds a live credential. Do not print it. Name the file, the commit and the service, tell the owner to rotate it, and go on with the next package unless that credential can change production.

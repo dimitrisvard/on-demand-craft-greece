@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import TurnstileWidget, { type TurnstileWidgetHandle } from '@/components/security/TurnstileWidget';
+import { trackContactMessage } from '@/utils/analytics';
 import { fetchWithTurnstile } from '@/utils/turnstile';
 import { MhButton } from '@/design';
 import { legalPath } from '../../../middleware/legal';
@@ -115,11 +116,7 @@ const ContactForm: React.FC = () => {
 
       setSuccess(true);
       setState(EMPTY);
-      try {
-        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'contact_form_submit_success');
-      } catch {
-        /* analytics optional */
-      }
+      trackContactMessage();
     } catch {
       // Fall back to the visitor's mail program so the message still reaches us.
       setError(t('mh_contact_error_send', 'The message could not be sent. Your e-mail program opens with the message so you can send it directly.') as string);
@@ -138,7 +135,7 @@ const ContactForm: React.FC = () => {
         </p>
         <p className="m-0 mt-3 text-[17px] leading-[28px] text-mh-slate">{t('mh_contact_success_text', 'Thank you. Your message has reached us, and we answer by e-mail.')}</p>
         <p className="m-0 mt-3 text-[17px] leading-[28px] text-mh-slate">
-          {t('mh_contact_file_hint', 'Drawings, photos or models: after sending, reply to our confirmation e-mail with the file attached.')}
+          {t('mh_contact_file_hint', 'To send us drawings, photos or models, reply to the confirmation e-mail you get from us and attach the files.')}
         </p>
         <button type="button" onClick={() => setSuccess(false)} className="mh-link mt-6 bg-transparent border-0 p-0 cursor-pointer text-[16px]">
           {t('mh_contact_send_another', 'Send another message')}
@@ -190,7 +187,7 @@ const ContactForm: React.FC = () => {
           aria-describedby={errors.message ? `${id('message-error')} ${id('file-hint')}` : id('file-hint')} />
         {errorText('message')}
         <p id={id('file-hint')} className="m-0 mt-1.5 mh-small mh-muted">
-          {t('mh_contact_file_hint', 'Drawings, photos or models: after sending, reply to our confirmation e-mail with the file attached.')}
+          {t('mh_contact_file_hint', 'To send us drawings, photos or models, reply to the confirmation e-mail you get from us and attach the files.')}
         </p>
       </div>
 

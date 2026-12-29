@@ -1,5 +1,8 @@
 // Material density database (g/cm³) for weight estimation
 // Sources: engineering handbooks, manufacturer specs
+//
+// The keys are for matching only and say "aluminum"; the names are for people and say "Aluminium". A material is found in
+// both spellings ("Aluminium 5754 / 3.3535 / AlMg3" had no estimated weight before).
 
 export interface MaterialInfo {
   name: string;
@@ -8,15 +11,15 @@ export interface MaterialInfo {
 }
 
 export const materialDensities: Record<string, MaterialInfo> = {
-  // Aluminum alloys
-  'aluminum': { name: 'Aluminum (General)', density: 2.70, category: 'Aluminum' },
-  'aluminum 6061': { name: 'Aluminum 6061', density: 2.70, category: 'Aluminum' },
-  'aluminum 6082': { name: 'Aluminum 6082', density: 2.71, category: 'Aluminum' },
-  'aluminum 7075': { name: 'Aluminum 7075', density: 2.81, category: 'Aluminum' },
-  'aluminum 5083': { name: 'Aluminum 5083', density: 2.66, category: 'Aluminum' },
-  'aluminum 2024': { name: 'Aluminum 2024', density: 2.78, category: 'Aluminum' },
-  'al 6061': { name: 'Aluminum 6061', density: 2.70, category: 'Aluminum' },
-  'al 7075': { name: 'Aluminum 7075', density: 2.81, category: 'Aluminum' },
+  // Aluminium alloys
+  'aluminum': { name: 'Aluminium (General)', density: 2.70, category: 'Aluminium' },
+  'aluminum 6061': { name: 'Aluminium 6061', density: 2.70, category: 'Aluminium' },
+  'aluminum 6082': { name: 'Aluminium 6082', density: 2.71, category: 'Aluminium' },
+  'aluminum 7075': { name: 'Aluminium 7075', density: 2.81, category: 'Aluminium' },
+  'aluminum 5083': { name: 'Aluminium 5083', density: 2.66, category: 'Aluminium' },
+  'aluminum 2024': { name: 'Aluminium 2024', density: 2.78, category: 'Aluminium' },
+  'al 6061': { name: 'Aluminium 6061', density: 2.70, category: 'Aluminium' },
+  'al 7075': { name: 'Aluminium 7075', density: 2.81, category: 'Aluminium' },
 
   // Steels
   'steel': { name: 'Steel (General)', density: 7.85, category: 'Steel' },
@@ -38,6 +41,8 @@ export const materialDensities: Record<string, MaterialInfo> = {
   // Titanium
   'titanium': { name: 'Titanium', density: 4.51, category: 'Titanium' },
   'titanium grade 5': { name: 'Ti Grade 5 (Ti-6Al-4V)', density: 4.43, category: 'Titanium' },
+  'titan': { name: 'Titanium', density: 4.51, category: 'Titanium' }, // the grades of the quote form say "Titan"
+  'titan grade 5': { name: 'Ti Grade 5 (Ti-6Al-4V)', density: 4.43, category: 'Titanium' },
   'ti-6al-4v': { name: 'Ti-6Al-4V', density: 4.43, category: 'Titanium' },
 
   // Plastics
@@ -51,6 +56,8 @@ export const materialDensities: Record<string, MaterialInfo> = {
   'pom': { name: 'POM (Delrin)', density: 1.41, category: 'Plastic' },
   'delrin': { name: 'POM (Delrin)', density: 1.41, category: 'Plastic' },
   'acetal': { name: 'POM (Acetal)', density: 1.41, category: 'Plastic' },
+  'acrylic': { name: 'Acrylic (PMMA)', density: 1.19, category: 'Plastic' },
+  'pmma': { name: 'Acrylic (PMMA)', density: 1.19, category: 'Plastic' },
   'polycarbonate': { name: 'Polycarbonate', density: 1.20, category: 'Plastic' },
   'pc': { name: 'Polycarbonate', density: 1.20, category: 'Plastic' },
   'ptfe': { name: 'PTFE (Teflon)', density: 2.17, category: 'Plastic' },
@@ -74,16 +81,18 @@ export const materialDensities: Record<string, MaterialInfo> = {
 export function getMaterialDensity(materialName: string): number | null {
   if (!materialName) return null;
 
-  const lower = materialName.toLowerCase().trim();
+  const lower = materialName.toLowerCase().trim().replace(/aluminium/g, 'aluminum');
 
   // Direct match
   if (materialDensities[lower]) {
     return materialDensities[lower].density;
   }
 
-  // Partial match: the longest name wins, so "stainless steel 321" is not read as "steel", nor "copper" as "pp".
+  // Partial match: the longest name wins, so "stainless steel 321" is not read as "steel". A name made of letters counts as a
+  // whole word only, so "plastic" is not read as "pla", nor "copper" as "pp"; "nylon6" still is nylon.
+  const names = (key: string) => (/^[a-z]+$/.test(key) ? new RegExp(`(^|[^a-z])${key}(?![a-z])`).test(lower) : lower.includes(key));
   for (const [key, info] of Object.entries(materialDensities).sort((a, b) => b[0].length - a[0].length)) {
-    if (lower.includes(key) || key.includes(lower)) {
+    if (names(key) || key.includes(lower)) {
       return info.density;
     }
   }
@@ -106,11 +115,11 @@ export function calculateWeight(volumeMm3: number, materialName: string): number
 }
 
 /**
- * Format volume for display
+ * Format volume for display. 1 dm³ = 1,000,000 mm³.
  */
 export function formatVolume(volumeMm3: number): string {
   if (volumeMm3 >= 1_000_000) {
-    return `${(volumeMm3 / 1_000_000_000).toFixed(2)} dm³`;
+    return `${(volumeMm3 / 1_000_000).toFixed(2)} dm³`;
   }
   if (volumeMm3 >= 1000) {
     return `${(volumeMm3 / 1000).toFixed(2)} cm³`;

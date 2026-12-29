@@ -10,6 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/components/ui/use-toast';
 import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
+import { specsOfPart } from '@/components/shared/partFiles';
+import { britishMetal } from '../../../workers/shared/src/business/part-text';
 import { docOfPart } from '../../../workers/shared/src/business/quality-docs';
 import { PROCESS_KIND_COLOR, processKind, processKindLabel, type ProcessKind, type Translate } from '@/components/partner-portal/partnerLabels';
 
@@ -132,7 +134,9 @@ export default function PartnerJobBoard() {
 
   const getMaterialInfo = (order: OrderRow): string => {
     const parts = getPartsDetails(order);
-    if (parts.length > 0 && parts[0].material) return parts[0].material;
+    // A part of the quote form carries its material in the form values, not in `material`.
+    const material = parts.length > 0 && (parts[0].material ? britishMetal(parts[0].material) : specsOfPart(parts[0]).material);
+    if (material) return material;
     return t('mh_pp_see_details', 'See details');
   };
 

@@ -63,14 +63,14 @@ def page_decorations(canv, doc):
 
     col(12 * mm, [
         "MICRONS HUB DV E.E.",
-        "Industrial Area Street B No. 4",
+        "Industrial Area, Street B 4",
         "71601 Heraklion, Greece",
     ], "COMPANY")
 
     col(12 * mm + col_w, [
         "Greece",
         "VAT ID: EL803129638",
-        "GEMI: 169893827000",
+        "GEMI: 190254227000",
     ], "TRADE REGISTER")
 
     col(12 * mm + 2 * col_w, [
@@ -204,7 +204,7 @@ logo_img = Image(LOGO, width=55 * mm, height=10.8 * mm)
 company_info = [
     Paragraph("MICRONS HUB DV E.E.", st_h_company),
     Paragraph(
-        "Industrial Area Street B, No. 4<br/>"
+        "Industrial Area, Street B 4<br/>"
         "71601 Heraklion, Crete, Greece<br/>"
         "Tel: +30 697 007 7401<br/>"
         "info@micronshub.eu &nbsp;&middot;&nbsp; www.micronshub.eu<br/>"
@@ -294,7 +294,7 @@ supplier_content = [
     Paragraph(
         "Attn: Mr. Dimitris Vardalachakis<br/>"
         "Founder &amp; Managing Director<br/>"
-        "Industrial Area Street B, No. 4<br/>"
+        "Industrial Area, Street B 4<br/>"
         "71601 Heraklion, Crete, Greece<br/>"
         "Tel: +30 697 007 7401<br/>"
         "info@micronshub.eu",

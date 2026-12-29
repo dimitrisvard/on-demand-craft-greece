@@ -7,8 +7,11 @@
 //     test compares the produced text with the live functions run on the same input.
 //   - "now" is passed in (epoch ms); the age is computed exactly as live: minutes = round((now / 1000 - created) /
 //     60), shown in minutes below 60, else as round(minutes / 60) hours.
-//   - Values are interpolated exactly as live (a missing field prints as the live template would print it).
+//   - Values are interpolated exactly as live (a missing field prints as the live template would print it), with one
+//     difference: title and excerpt of a Hacker News post are plain text, without HTML entities. The tags go before the
+//     entities are decoded, so that a "&lt; 1 mm" somebody wrote is not taken for a tag. A Reddit post comes in decoded.
 
+import { plainPostText } from '../../../shared/src/business/post-text';
 import type { KeywordMatch, LeadScore } from './keywords';
 
 /** Red, yellow and green circle (U+1F534, U+1F7E1, U+1F7E2). */
@@ -67,18 +70,20 @@ export function redditLeadAlert(post: RedditAlertPost, match: Pick<KeywordMatch,
   );
 }
 
-/** The live Hacker News lead alert. */
+/** The live Hacker News lead alert, for a hit as the source sends it. */
 export function hnLeadAlert(hit: HnAlertHit, match: Pick<KeywordMatch, 'matched' | 'score'>, nowMs: number): string {
   const timeAgo = Math.round((nowMs / 1000 - (hit.created_at_i as number)) / 60);
   const timeStr = timeAgo < 60 ? `${timeAgo} min ago` : `${Math.round(timeAgo / 60)} hr ago`;
-  const excerpt = ((hit.story_text as string) || '').slice(0, 300).replace(/<[^>]+>/g, '').trim();
+  // The cut may leave half a code at the end.
+  const excerpt = plainPostText(((hit.story_text as string) || '').slice(0, 300).replace(/<[^>]+>/g, '').replace(/&[#\w]*$/, '')).trim();
+  const title = typeof hit.title === 'string' ? plainPostText(hit.title) : hit.title;
   const postUrl = `https://news.ycombinator.com/item?id=${hit.objectID}`;
   return (
     `${mark(match.score)} ${match.score.toUpperCase()} INTENT LEAD ${EM_DASH} Hacker News\n\n` +
     `${PIN} Source: Hacker News\n` +
     `${ALARM_CLOCK} Posted: ${timeStr}\n` +
     `${BUST} Author: ${hit.author}\n\n` +
-    `${PUSHPIN} Title: ${hit.title}\n\n` +
+    `${PUSHPIN} Title: ${title}\n\n` +
     (excerpt ? `${SPEECH} Excerpt: "${excerpt}..."\n\n` : '') +
     `${LABEL} Keywords: ${match.matched.slice(0, 5).join(', ')}\n\n` +
     `${LINK} Post: ${postUrl}\n\nOpen Dashboard: /dashboard/leads`

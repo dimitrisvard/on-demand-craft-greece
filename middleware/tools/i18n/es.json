@@ -477,7 +477,7 @@
     },
     "tightening-torque": {
       "name": "Par de apriete",
-      "title": "Tabla de par de apriete para tornillos métricos",
+      "title": "Par de apriete de tornillos métricos: tabla",
       "description": "Par de apriete y precarga de tornillos M4 a M30 de clases 8.8, 10.9 y 12.9 según VDI 2230, para el coeficiente de rozamiento que indique.",
       "h1": "Par de apriete de tornillos métricos",
       "lead": "Elija tamaño y clase de resistencia e indique el rozamiento. Obtendrá el par y la precarga que produce.",

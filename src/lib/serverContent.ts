@@ -3,6 +3,7 @@
  * was loaded. The inline script in middleware/inject.ts only hides that block once React renders; its HTML stays in
  * the DOM. A React page whose data request fails (for example a crawler that obeys robots.txt) shows this copy
  * instead of the not-found page, so a failed request never turns a real page into "not found" + noindex.
+ * And while the code and the data of that page load, it stays in place of a spinner (src/components/PagePlaceholder.tsx).
  */
 let captured: { path: string; html: string } | null = null;
 

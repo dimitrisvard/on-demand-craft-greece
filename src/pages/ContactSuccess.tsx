@@ -1,22 +1,18 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { HeroGrid } from '@/components/content/HeroGrid';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { trackUserInteraction, trackContactFormSubmitSuccess } from '@/utils/analytics';
+import { trackUserInteraction } from '@/utils/analytics';
 
 const ContactSuccess = () => {
   const { t } = useTranslation();
   const { getLocalizedPath } = useLanguage();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // Track successful contact submission
-    trackContactFormSubmitSuccess();
-  }, []);
-
+  // No event here: the contact form reports the message when it is sent, and this address can be opened without one.
   const handleReturnHome = () => {
     trackUserInteraction('click', 'contact_success_return_home');
     navigate(getLocalizedPath('/'));

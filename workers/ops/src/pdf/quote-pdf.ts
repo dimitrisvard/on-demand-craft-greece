@@ -22,10 +22,12 @@
 //     (workers/shared/src/mail/quote-pdf-messages.ts) in `language` (the customer e-mails' resolver: the language
 //     stored with the request, then the country's, then English). The delivery time stays 21 working days, the VAT
 //     notices are faithful translations of the English text, each language has its own closing and the terms link
-//     is https://www.micronshub.eu/{lang}/terms. Customer data (names, part names, descriptions) is printed as given.
+//     is https://www.micronshub.eu/{lang}/terms. Customer data (names, part names, descriptions) is printed as given; only
+//     the material line has one spelling ("Aluminium", shared/src/business/part-text.ts).
 
 import { sha256hex } from '../agents/ids';
 import { hasChoices, lineOffer, OFFER_VALID_DAYS, offerMinimum, roundMoney as round2, type OfferOption } from '../../../shared/src/business/quote-options';
+import { shownDescription } from '../../../shared/src/business/part-text';
 import type { SharedQuote } from '../../../shared/src/business/quote-share';
 // Not from ../pricing/calc: the dashboard bundles this file, and a browser needs none of the price rules.
 import type { PricingV1 } from '../pricing/types';
@@ -41,8 +43,10 @@ import {
 } from '../../../shared/src/mail/quote-pdf-messages';
 import type { PDFFont } from 'pdf-lib';
 import {
+  BANK_LINES,
   COLORS,
   MM,
+  REGISTER_LINE,
   SELLER,
   addPage,
   contentBox,
@@ -74,10 +78,6 @@ export const DEFAULT_CONDITIONS = Object.freeze({
   payment_terms: '14 days net',
   validity_days: '14 days',
 });
-
-/** Phone number printed in the VAT notices. */
-const CONTACT_PHONE = '+30 697 007 7401';
-const SELLER_VAT_ID = 'EL803129638';
 
 export interface QuotePdfLine {
   pos: number;
@@ -143,9 +143,9 @@ function money(n: number | null): string {
   return n === null ? '-' : round2(n).toFixed(2);
 }
 
-/** Description lines as the template shows them (pre-line), without empty lines. */
+/** Description lines as the template shows them (pre-line), without empty lines, the material in our spelling. */
 function descriptionText(d: string): string {
-  return String(d ?? '')
+  return shownDescription(d)
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean)
@@ -184,23 +184,23 @@ export function pdfOptions(pricing: PricingV1): QuotePdfOptions | null {
 /** Seller lines under the name in the header, in `lang`. */
 function sellerLines(lang: CustomerLanguage): string[] {
   const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
-  return [SELLER.lines[0], t('seller_city'), t('tel', { phone: CONTACT_PHONE }), SELLER.lines[3], t('vat_id', { id: SELLER_VAT_ID })];
+  return [SELLER.street, t('seller_city'), t('tel', { phone: SELLER.phone }), SELLER.lines[3], t('vat_id', { id: SELLER.vat_id })];
 }
 
 /** SUPPLIED BY lines, in `lang`. */
 function sellerContact(lang: CustomerLanguage): string[] {
   const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
-  return [t('seller_attn', { name: SELLER.signature }), t('role'), SELLER.contact[2], t('seller_city'), t('tel', { phone: CONTACT_PHONE }), SELLER.contact[5]];
+  return [t('seller_attn', { name: SELLER.signature }), t('role'), SELLER.street, t('seller_city'), t('tel', { phone: SELLER.phone }), SELLER.email];
 }
 
 /** Footer band columns, in `lang` (company name, address, bank, IBAN and SWIFT are not translated). */
 export function footerColumns(lang: CustomerLanguage): FooterColumn[] {
   const t = (k: QuotePdfKey, v?: QuotePdfVars) => quotePdfText(lang, k, v);
   return [
-    { title: t('f_company'), lines: [SELLER.name, 'Industrial Area Street B No. 4', t('footer_city')] },
-    { title: t('f_register'), lines: [t('country'), t('vat_id', { id: SELLER_VAT_ID }), 'GEMI: 169893827000'] },
-    { title: t('f_management'), lines: [SELLER.signature, t('role'), 'info@micronshub.eu'] },
-    { title: t('f_bank'), lines: ['National Bank of Greece', 'GR49 0110 2040 0000 2040 0891 170', 'SWIFT/BIC: ETHNGRAA'] },
+    { title: t('f_company'), lines: [SELLER.name, SELLER.street, t('footer_city')] },
+    { title: t('f_register'), lines: [t('country'), t('vat_id', { id: SELLER.vat_id }), REGISTER_LINE] },
+    { title: t('f_management'), lines: [SELLER.signature, t('role'), SELLER.email] },
+    { title: t('f_bank'), lines: BANK_LINES },
   ];
 }
 
@@ -423,8 +423,8 @@ async function render(i: QuotePdfInput, forward: { valid_until: string | null } 
 
   // VAT notice
   if (!forward) at = drawInfoBox(c, at, i.vat_mode === 'to_be_confirmed'
-    ? { title: t('vat_gr_title'), lines: [t('vat_gr_notice', { phone: CONTACT_PHONE })], tinted: true, size: 8.5 }
-    : { title: t('vat_ic_title'), lines: [t('vat_ic_notice', { phone: CONTACT_PHONE })], tinted: true, size: 8.5 }).cursor;
+    ? { title: t('vat_gr_title'), lines: [t('vat_gr_notice', { phone: SELLER.phone })], tinted: true, size: 8.5 }
+    : { title: t('vat_ic_title'), lines: [t('vat_ic_notice', { phone: SELLER.phone })], tinted: true, size: 8.5 }).cursor;
 
   // Closing
   if (!forward) at = drawParagraph(c, at, company || name ? t('closing', { company: buyerTitle }) : t('closing_anon'));

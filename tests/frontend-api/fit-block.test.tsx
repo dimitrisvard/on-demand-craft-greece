@@ -4,7 +4,9 @@ import { createElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MailFitBlock, RequestFitCard } from '@/components/rfq/FitBlock';
-import { flush, render, type Mounted } from './helpers';
+import SubmittedDetailsCard from '@/components/rfq/SubmittedDetailsCard';
+import { refreshStoredFiles } from '@/components/rfq/storedFiles';
+import { act, flush, render, type Mounted } from './helpers';
 
 const db = vi.hoisted(() => ({ flags: [] as unknown[] | Error, files: [] as unknown[], jobs: [] as unknown[], tables: [] as string[] }));
 vi.mock('@/lib/agentDb', () => ({
@@ -13,11 +15,14 @@ vi.mock('@/lib/agentDb', () => ({
   agentDb: { from: (table: string) => { db.tables.push(table); const answer = { data: table === 'rfq_files' ? db.files : db.jobs, error: null }; return { select: () => ({ eq: () => Object.assign(Promise.resolve(answer), { limit: async () => answer }) }) }; } },
 }));
 
+vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+
 let mounted: Mounted | null = null;
+let client: QueryClient;
 beforeEach(() => { Object.assign(db, { flags: [], files: [], jobs: [], tables: [] }); });
 afterEach(async () => { await mounted?.unmount(); mounted = null; });
 async function show(el: ReturnType<typeof createElement>) {
-  mounted = await render(createElement(QueryClientProvider, { client: new QueryClient() }, createElement(MemoryRouter, null, el)));
+  mounted = await render(createElement(QueryClientProvider, { client: (client = new QueryClient()) }, createElement(MemoryRouter, null, el)));
   await flush(30);
   await flush(30);
   return mounted.container;
@@ -41,6 +46,36 @@ it('with limits: the size of the analysed file counts', async () => {
   expect(c.textContent).toContain('over the limit: sheet 100 mm');
   expect(c.textContent).toContain('not on the list');
   expect(c.querySelector('[data-testid=fit-score]')!.textContent).toBe('60');
+});
+
+describe('files the visitor attached (browser test, F3)', () => {
+  const part = (id: string, files: string[]) => ({ id, quantity: 5, original_values: { process: 'cnc-milling', material: 'steel', files } });
+  const both = (created_at: string) => {
+    const request = { ...rfq, created_at, parts_details: [part('p1', ['a.step']), part('p2', ['b.pdf'])] };
+    return createElement('div', null, createElement(RequestFitCard, { rfq: request }), createElement(SubmittedDetailsCard, { rfq: request, customer: null }));
+  };
+  const missing = (c: HTMLElement) => c.querySelector('[data-testid=fit-missing]')?.textContent ?? null;
+
+  it('none stored: no drawing, asked for by name, and the page says the same in both cards; right as soon as they are stored', async () => {
+    const c = await show(both('2026-12-01T10:00:00Z'));
+    expect(c.textContent).toContain('no drawing or CAD file (2 of 2 parts)');
+    expect(c.textContent).not.toContain('file attached');
+    expect(missing(c)).toBe('Files that did not arrive: a.step, b.pdf (all parts)');
+    expect(c.querySelector('[role=alert]')!.textContent).toContain('The visitor attached a.step, b.pdf, but they were not stored.');
+    // "Try again" of the visitor, or an upload of staff on this page.
+    db.files = [{ id: 'f1', file_name: 'a.step', part_id: 'p1' }, { id: 'f2', file_name: 'b.pdf', part_id: 'p2' }];
+    await act(async () => refreshStoredFiles(client, 'r1'));
+    await flush(30);
+    expect(c.textContent).toContain('file attached (2 of 2 parts)');
+    expect([missing(c), c.querySelector('[role=alert]')]).toEqual([null, null]);
+  });
+
+  it('a request of this minute: the files may still be on their way, no alarm yet', async () => {
+    const c = await show(both(new Date().toISOString()));
+    expect(c.querySelector('[role=alert]')).toBeNull();
+    expect(c.textContent).toContain('Not stored yet: a.step, b.pdf.');
+    expect(c.textContent).toContain('files may still be on their way');
+  });
 });
 
 it('a mail; unreadable limits are named', async () => {

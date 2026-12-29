@@ -50,14 +50,10 @@ function buildPrerenderRoutes(): string[] {
 	return routes;
 }
 
-// Preload the two Latin font files the first screen needs (rebuild Phase 2, Lighthouse budget):
-// Sofia Sans for body text and Sofia Sans Condensed for headings. @fontsource emits them as hashed
-// assets, so the links are added after bundling. Other subsets (latin-ext, cyrillic, greek) load
-// on demand through unicode-range as before.
-const PRELOAD_FONTS = [
-	/^assets\/sofia-sans-latin-wght-normal-[\w-]+\.woff2$/,
-	/^assets\/sofia-sans-condensed-latin-wght-normal-[\w-]+\.woff2$/,
-];
+// Preload the Latin file of the text font, which every first screen needs (Plus Jakarta Sans, src/main.tsx). @fontsource
+// emits it as a hashed asset, so the link is added after bundling. Other subsets load on demand through unicode-range,
+// and so does Fira Code (measures and code), which most first screens do not show.
+const PRELOAD_FONTS = [/^assets\/plus-jakarta-sans-latin-wght-normal-[\w-]+\.woff2$/];
 function preloadFontsPlugin(): Plugin {
 	return {
 		name: 'microns-preload-fonts',

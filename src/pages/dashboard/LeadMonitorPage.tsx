@@ -26,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { dataBaseUrl } from "@/integrations/supabase/data-url";
 import { apiAuthHeaders } from "@/utils/apiAuth";
 import { aboutMaking } from '../../../workers/shared/src/business/lead-relevance';
+import { plainLead } from '../../../workers/shared/src/business/post-text';
 import type { Lead, LeadFilters, LeadStats, MonitoredSubreddit, LeadKeyword } from "@/types/leads";
 import {
   BarChart,
@@ -122,7 +123,7 @@ export default function LeadMonitorPage() {
 
     const { data, error, count } = await query;
     if (!error && data) {
-      setLeads(data as Lead[]);
+      setLeads((data as Lead[]).map(plainLead));
       setTotal(count || 0);
     }
     setLoading(false);

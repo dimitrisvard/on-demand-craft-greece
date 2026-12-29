@@ -1,200 +1,33 @@
-// 3D preview of a part file (rebuild Phase 1.8 logic, moved here unchanged in p5-quote-design): parts centred on
-// their bounding box, camera and near/far fitted to the size (src/lib/cameraFit.ts), STEP through occt-import-js,
-// STL and OBJ loaders, a fallback when the file cannot be read, and an expand button. Only the colours changed.
-import React, { useState, useEffect, useMemo, Suspense, useCallback } from 'react';
+// 3D preview of the first part file in the quote form, with its size and a button for a large picture. Drawn by
+// src/components/shared/PartCanvas.tsx, the same picture as in the 3D viewer of the portal and the dashboard. A file that
+// cannot be read gets a message; it stays attached.
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Canvas, useLoader, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-// @ts-expect-error: no types for STLLoader
-import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
-// @ts-expect-error: no types for OBJLoader
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader';
-import { shadedGeometry } from '@/lib/meshNormals';
-import { BufferGeometry, Float32BufferAttribute, MeshPhongMaterial, Color, DoubleSide, Vector3, Box3 } from 'three';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Box as BoxIcon, Maximize2, Minimize2 } from 'lucide-react';
-import { fitCameraToBox } from '@/lib/cameraFit';
+import { cn } from '@/lib/utils';
+import PartCanvas, { usePart } from '@/components/shared/PartCanvas';
+import { partKind } from '@/lib/viewer3d/loadPart';
 
-// ── Darker material for embedded viewer ──
-const darkCadMaterial = new MeshPhongMaterial({
-  color: new Color('#8A9498'),
-  specular: new Color('#333333'),
-  shininess: 50,
-  side: DoubleSide,
-});
+/** Room for the button in the corner. */
+const FRAME = { left: 0, right: 40, top: 12, bottom: 0 };
 
-// OCCT loader
-let occtP: Promise<any> | null = null;
-function loadOcct(): Promise<any> {
-  if (!occtP) {
-    occtP = new Promise((resolve, reject) => {
-      if ((window as any).occtimportjs) { resolve((window as any).occtimportjs()); return; }
-      const existing = document.querySelector('script[src="/occt-import-js.js"]');
-      if (existing) {
-        const c = setInterval(() => { if ((window as any).occtimportjs) { clearInterval(c); resolve((window as any).occtimportjs()); } }, 100);
-        setTimeout(() => { clearInterval(c); reject(new Error('timeout')); }, 15000);
-        return;
-      }
-      const s = document.createElement('script');
-      s.src = '/occt-import-js.js';
-      s.onload = () => {
-        const c = setInterval(() => { if ((window as any).occtimportjs) { clearInterval(c); resolve((window as any).occtimportjs()); } }, 100);
-        setTimeout(() => { clearInterval(c); reject(new Error('timeout')); }, 15000);
-      };
-      s.onerror = () => reject(new Error('Failed to load occt'));
-      document.head.appendChild(s);
-    });
-  }
-  return occtP;
-}
-
-type Dims = { x: number; y: number; z: number };
-
-/** Points the camera and the orbit controls at the origin (where the part has been moved) and fits it to the part. */
-function useFitCamera(size: Dims | null) {
-  const { camera, controls, size: viewport } = useThree() as any;
-  useEffect(() => {
-    if (!size) return;
-    const fit = fitCameraToBox(size, camera.fov ?? 40, viewport.width / Math.max(viewport.height, 1));
-    camera.position.set(...fit.position);
-    camera.near = fit.near;
-    camera.far = fit.far;
-    camera.lookAt(0, 0, 0);
-    camera.updateProjectionMatrix();
-    if (controls) {
-      controls.target.set(0, 0, 0);
-      controls.minDistance = fit.radius * 0.2;
-      controls.maxDistance = fit.distance * 6;
-      controls.update();
-    }
-  }, [size, camera, controls, viewport.width, viewport.height]);
-}
-
-// Inline STL viewer for embedded canvas
-function EmbeddedSTL({ url, onDims }: { url: string; onDims: (d: Dims) => void }) {
-  const geometry = useLoader(STLLoader, url) as BufferGeometry;
-  const dims = useMemo(() => {
-    geometry.computeBoundingBox(); geometry.center();
-    const s = new Vector3(); geometry.boundingBox!.getSize(s);
-    return { x: s.x, y: s.y, z: s.z };
-  }, [geometry]);
-  useEffect(() => { onDims(dims); }, [dims, onDims]);
-  useFitCamera(dims);
-  return <mesh geometry={geometry} material={darkCadMaterial} />;
-}
-
-// Inline OBJ viewer (OBJ files were previously sent through the STL loader, which cannot read them)
-function EmbeddedOBJ({ url, onDims }: { url: string; onDims: (d: Dims) => void }) {
-  const object = useLoader(OBJLoader, url) as any;
-  const { dims, offset } = useMemo(() => {
-    object.traverse((child: any) => { if (child.isMesh) child.material = darkCadMaterial; });
-    const box = new Box3().setFromObject(object);
-    const c = new Vector3(), s = new Vector3();
-    box.getCenter(c); box.getSize(s);
-    return { dims: { x: s.x, y: s.y, z: s.z }, offset: [-c.x, -c.y, -c.z] as [number, number, number] };
-  }, [object]);
-  useEffect(() => { onDims(dims); }, [dims, onDims]);
-  useFitCamera(dims);
-  return <primitive object={object} position={offset} />;
-}
-
-// Inline STEP viewer for embedded canvas
-function EmbeddedSTEP({ url, onDims, onError }: { url: string; onDims: (d: Dims) => void; onError: () => void }) {
-  const [geoms, setGeoms] = useState<BufferGeometry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const occt = await loadOcct();
-        const resp = await fetch(url);
-        if (!resp.ok) throw new Error('fetch fail');
-        const buf = await resp.arrayBuffer();
-        const res = occt.ReadStepFile(new Uint8Array(buf), { linearDeflection: 0.001, linearDeflectionType: 'bounding_box_ratio' });
-        if (!res.success) throw new Error('parse fail');
-        if (cancelled) return;
-        setGeoms((res.meshes || []).map((m: any) => {
-          const g = new BufferGeometry();
-          g.setAttribute('position', new Float32BufferAttribute(m.attributes.position.array, 3));
-          if (m.index) g.setIndex(Array.from(m.index.array));
-          return shadedGeometry(g);
-        }));
-      } catch { if (!cancelled) { setError(true); onError(); } }
-      finally { if (!cancelled) setLoading(false); }
-    })();
-    return () => { cancelled = true; };
-  }, [url, onError]);
-  const fit = useMemo(() => {
-    if (geoms.length === 0) return null;
-    const box = new Box3();
-    geoms.forEach(g => { g.computeBoundingBox(); if (g.boundingBox) box.union(g.boundingBox); });
-    const center = new Vector3(), size = new Vector3();
-    box.getCenter(center); box.getSize(size);
-    return { dims: { x: size.x, y: size.y, z: size.z }, offset: [-center.x, -center.y, -center.z] as [number, number, number] };
-  }, [geoms]);
-  useEffect(() => { if (fit) onDims(fit.dims); }, [fit, onDims]);
-  useFitCamera(fit ? fit.dims : null);
-  if (loading || error || !fit) return null;
-  // The group is moved so the part's centre sits on the origin, where the camera and the controls look.
-  return (
-    <group position={fit.offset}>
-      {geoms.map((g, i) => <mesh key={i} geometry={g} material={darkCadMaterial} />)}
-    </group>
-  );
-}
-
-const isViewableSTL = (n: string) => /\.stl$/i.test(n);
-const isViewableSTEP = (n: string) => /\.(step|stp)$/i.test(n);
-const isViewableDXF = (n: string) => /\.dxf$/i.test(n);
-const isViewableOBJ = (n: string) => /\.obj$/i.test(n);
-const isViewable3D = (n: string) => isViewableSTL(n) || isViewableSTEP(n) || isViewableOBJ(n);
+const isViewable3D = (n: string) => ['step', 'stl', 'obj'].includes(partKind(n));
 
 // Embedded 3D preview panel - shows first 3D file from the files array
 function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDimensionsChange?: (dims: { x: number; y: number; z: number }) => void }) {
-  const [blobUrl, setBlobUrl] = useState<string | null>(null);
-  const [dims, setDims] = useState<{ x: number; y: number; z: number } | null>(null);
-  const [previewFileName, setPreviewFileName] = useState<string | null>(null);
   const { t } = useTranslation();
-  const [previewFailed, setPreviewFailed] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const onPreviewError = useCallback(() => setPreviewFailed(true), []);
-
-  const first3DFile = useMemo(() => {
-    if (!files || files.length === 0) return null;
-    return files.find((f: File) => isViewable3D(f.name)) || null;
-  }, [files]);
-
-  const firstDxfFile = useMemo(() => {
-    if (!files || files.length === 0) return null;
-    if (first3DFile) return null;
-    return files.find((f: File) => isViewableDXF(f.name)) || null;
-  }, [files, first3DFile]);
+  const first3DFile = useMemo(() => files?.find((f) => isViewable3D(f.name)) ?? null, [files]);
+  const firstDxfFile = first3DFile ? null : files?.find((f) => partKind(f.name) === 'dxf');
+  const { model, error } = usePart(first3DFile, first3DFile?.name ?? '');
 
   useEffect(() => {
-    if (blobUrl) {
-      URL.revokeObjectURL(blobUrl);
-    }
-    setDims(null);
-    setPreviewFailed(false);
-    if (first3DFile) {
-      const url = URL.createObjectURL(first3DFile);
-      setBlobUrl(url);
-      setPreviewFileName(first3DFile.name);
-    } else {
-      setBlobUrl(null);
-      setPreviewFileName(null);
-    }
-    return () => {
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [first3DFile]);
+    if (model) onDimensionsChange?.({ x: model.size[0], y: model.size[1], z: model.size[2] });
+  }, [model, onDimensionsChange]);
 
-  useEffect(() => {
-    if (dims && onDimensionsChange) onDimensionsChange(dims);
-  }, [dims, onDimensionsChange]);
-
-  const sizeLine = dims ? `${dims.x.toFixed(1)} × ${dims.y.toFixed(1)} × ${dims.z.toFixed(1)} mm` : null;
+  const sizeLine = model ? `${model.size.map((v) => v.toFixed(1)).join(' × ')} mm` : null;
 
   if (firstDxfFile) {
     return (
@@ -211,7 +44,7 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
     );
   }
 
-  if (!first3DFile || !blobUrl) {
+  if (!first3DFile) {
     return (
       <div className="h-full min-h-[200px] bg-mh-desk flex flex-col items-center justify-center px-4 text-center">
         <BoxIcon className="h-8 w-8 text-mh-teal mb-2" aria-hidden="true" />
@@ -220,63 +53,60 @@ function Embedded3DPreview({ files, onDimensionsChange }: { files: File[]; onDim
     );
   }
 
-  if (previewFailed) {
+  if (error || unavailable) {
     return (
       <div className="h-full min-h-[200px] md:min-h-[280px] bg-mh-desk flex flex-col items-center justify-center px-4 text-center">
         <BoxIcon className="h-8 w-8 text-mh-teal mb-2" aria-hidden="true" />
         <span className="text-sm font-semibold">{t('quote_preview_unavailable', 'Preview not available for this file')}</span>
-        <span className="text-sm text-mh-muted mt-1">{t('quote_preview_unavailable_desc', '{{name}} is still attached and an engineer will open it.', { name: previewFileName })}</span>
+        <span className="text-sm text-mh-muted mt-1">{t('quote_preview_unavailable_desc', '{{name}} is still attached and an engineer will open it.', { name: first3DFile.name })}</span>
       </div>
     );
   }
 
-  return (
-    <div className={expanded ? 'fixed inset-0 z-50 bg-white p-4 flex flex-col' : 'flex flex-col h-full'}>
-      <div className="relative flex-1 min-h-0 overflow-hidden bg-mh-desk w-full min-h-[240px] md:min-h-[280px]">
+  const label = t('mh_q_preview_label', '3D preview of {{name}}', { name: first3DFile.name });
+  /** The picture with its button and the line below it: small in the form, or as large as the window. */
+  const preview = (large: boolean) => (
+    <>
+      {/* The fields beside it are taller than any part: the picture keeps a height that suits the part. */}
+      <div className={cn('relative w-full overflow-hidden bg-[linear-gradient(180deg,#FFFFFF,#E9EEF4)]', large ? 'min-h-0 flex-1' : 'h-[260px] md:h-[360px]')}>
         <button
           type="button"
-          onClick={() => setExpanded((v) => !v)}
+          onClick={() => setExpanded(!large)}
           className="absolute right-2 top-2 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[8px] border border-mh-rule-strong bg-white text-mh-slate transition-colors duration-150 hover:border-mh-teal hover:text-mh-teal"
-          aria-label={expanded ? t('quote_preview_close_large', 'Close the large preview') : t('quote_preview_open_large', 'Open a large preview')}
+          aria-label={large ? t('quote_preview_close_large', 'Close the large preview') : t('quote_preview_open_large', 'Open a large preview')}
         >
-          {expanded ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+          {large ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
         </button>
-        <Suspense
-          fallback={
-            <div className="flex items-center justify-center h-full w-full text-sm text-mh-muted">{t('quote_preview_loading', 'Loading preview')}</div>
-          }
-        >
-          <Canvas
-            camera={{ position: [5, 5, 5], fov: 40, near: 0.01, far: 100000 }}
-            style={{ width: '100%', height: '100%', minHeight: 240 }}
-            gl={{ antialias: true, alpha: true }}
-            aria-label={t('mh_q_preview_label', '3D preview of {{name}}', { name: previewFileName })}
-            role="img"
-          >
-            <ambientLight intensity={0.6} />
-            <directionalLight position={[5, 10, 7]} intensity={1} />
-            <directionalLight position={[-5, -3, -5]} intensity={0.3} />
-            {previewFileName && isViewableSTL(previewFileName) && (
-              <EmbeddedSTL url={blobUrl} onDims={setDims} />
-            )}
-            {previewFileName && isViewableSTEP(previewFileName) && (
-              <EmbeddedSTEP url={blobUrl} onDims={setDims} onError={onPreviewError} />
-            )}
-            {previewFileName && isViewableOBJ(previewFileName) && (
-              <EmbeddedOBJ url={blobUrl} onDims={setDims} />
-            )}
-            <OrbitControls makeDefault enableZoom={true} enablePan={true} />
-          </Canvas>
-        </Suspense>
+        {model
+          ? <PartCanvas model={model} label={label} frame={FRAME} scrollPage={!large} onUnavailable={() => setUnavailable(true)} />
+          : <div className="absolute inset-0 flex items-center justify-center text-sm text-mh-muted">{t('quote_preview_loading', 'Loading preview')}</div>}
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-mh-rule px-3 py-2 text-[13px]">
-        <span className="text-mh-muted">{t('mh_q_preview_hint', 'Drag to rotate, scroll to zoom')}</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-t border-mh-rule px-3 py-2 text-[13px]">
+        <span className="text-mh-muted">
+          <span className="[@media(pointer:coarse)]:hidden">{t('mh_q_preview_hint', 'Drag to rotate, scroll to zoom')}</span>
+          <span className="hidden [@media(pointer:coarse)]:inline">{t('mh_q_preview_hint_touch', 'Swipe sideways to rotate, pinch to zoom')}</span>
+        </span>
         {sizeLine && (
-          <span className="font-mono font-semibold text-mh-graphite">
+          <span className="whitespace-nowrap font-mono font-semibold text-mh-graphite">
             <span className="sr-only">{t('mh_q_detected_size', 'Detected size')}: </span>{sizeLine}
           </span>
         )}
       </div>
+    </>
+  );
+
+  return (
+    <div className="flex flex-col">
+      {preview(false)}
+      {/* A dialog at the end of the page: inside the form the header of the site would cover its close button. */}
+      <Dialog.Root open={expanded} onOpenChange={setExpanded}>
+        <Dialog.Portal>
+          <Dialog.Content aria-describedby={undefined} className="mh fixed inset-0 z-[60] flex flex-col bg-white p-2 sm:p-4">
+            <Dialog.Title className="sr-only">{label}</Dialog.Title>
+            {preview(true)}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

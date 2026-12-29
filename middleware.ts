@@ -31,6 +31,7 @@ import { buildHreflangTags, rewriteHtml, rewriteNotFoundHtml } from './middlewar
 import { articleSchema, contentPageSchemaFromRow, breadcrumbSchema, faqPageSchemaFromRow, websiteSchemaFromRow, organizationSchema } from './middleware/schema';
 import { t } from './middleware/i18n';
 import { renderNotFound } from './middleware/renderers/notFound';
+import { renderFirstHeader } from './middleware/renderers/firstHeader';
 import { isClientRoute } from './workers/site/src/seo/clientRoutes';
 import { renderHomepage } from './middleware/renderers/homepage';
 import { renderServicesIndex } from './middleware/renderers/servicesIndex';
@@ -489,7 +490,7 @@ async function notFound(url: URL, shellHtml?: string): Promise<Response | undefi
     }
   }
   const nf = renderNotFound(lang);
-  return new Response(rewriteNotFoundHtml(html, { lang, ...nf }), {
+  return new Response(rewriteNotFoundHtml(html, { lang, ...nf, headerHtml: renderFirstHeader(lang) }), {
     status: 404,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -882,6 +883,7 @@ export default async function middleware(request: Request): Promise<Response | u
 
   const modifiedHtml = rewriteHtml(originalHtml, {
     meta, lang: route.lang, canonicalPath, hreflangTags, jsonLdBlocks, bodyHtml, robots,
+    headerHtml: renderFirstHeader(route.lang, { path: canonicalPath }),
   });
 
   return new Response(modifiedHtml, {

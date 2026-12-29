@@ -363,12 +363,11 @@ describe('small parts', () => {
 
 describe('texts', () => {
   const shape = (x: unknown): unknown => (Array.isArray(x) ? x.map(shape) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)])) : typeof x);
-  it.each([...LANGUAGES])('%s has every text of English, short enough for a search result', (lang: Lang) => {
+  // The length of titles and descriptions: seo-heads.test.ts.
+  it.each([...LANGUAGES])('%s has every text of English', (lang: Lang) => {
     const t = toolsText(lang);
     expect(shape(t)).toEqual(shape(toolsText('en')));
     for (const id of TOOL_IDS) {
-      expect(t.tools[id].title.length, id).toBeLessThanOrEqual(50);
-      expect(t.tools[id].description.length, id).toBeLessThanOrEqual(160);
       expect(t.tools[id].charts).toHaveLength(TOOLS[id].charts(initialValues(TOOLS[id]), []).length);
       for (const f of [...TOOLS[id].inputs, ...TOOLS[id].outputs]) expect(t.labels[f.id], `${id} ${f.id}`).toBeTruthy();
       expect(t.tools[id].notes, id).toHaveLength(toolsText('en').tools[id].notes.length);

@@ -17,6 +17,7 @@
 import { customerNames } from '../../../shared/src/business/partner-cost';
 import { isAssistantNote } from '../../../shared/src/business/assistant-quote';
 import { missingTopic } from '../../../shared/src/business/chat-outcome';
+import { plainLead } from '../../../shared/src/business/post-text';
 import { formatLogLine } from '../../../shared/src/http/log';
 import { studyGroups } from '../case-studies/articles';
 import { errorCode } from '../content/flag';
@@ -113,7 +114,7 @@ export async function topicInputs(db: Db, now: Date, titles: readonly string[]):
     const names = [...customerNames({ company: r.company_name, first_name: r.contact_first_name, last_name: r.contact_last_name }), ...[r.address, r.city, r.contact_first_name].map((x) => (x ?? '').trim()).filter((x) => x.length >= 3)];
     for (const s of questionsIn(`${r.description ?? ''}\n${r.general_notes ?? ''}`).slice(0, QUESTIONS_PER_TEXT)) add('request', s, 1, names);
   }
-  for (const l of leads) for (const s of questionsIn(`${l.title ?? ''}\n${l.body ?? ''}`).slice(0, QUESTIONS_PER_TEXT)) add('lead', s, 1, (l.author ?? '').length >= 3 ? [l.author!] : []);
+  for (const l of leads.map(plainLead)) for (const s of questionsIn(`${l.title ?? ''}\n${l.body ?? ''}`).slice(0, QUESTIONS_PER_TEXT)) add('lead', s, 1, (l.author ?? '').length >= 3 ? [l.author!] : []);
   for (const c of calls) {
     const names = [...customerNames({ company: c.company }), ...[c.name, ...wordsOf(c.name ?? ''), ...wordsOf((c.email ?? '').split('@')[0])].map((x) => (x ?? '').trim()).filter((x) => x.length >= 3)];
     for (const q of askedQuestions(c.summary ?? '').slice(0, QUESTIONS_PER_TEXT)) {

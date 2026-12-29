@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { addUser, attempt, makeWorld, user, type World } from './harness';
+import { addWorkingDays } from '../../../src/business/working-days';
 
 const CUST_UID = '20000000-0000-4000-8000-000000000001';
 const OTHER_UID = '20000000-0000-4000-8000-000000000002';
@@ -54,8 +55,7 @@ describe('quote_accept', () => {
     expect(orders).toHaveLength(1);
     expect(w.rows('order_items')).toHaveLength(1);
     expect(w.rows('rfqs', '"id" = ?', RFQ)[0].status).toBe('approved');
-    const days = (Date.parse(String(orders[0].delivery_date)) - w.now.getTime()) / 86_400_000;
-    expect(Math.round(days)).toBe(7);
+    expect(String(orders[0].delivery_date).slice(0, 10)).toBe(addWorkingDays(w.now, 7));
   });
 });
 

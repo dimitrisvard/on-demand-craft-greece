@@ -12,8 +12,12 @@ import { useTranslation } from 'react-i18next';
 import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
 import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
+import { drawingOf, modelOf, specsOfPart } from '@/components/shared/partFiles';
 import OrderUpdatesPanel from '@/components/shared/OrderUpdatesPanel';
+import { useToast } from '@/hooks/use-toast';
 import { qualityDocLabel } from '@/lib/qualityDocLabels';
+import { getSignedUrl } from '@/utils/awsS3Storage';
+import { downloadAndSaveRfqFile } from '@/utils/rfqFileStorage';
 import { docOfPart } from '../../../workers/shared/src/business/quality-docs';
 import type { Order, RFQ, RfqItem } from '@/types/customer';
 
@@ -28,29 +32,6 @@ interface RfqFile {
   file_size: number;
   created_at?: string;
   part_id?: string | null;
-}
-
-interface ParsedSpecs {
-  process?: string;
-  material?: string;
-  surfaceRoughness?: string;
-  surfaceTreatment?: string;
-  tolerance?: string;
-}
-
-function parseSpecsFromDescription(description: string): ParsedSpecs {
-  const specs: ParsedSpecs = {};
-  if (!description) return specs;
-  const lines = description.split('\n').map((l) => l.trim()).filter(Boolean);
-  for (const line of lines) {
-    const lower = line.toLowerCase();
-    if (lower.startsWith('process:') || lower.startsWith('manufacturing process:')) specs.process = line.split(':').slice(1).join(':').trim();
-    else if (lower.startsWith('material:')) specs.material = line.split(':').slice(1).join(':').trim();
-    else if (lower.startsWith('surface roughness:') || lower.startsWith('roughness:')) specs.surfaceRoughness = line.split(':').slice(1).join(':').trim();
-    else if (lower.startsWith('surface treatment:') || lower.startsWith('treatment:') || lower.startsWith('finishing:')) specs.surfaceTreatment = line.split(':').slice(1).join(':').trim();
-    else if (lower.startsWith('tolerance:')) specs.tolerance = line.split(':').slice(1).join(':').trim();
-  }
-  return specs;
 }
 
 // Status pills of the redesign: tinted background, dot and word.
@@ -73,14 +54,11 @@ const productionStatusColorMap: Record<string, string> = {
 const PILL = 'rounded-full border-0 gap-1.5 font-bold shadow-none';
 const pillDot = <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />;
 
-const is3DFile = (name: string) => /\.(stl|obj|glb|gltf|step|stp|dxf)$/i.test(name);
-const is3DRenderable = (name: string) => /\.(step|stp|stl|obj|glb|gltf)$/i.test(name);
-const findBest3DFile = (files: any[]) => files.find(f => is3DRenderable(f.file_name)) || files.find(f => is3DFile(f.file_name));
-
 export default function PartnerOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const tr = t as unknown as Translate;
+  const { toast } = useToast();
   const lang = i18n.language || 'en';
   const [order, setOrder] = useState<Order | null>(null);
   const [rfq, setRfq] = useState<RFQ | null>(null);
@@ -159,12 +137,14 @@ export default function PartnerOrderDetailPage() {
 
   const getFilesForPart = (partId: string) => files.filter((f) => f.part_id === partId);
 
-  const handleView3D = (partFiles: RfqFile[]) => {
-    const threeDFile = findBest3DFile(partFiles);
-    if (threeDFile) {
-      setViewerFile({ url: threeDFile.file_path, type: threeDFile.file_type, name: threeDFile.file_name });
-      setViewerOpen(true);
-    }
+  const fileFailed = () => toast({ title: t('mh_area_file_failed', 'This file could not be opened. It may no longer be stored.'), variant: 'destructive' });
+
+  // The viewer needs a signed address; the key of the file store opens nothing.
+  const handleView3D = async (model: RfqFile) => {
+    const url = await getSignedUrl(model.file_path);
+    if (!url) return fileFailed();
+    setViewerFile({ url, type: model.file_type, name: model.file_name });
+    setViewerOpen(true);
   };
 
   return (
@@ -318,23 +298,10 @@ export default function PartnerOrderDetailPage() {
         )}
 
         {parts.map((part, index) => {
-          const specs = part.original_values
-            ? (() => {
-                const s: ParsedSpecs = {};
-                for (const [key, value] of Object.entries(part.original_values!)) {
-                  const lower = key.toLowerCase();
-                  if (lower.includes('process')) s.process = value;
-                  else if (lower.includes('material')) s.material = value;
-                  else if (lower.includes('roughness')) s.surfaceRoughness = value;
-                  else if (lower.includes('treatment') || lower.includes('finishing')) s.surfaceTreatment = value;
-                  else if (lower.includes('tolerance')) s.tolerance = value;
-                }
-                return s;
-              })()
-            : parseSpecsFromDescription(part.description || '');
-
+          const specs = specsOfPart(part);
           const partFiles = getFilesForPart(part.id);
-          const has3DFile = partFiles.some((f) => is3DFile(f.file_name));
+          const model = modelOf(partFiles);
+          const drawing = drawingOf(partFiles);
 
           return (
             <PartSpecsCard
@@ -347,16 +314,13 @@ export default function PartnerOrderDetailPage() {
                 quantity: part.quantity,
                 unit_price: part.unit_price,
                 total_price: part.total_price,
-                material: specs.material,
-                process: specs.process,
-                tolerance: specs.tolerance,
-                surfaceRoughness: specs.surfaceRoughness,
-                surfaceTreatment: specs.surfaceTreatment,
+                ...specs,
                 fileCount: partFiles.length,
               }}
-              onView3D={has3DFile ? () => handleView3D(partFiles) : undefined}
+              onView3D={model ? () => void handleView3D(model) : undefined}
+              onDownloadDrawing={drawing ? () => void downloadAndSaveRfqFile(drawing.file_path, drawing.file_name).catch(fileFailed) : undefined}
               showPricing
-              showActions={!!has3DFile}
+              showActions={Boolean(model || drawing)}
             />
           );
         })}

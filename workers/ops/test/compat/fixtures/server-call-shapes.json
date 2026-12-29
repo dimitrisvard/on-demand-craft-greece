@@ -3633,7 +3633,7 @@
   },
   {
    "id": "S123",
-   "file_line": "workers/ops/src/mcp/prompts.ts:22",
+   "file_line": "workers/ops/src/mcp/prompts.ts:23",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -3655,7 +3655,7 @@
   },
   {
    "id": "S124",
-   "file_line": "workers/ops/src/mcp/prompts.ts:57",
+   "file_line": "workers/ops/src/mcp/prompts.ts:59",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -3692,7 +3692,7 @@
   },
   {
    "id": "S125",
-   "file_line": "workers/ops/src/mcp/resources.ts:23",
+   "file_line": "workers/ops/src/mcp/resources.ts:24",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -3716,7 +3716,7 @@
   },
   {
    "id": "S126",
-   "file_line": "workers/ops/src/mcp/resources.ts:43",
+   "file_line": "workers/ops/src/mcp/resources.ts:44",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -3741,7 +3741,7 @@
   },
   {
    "id": "S127",
-   "file_line": "workers/ops/src/mcp/resources.ts:54",
+   "file_line": "workers/ops/src/mcp/resources.ts:55",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4139,7 +4139,7 @@
   },
   {
    "id": "S141",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:31",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:32",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4195,7 +4195,7 @@
   },
   {
    "id": "S142",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:54",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:55",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4217,7 +4217,7 @@
   },
   {
    "id": "S143",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:55",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:56",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4241,7 +4241,7 @@
   },
   {
    "id": "S144",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:101",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:102",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4265,7 +4265,7 @@
   },
   {
    "id": "S145",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:103",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:104",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4291,7 +4291,7 @@
   },
   {
    "id": "S146",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:119",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:120",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4315,7 +4315,7 @@
   },
   {
    "id": "S147",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:121",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:122",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4341,7 +4341,7 @@
   },
   {
    "id": "S148",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:141",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:142",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4365,7 +4365,7 @@
   },
   {
    "id": "S149",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:143",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:144",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4391,7 +4391,7 @@
   },
   {
    "id": "S150",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:156",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:157",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4413,7 +4413,7 @@
   },
   {
    "id": "S151",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:160",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:161",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4440,7 +4440,7 @@
   },
   {
    "id": "S152",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:162",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:163",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4466,7 +4466,7 @@
   },
   {
    "id": "S153",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:179",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:180",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4484,7 +4484,7 @@
   },
   {
    "id": "S154",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:180",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:181",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4501,7 +4501,7 @@
   },
   {
    "id": "S155",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:232",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:233",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4538,7 +4538,7 @@
   },
   {
    "id": "S156",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:252",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:253",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4562,7 +4562,7 @@
   },
   {
    "id": "S157",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:263",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:264",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4593,7 +4593,7 @@
   },
   {
    "id": "S158",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:269",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:270",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4617,7 +4617,7 @@
   },
   {
    "id": "S159",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:275",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:276",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4643,7 +4643,7 @@
   },
   {
    "id": "S160",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:314",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:315",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4667,7 +4667,7 @@
   },
   {
    "id": "S161",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:327",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:328",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4696,7 +4696,7 @@
   },
   {
    "id": "S162",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:333",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:334",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",
@@ -4720,7 +4720,7 @@
   },
   {
    "id": "S163",
-   "file_line": "workers/ops/src/mcp/tools/leads.ts:339",
+   "file_line": "workers/ops/src/mcp/tools/leads.ts:340",
    "kind": "postgrest",
    "via": "supabase-js",
    "principal": "service",

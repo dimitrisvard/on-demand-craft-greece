@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PagePlaceholder from '@/components/PagePlaceholder';
 import SEOMeta from '@/components/SEOMeta';
 import NotFound from './NotFound';
 import {
@@ -30,7 +31,7 @@ const MaterialPage: React.FC = () => {
   const { t } = useTranslation();
   const { slug = '', lang: langParam = 'en' } = useParams<{ slug: string; lang: string }>();
   const text = useMaterialsText(langParam);
-  if (!text) return <main id="main" className="mh min-h-[60vh]" aria-busy="true" />;
+  if (!text) return <PagePlaceholder><main id="main" className="mh min-h-[60vh]" aria-busy="true" /></PagePlaceholder>;
   const view = materialView(slug, langParam, text);
   if (!view) return <NotFound />;
   const lang = langParam as Lang;

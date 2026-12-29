@@ -22,6 +22,7 @@ import { loadToolsText, toolsOnPage, useToolsText } from "@/lib/tools";
 import { articleTool } from "../../middleware/tools/articles";
 import { toolPath } from "../../middleware/tools/slugs";
 import { serverContentFor } from "@/lib/serverContent";
+import PagePlaceholder from "@/components/PagePlaceholder";
 
 interface Article {
   id: string;
@@ -164,6 +165,7 @@ const BlogPost = () => {
 
   if (loading) {
     return (
+      <PagePlaceholder>
       <div className="min-h-screen bg-white">
         <div className="pt-14 pb-16 container-custom mx-auto px-4">
           <div className="max-w-3xl mx-auto space-y-8">
@@ -178,6 +180,7 @@ const BlogPost = () => {
           </div>
         </div>
       </div>
+      </PagePlaceholder>
     );
   }
 

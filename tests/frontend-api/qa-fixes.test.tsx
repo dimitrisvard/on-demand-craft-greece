@@ -1,22 +1,18 @@
-// Fixes after the QA report of 28 December 2026: the security check of the quote form, consent before Google Analytics,
-// one conversion per request, country names, the part specification in the dashboard, the files in the portal, the flat
-// pattern messages and the shading of the 3D viewers.
+// Fixes after the QA report of 28 December 2026: the security check of the quote form, country names, the part specification in the dashboard, the files in the portal, the flat
+// pattern messages and the shading of the 3D viewers. Consent (P0-4) and conversions (P1-8): google-tag.test.tsx and request-conversion.test.tsx.
 import { readFileSync } from 'node:fs';
 import { createElement, createRef } from 'react';
-import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { act, BROWSER_UA, flush, render, setUserAgent, type Mounted } from './helpers';
 
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
 
-import CookieConsentBanner, { removeGoogleCookies } from '@/components/CookieConsentBanner';
 import SecurityCheck, { SecurityCheckError, TICK_HINT_MS, type SecurityCheckHandle } from '@/components/security/SecurityCheck';
 import { customerFiles, keptValues } from '@/components/customer-portal/portalQuote';
 import { formCountry } from '@/components/quote-form/countries';
 import { emptyPart } from '@/components/quote-form/quoteOptions';
 import { applySpec, specOfPart } from '@/components/rfq/partSpec';
-import { shadedGeometry } from '@/lib/meshNormals';
-import { isStaffRole, trackQuoteFormSubmitSuccess } from '@/utils/analytics';
+import { buildPart } from '@/lib/viewer3d/partModel';
 import { canUnfold, extractFlatPattern, textFromBase64 } from '@/utils/serverManufacturingPdf';
 import { materialText, onceEach } from '../../workers/shared/src/business/part-text';
 import { aboutMaking } from '../../workers/shared/src/business/lead-relevance';
@@ -83,59 +79,6 @@ describe('the security check of a form (P0-3)', () => {
   });
 });
 
-describe('consent before Google Analytics (P0-4)', () => {
-  const inline = Array.from(readFileSync('index.html', 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)).map((m) => m[1]).find((s) => s.includes("'consent', 'default'"))!;
-  const defaults = (choice: string | null) => {
-    if (choice) localStorage.setItem('cookie_consent_choice', choice); else localStorage.removeItem('cookie_consent_choice');
-    const w = { dataLayer: [] as ArrayLike<unknown>[], addEventListener: () => undefined };
-    new Function('window', 'dataLayer', 'document', 'localStorage', 'setTimeout', inline)(w, w.dataLayer, { addEventListener: () => undefined, readyState: 'loading', head: { appendChild: () => undefined }, createElement: () => ({}) }, localStorage, () => 0);
-    expect(Array.from(w.dataLayer[0]).slice(0, 2)).toEqual(['consent', 'default']);
-    return new Set(Object.values(w.dataLayer[0][2] as object));
-  };
-  it('all four signals are denied until the visitor accepted, and come before anything else', () => {
-    expect([[...defaults(null)], [...defaults('declined')], [...defaults('accepted')]]).toEqual([['denied'], ['denied'], ['granted']]);
-  });
-
-  it('Accept grants all four; Decline denies them and removes the Google cookies only', async () => {
-    const gtag = vi.fn();
-    (window as unknown as { gtag: unknown }).gtag = gtag;
-    const { MemoryRouter } = await import('react-router-dom');
-    const click = async (nth: 'accepted' | 'declined') => {
-      localStorage.removeItem('cookie_consent_choice');
-      mounted = await render(createElement(MemoryRouter, null, createElement(CookieConsentBanner)));
-      await flush();
-      for (const b of Array.from(document.querySelectorAll('button'))) {
-        if ((nth === 'accepted') === /accept/i.test(b.textContent ?? '')) { await act(async () => b.click()); break; }
-      }
-      expect(localStorage.getItem('cookie_consent_choice')).toBe(nth);
-      await mounted.unmount();
-      mounted = null;
-      return gtag.mock.calls.filter((c) => c[0] === 'consent').at(-1)?.[2];
-    };
-    expect(await click('accepted')).toEqual({ analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
-    document.cookie = '_ga=1; path=/';
-    document.cookie = '_ga_ABC=1; path=/';
-    document.cookie = 'keep=1; path=/';
-    expect(await click('declined')).toEqual({ analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-    expect(document.cookie).toBe('keep=1');
-    removeGoogleCookies();
-    delete (window as unknown as { gtag?: unknown }).gtag;
-  });
-});
-
-it('one request is one event and one conversion, both with its number; staff are no conversions (P1-8)', () => {
-  const gtag = vi.fn();
-  (window as unknown as { gtag: unknown }).gtag = gtag;
-  vi.spyOn(console, 'log').mockImplementation(() => undefined);
-  trackQuoteFormSubmitSuccess({ part_count: 2, transaction_id: 'RFQ-1' });
-  expect(gtag.mock.calls.map((c) => [c[1], (c[2] as { transaction_id: string }).transaction_id])).toEqual([['form_submit_success', 'RFQ-1'], ['conversion', 'RFQ-1']]);
-  expect(gtag.mock.calls[1][2]).not.toHaveProperty('value');
-  expect(['admin', 'staff', 'partner', 'customer', null, undefined].map(isStaffRole)).toEqual([true, true, true, false, false, false]);
-  delete (window as unknown as { gtag?: unknown }).gtag;
-  const form = readFileSync('src/components/quote-form/MultiStepQuoteForm.tsx', 'utf8');
-  expect(form).not.toMatch(/trackFormSubmission\([^)]*true\)/);
-});
-
 describe('the flat pattern in the browser (P1-1)', () => {
   it('is offered for bent sheet files only', () => {
     expect([canUnfold('a.step'), canUnfold('a.STP', 'Sheet metal'), canUnfold('a.stl'), canUnfold('a.dxf', 'sheet-metal'), canUnfold('a.step', 'cnc-milling'), canUnfold('a.step', '3D Printing')])
@@ -189,13 +132,11 @@ describe('what a part says (P2)', () => {
 
 it('7: a flat face keeps one direction up to its corners', () => {
   // Two faces of a box edge with shared corners: averaging at the corners bends the light on both.
-  const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, -1, 1, 1, -1], 3));
-  g.setIndex([0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2]);
-  const n = shadedGeometry(g).getAttribute('normal');
-  const dirs = Array.from({ length: n.count }, (_, i) => [n.getX(i), n.getY(i), n.getZ(i)].map((v) => Math.round(v) + 0).join());
-  expect([dirs.length, new Set(dirs.slice(0, 6)).size, new Set(dirs.slice(6)).size]).toEqual([12, 1, 1]);
-  expect(Math.abs(n.getZ(0))).toBeCloseTo(1);
+  const { positions, normals, indices } = buildPart([{ positions: [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, -1, 1, 1, -1], indices: [0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2] }], 'z');
+  const dirs = Array.from(indices, (i) => Array.from(normals.slice(i * 3, i * 3 + 3), (v) => Math.round(v) + 0).join());
+  expect([dirs.length, new Set(dirs.slice(0, 6)).size, new Set(dirs.slice(6)).size, dirs[0] === dirs[6]]).toEqual([12, 1, 1, false]);
+  expect(positions.length).toBe(24);
+  expect(Math.abs(normals[indices[0] * 3 + 2])).toBeCloseTo(1);
 });
 
 it('9: the text before the app draws has the site type, and stays visible for search engines', () => {

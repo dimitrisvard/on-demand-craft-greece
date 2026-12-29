@@ -18,6 +18,7 @@ import { readBodyCapped } from './api/body';
 import { checkRate } from './auth/rate-limit';
 import type { Env } from './env';
 import { LOG_PREFIX } from './env';
+import { ownSite } from './own-site';
 import { fetchShell, notFoundResponse } from './seo/not-found';
 import { readSiteFlags } from './site-flags';
 
@@ -32,7 +33,7 @@ function refused(status: number, text: string): Response {
 
 async function notFound(url: URL, env: Env): Promise<Response> {
   const shell = await fetchShell(env, url);
-  return shell ? notFoundResponse(shell, 'en') : refused(404, 'Not Found');
+  return shell ? notFoundResponse(shell, 'en', ownSite(env, url)) : refused(404, 'Not Found');
 }
 
 export async function handleQuoteShare(request: Request, url: URL, env: Env): Promise<Response> {

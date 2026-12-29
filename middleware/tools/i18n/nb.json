@@ -280,7 +280,7 @@
     "bend-allowance": {
       "name": "Utbrettet lengde",
       "title": "Beregn utbrettet lengde for bøyd plate",
-      "description": "Beregn utbrettet lengde og bøyefradrag for en bøyd platedel fra platetykkelse, innvendig radius, vinkel og K-faktor.",
+      "description": "Beregn utbrettet lengde og bøyefradrag for en bøyd platedel ut fra platetykkelse, innvendig radius, bøyevinkel og K-faktor.",
       "h1": "Beregn utbrettet lengde for plate",
       "lead": "Få utbrettet lengde for en platedel med én bøy, sammen med bøyefradraget.",
       "formula": "BA er lengden på nøytrallinjen gjennom bøyen. K sier hvor dypt linjen ligger i platen, som andel av tykkelsen.",
@@ -569,7 +569,7 @@
     "price-break": {
       "name": "Mengdepris",
       "title": "Kostnad per del etter antall",
-      "description": "Se hvordan kostnaden per del synker når oppsettet fordeles på en større serie. Med dine egne tall, ingenting lagres.",
+      "description": "Se hvordan kostnaden per del synker når oppsettet fordeles på en større serie. Du bruger dine egne tall, og ingenting lagres.",
       "h1": "Kostnad per del etter antall",
       "lead": "Oppsettet koster like mye for én del som for hundre. Skriv inn egne tall, og se hva en større serie sparer.",
       "formula": "k er kostnaden per del, R oppsettkostnaden, n antall deler og e kostnaden for én del uten oppsett.",
