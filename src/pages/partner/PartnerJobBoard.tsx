@@ -23,19 +23,12 @@ type OrderRow = {
   currency: string | null;
   created_at: string | null;
   delivery_date: string | null;
-  start_date: string | null;
   rfq_id: string | null;
-  partner_id: string | null;
-  customer_id: string | null;
-  material_costs: number | null;
-  total_with_vat: number | null;
 };
 
 type RfqRow = {
   id: string;
-  title: string | null;
   parts_details: unknown;
-  description: string | null;
 };
 
 type PartDetail = {
@@ -76,7 +69,7 @@ export default function PartnerJobBoard() {
     try {
       const { data: ordersData, error: ordersError } = await supabase
         .from('orders')
-        .select('*')
+        .select('id, title, status, total_amount, currency, created_at, delivery_date, rfq_id')
         .eq('status', 'new')
         .is('partner_id', null)
         .order('created_at', { ascending: false });
@@ -93,7 +86,7 @@ export default function PartnerJobBoard() {
       if (rfqIds.length > 0) {
         const { data: rfqsData, error: rfqsError } = await supabase
           .from('rfqs')
-          .select('id, title, parts_details, description')
+          .select('id, parts_details')
           .in('id', rfqIds);
 
         if (rfqsError) throw rfqsError;

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { RFQ, RfqItem } from "@/types/customer";
 import { britishMetal, materialOfValues } from '../../workers/shared/src/business/part-text';
@@ -189,6 +190,8 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
 
   const { toast } = useToast();
   const navigate = useNavigate();
+  // The server gives a production partner no customer, so its cards do not say "Unassigned".
+  const partnerView = useAuth().user?.role === 'partner_seller';
 
   useEffect(() => {
     fetchRfqs();
@@ -696,8 +699,12 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                 </div>
               )}
               <div className="flex items-center gap-x-4 gap-y-1 text-sm text-mh-muted flex-wrap">
-                <span className="font-semibold text-mh-graphite">{rfq.customer_name}</span>
-                <span className="hidden sm:inline">·</span>
+                {!partnerView && (
+                  <>
+                    <span className="font-semibold text-mh-graphite">{rfq.customer_name}</span>
+                    <span className="hidden sm:inline">·</span>
+                  </>
+                )}
                 <span className={MONO}>{format(new Date(rfq.created_at), 'MMM dd, yyyy')}</span>
                 <span className="hidden sm:inline">·</span>
                 <span title="Where the request came from">{requestChannelLabel(requestChannels[rfq.id], rfq.source, rfq.parts_details)}</span>
@@ -971,8 +978,12 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
                 </div>
               )}
               <div className="flex items-center gap-x-4 gap-y-1 text-sm text-mh-muted flex-wrap">
-                <span className="font-semibold text-mh-graphite">{order.customer_name}</span>
-                <span className="hidden sm:inline">·</span>
+                {!partnerView && (
+                  <>
+                    <span className="font-semibold text-mh-graphite">{order.customer_name}</span>
+                    <span className="hidden sm:inline">·</span>
+                  </>
+                )}
                 <span className={MONO}>{format(new Date(order.created_at), 'MMM dd, yyyy')}</span>
                 {order.start_date && (
                   <>
@@ -1268,7 +1279,7 @@ export default function RfqManagement({ section = 'requests' }: { section?: 'req
           </div>
 
           {/* Tabs */}
-          {mainTab === 'orders' && <DueThisWeekList orders={orders} />}
+          {mainTab === 'orders' && <DueThisWeekList orders={partnerView ? orders.map((o: any) => ({ ...o, customer_name: null })) : orders} />}
           <Tabs value={mainTab} onValueChange={(v) => navigate(v === 'orders' ? '/dashboard/orders' : '/dashboard/requests')}>
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <TabsList className="h-auto rounded-lg border border-mh-rule-strong bg-white p-[3px]">

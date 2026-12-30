@@ -13,6 +13,7 @@ import { permissionDenied } from '../errors';
 import { COLUMN_GUARDS, UNIQUE_VALUE_RULES, pinnedOnUpdate } from '../policy/guards';
 import type { ColumnGuard, UniqueValueRule } from '../policy/guards';
 import { containsMarker } from '../policy/masks';
+import { partnerKeepSql } from '../policy/partner-columns';
 import type { SqlValue, TableMeta } from '../types';
 import { classes, encodeOrFail, findColumn, maskOf, policy, policyTerm } from '../sql/build-read';
 import type { BuildContext } from '../sql/build-read';
@@ -126,9 +127,12 @@ export function maskPatchCheck(bc: BuildContext, meta: TableMeta, patch: Record<
 
 /**
  * The SET expression of a `keep`-masked column: a protected row keeps its stored value when the written value is
- * NULL, '' or the marker (`newValue` is the bound value in PATCH or `excluded."col"` in an upsert).
+ * NULL, '' or the marker (`newValue` is the bound value in PATCH or `excluded."col"` in an upsert). A column that a
+ * partner reads as something else (partner-columns.ts) keeps its value when that is written back.
  */
 export function maskKeepSet(bc: BuildContext, meta: TableMeta, column: string, newValue: Frag, alias = ROW_ALIAS): Frag | null {
+  const kept = partnerKeepSql(meta.name, column, bc.ctx, alias, newValue.sql);
+  if (kept !== null) return frag(kept, [...newValue.params, ...newValue.params]);
   const mask = maskOf(bc, meta.name, column);
   if (!mask || mask.onWrite !== 'keep' || !mask.protectedRow) return null;
   const col = quoteIdent(column);

@@ -23,6 +23,7 @@ import { compileRule, refusedBeforeSql, type Compiled } from '../../../../src/da
 import { buildAuthContext } from '../../../../src/data/policy/context';
 import { guardsFor, insertAllowed, pinnedOnUpdate, uniqueValueRulesFor, updateAllowed, type UniqueValueRule } from '../../../../src/data/policy/guards';
 import { insertValue, keepOnWriteSql, masksFor, readColumnSql, refusesWrite } from '../../../../src/data/policy/masks';
+import { partnerKeepSql } from '../../../../src/data/policy/partner-columns';
 import { SCHEMA } from '../../../../src/data/schema.generated';
 import type { AuthContext, ColumnMeta, DataPrincipal, SqlStatement, SqlValue, TableMeta } from '../../../../src/data/types';
 import { refusedStatus, type EmbedSpec, type FilterSpec, type Outcome, type PolicyClient, type ReadSpec, type Row, type WriteSpec } from './client';
@@ -443,6 +444,11 @@ export function harnessClient(t: TestDb, clock: () => Date): PolicyClient {
         const params: SqlValue[] = [];
         const sets = Object.entries(patch).map(([c, v]) => {
           const value = encodeFor(columnMeta(m, c), v);
+          const kept = partnerKeepSql(table, c, ctx, 'r', '?');
+          if (kept !== null) {
+            params.push(value, value);
+            return `${c} = ${kept}`;
+          }
           const mask = masks[c];
           if (mask !== undefined && mask.onWrite === 'keep') {
             params.push(value, value, value);

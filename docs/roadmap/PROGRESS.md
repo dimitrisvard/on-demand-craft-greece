@@ -516,6 +516,10 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
 - **Files a partner gets of an order:** `partnerPartFiles(files, partsDetails)` in `workers/shared/src/business/partner-files.ts` says which (those of a part to make, no
   flat pattern our own nesting stored) and under which neutral name. The order page and its zip (`src/utils/partnerFiles.ts`), the gate of `/api/s3` (`partnerFileVisible`)
   and `/storage/v1` (`rfqFileVisibleVia`) all ask it. A new page for partners uses it too and never shows `file_name`.
+- **What a partner reads of a customer:** `PARTNER_READS` in `workers/shared/src/data/policy/partner-columns.ts` names the columns of a request, an order and their
+  items and files that a partner login gets from `/rest/v1`. Everything else reads as null, also in filters, order and embeds: name, address, contacts, tax number,
+  customer id, notes and description. The title of a request and of an order reads as its number. **A new column of these tables is null for a partner until it is listed there.**
+  Test: `workers/shared/test/data/policy/partner-columns.test.ts`; the pages with such rows: `tests/frontend-api/partner-no-customer.test.tsx`.
 - Text for a name that may land in a spreadsheet: `cleanName()`; a web address from a stranger: `cleanWebsite()` (`business/supplier-enquiry.ts`).
 - **Design offices** (WP 10.8, `portal.design_office`): rules at the top of `workers/shared/src/business/design-office.ts`; RPCs `design_office_apply`, `_connect`, `_quote`,
   `_cleanup`. An account is an approved office only through `design_office_connect` (a session of kind `otp` proves the address). A project

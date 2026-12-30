@@ -120,7 +120,8 @@ async function roleParents(w: World, table: string, role: Role): Promise<{ extra
       orders: [{ id: orderId, rfq_id: rfqId, partner_id: w.partnerId, status: 'new', title: 'compat partner order', currency: 'EUR', total_amount: 10 }],
     });
     if (table === 'rfqs') return { extra: {}, target: (await w.rows('rfqs')).find((r) => r.id === rfqId) };
-    if (table === 'rfq_files') return { extra: { rfq_id: rfqId, file_path: `${rfqId}/part-1/drawing.pdf` } };
+    // A partner sees the files of the parts only (shared policy/rules.ts, PARTNER_FILE).
+    if (table === 'rfq_files') return { extra: { rfq_id: rfqId, part_id: 'c0000000-0000-4000-8000-000000000001', file_path: `${rfqId}/part-1/drawing.pdf` } };
     return { extra: { order_id: orderId } };
   }
   return { extra: {} };

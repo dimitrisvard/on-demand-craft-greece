@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   Download, FileText, Plus, Edit2, Trash2, CheckCircle,
   XCircle, Loader2, ChevronLeft, Send, Edit,
@@ -114,6 +115,8 @@ type RfqRow = Database['public']['Tables']['rfqs']['Row'];
 
 const RfqDetails = (props: RfqDetailsProps) => {
   const navigate = useNavigate();
+  // The server gives a production partner no customer, so the page has no customer cards for one.
+  const partnerView = useAuth().user?.role === 'partner_seller';
   const { id } = useParams();
   const { toast } = useToast();
   const apiUnauthorized = useApiUnauthorized();
@@ -1576,12 +1579,14 @@ const RfqDetails = (props: RfqDetailsProps) => {
                     <h3 className={DT}>Title</h3>
                     <p className="mt-1 font-semibold text-mh-graphite">{rfq.title}</p>
                   </div>
-                  <div>
-                    <h3 className={DT}>Customer</h3>
-                    <p className="mt-1 text-mh-slate [overflow-wrap:anywhere]">
-                      {[...new Set([customer?.company_name || rfq.customer_name, [customer?.first_name, customer?.last_name].filter(Boolean).join(' ') || customer?.contact_name].filter(Boolean))].join(', ') || 'Not assigned'}
-                    </p>
-                  </div>
+                  {!partnerView && (
+                    <div>
+                      <h3 className={DT}>Customer</h3>
+                      <p className="mt-1 text-mh-slate [overflow-wrap:anywhere]">
+                        {[...new Set([customer?.company_name || rfq.customer_name, [customer?.first_name, customer?.last_name].filter(Boolean).join(' ') || customer?.contact_name].filter(Boolean))].join(', ') || 'Not assigned'}
+                      </p>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-4">
                   <div>
@@ -1903,11 +1908,12 @@ const RfqDetails = (props: RfqDetailsProps) => {
               {rfq?.id && <ReplacementCard rfqId={rfq.id} parts={rfqItems} />}
               {rfq?.id && <ReorderCard rfqId={rfq.id} />}
               <RequestFitCard rfq={rfq} />
-              <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />
+              {!partnerView && <SubmittedDetailsCard rfq={rfq} customer={customer} onCustomerUpdated={() => fetchRfqDetails()} />}
               {rfq?.id && <NdaCard rfqId={rfq.id} contactEmail={rfq.contact_email} />}
               {rfq?.id && <PurchaseCard rfqId={rfq.id} />}
               {rfq?.id && <TargetPriceCard rfqId={rfq.id} />}
               {rfq?.id && <SuggestionCard rfqId={rfq.id} />}
+              {!partnerView && (
               <Card className={`${CARD} h-fit shadow-none`}>
                 <CardHeader className="border-b border-mh-rule px-4 py-3.5">
                   <CardTitle className="text-[15px] font-bold text-mh-graphite">Customer Information</CardTitle>
@@ -1968,6 +1974,7 @@ const RfqDetails = (props: RfqDetailsProps) => {
                   )}
                 </CardContent>
               </Card>
+              )}
             </div>
             
             <Card className={`${CARD} shadow-none`}>
