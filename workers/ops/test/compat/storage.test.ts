@@ -48,13 +48,14 @@ async function tenantAdmin(): Promise<SupabaseClient> {
   return sb;
 }
 
-/** An RFQ of `customerId` with one rfq_files row whose file_path is `<number>/part-1/<name>`, and its object in R2. */
+/** An RFQ of `customerId` with one part and its file: an rfq_files row whose file_path is `<number>/part-1/<name>`, and its object in R2. */
 async function rfqWithFile(o: { customerId: string | null; number: string; name?: string; filePath?: string }): Promise<{ rfqId: string; path: string }> {
   const rfqId = crypto.randomUUID();
+  const partId = crypto.randomUUID();
   const path = o.filePath ?? `${o.number}/part-1/${o.name ?? 'drawing.pdf'}`;
   await seedRows(world, {
-    rfqs: [{ id: rfqId, rfq_number: o.number, customer_id: o.customerId, title: `${o.number} - Compat`, status: 'submitted' }],
-    rfq_files: [{ rfq_id: rfqId, file_name: path.slice(path.lastIndexOf('/') + 1), file_path: path, file_type: 'application/pdf', file_size: 15 }],
+    rfqs: [{ id: rfqId, rfq_number: o.number, customer_id: o.customerId, title: `${o.number} - Compat`, status: 'submitted', parts_details: [{ id: partId, product_name: 'Plate' }] }],
+    rfq_files: [{ rfq_id: rfqId, part_id: partId, file_name: path.slice(path.lastIndexOf('/') + 1), file_path: path, file_type: 'application/pdf', file_size: 15 }],
   });
   world.r2.seed(`rfq-files/${path}`, '%PDF-1.4 compat', { contentType: 'application/pdf' });
   return { rfqId, path };
@@ -238,5 +239,12 @@ describe('list, signed URLs and downloads (read rules of §4.10.1)', () => {
     expect((await files.download(other.path)).error).not.toBeNull();
     expect((await files.createSignedUrl(other.path, 60)).error).not.toBeNull();
     expect((await files.list('RFQ-01012026-7/part-1')).data ?? []).toEqual([]);
+
+    // a file of the order that belongs to no part is not on the partner's page, and is refused as well
+    const general = 'RFQ-01012026-7/purchase-order.pdf';
+    await seedRows(world, { rfq_files: [{ rfq_id: mine.rfqId, file_name: 'purchase-order.pdf', file_path: general, file_type: 'application/pdf', file_size: 15 }] });
+    world.r2.seed(`rfq-files/${general}`, '%PDF-1.4 compat', { contentType: 'application/pdf' });
+    expect((await files.download(general)).error).not.toBeNull();
+    expect((await files.createSignedUrl(general, 60)).error).not.toBeNull();
   });
 });

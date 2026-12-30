@@ -5816,27 +5816,27 @@
   },
   {
    "id": "S203",
-   "file_line": "workers/site/src/auth/db.ts:34",
+   "file_line": "workers/site/src/auth/db.ts:35",
    "kind": "wrapper_definition"
   },
   {
    "id": "S204",
-   "file_line": "workers/site/src/auth/db.ts:36",
+   "file_line": "workers/site/src/auth/db.ts:37",
    "kind": "wrapper_definition"
   },
   {
    "id": "S205",
-   "file_line": "workers/site/src/auth/db.ts:39",
-   "kind": "wrapper_definition"
-  },
-  {
-   "id": "S206",
    "file_line": "workers/site/src/auth/db.ts:40",
    "kind": "wrapper_definition"
   },
   {
+   "id": "S206",
+   "file_line": "workers/site/src/auth/db.ts:41",
+   "kind": "wrapper_definition"
+  },
+  {
    "id": "S207",
-   "file_line": "workers/site/src/auth/db.ts:55",
+   "file_line": "workers/site/src/auth/db.ts:56",
    "via": "serviceRest",
    "principal": "service",
    "kind": "postgrest",
@@ -5861,7 +5861,7 @@
   },
   {
    "id": "S208",
-   "file_line": "workers/site/src/auth/db.ts:68",
+   "file_line": "workers/site/src/auth/db.ts:69",
    "via": "serviceRest",
    "principal": "service",
    "kind": "postgrest",
@@ -5886,7 +5886,7 @@
   },
   {
    "id": "S209",
-   "file_line": "workers/site/src/auth/db.ts:89",
+   "file_line": "workers/site/src/auth/db.ts:90",
    "via": "userRest",
    "principal": "user",
    "kind": "rpc",
@@ -5897,7 +5897,7 @@
   },
   {
    "id": "S210",
-   "file_line": "workers/site/src/auth/db.ts:125",
+   "file_line": "workers/site/src/auth/db.ts:126",
    "via": "userRest",
    "principal": "user",
    "kind": "postgrest",
@@ -5922,7 +5922,7 @@
   },
   {
    "id": "S226",
-   "file_line": "workers/site/src/auth/db.ts:133",
+   "file_line": "workers/site/src/auth/db.ts:134",
    "via": "serviceRest",
    "principal": "service",
    "kind": "postgrest",
@@ -5941,7 +5941,7 @@
   },
   {
    "id": "S227",
-   "file_line": "workers/site/src/auth/db.ts:142",
+   "file_line": "workers/site/src/auth/db.ts:143",
    "via": "serviceRest",
    "principal": "service",
    "kind": "postgrest",
@@ -5960,7 +5960,7 @@
   },
   {
    "id": "S228",
-   "file_line": "workers/site/src/auth/db.ts:143",
+   "file_line": "workers/site/src/auth/db.ts:144",
    "via": "serviceRest",
    "principal": "service",
    "kind": "postgrest",
@@ -5979,7 +5979,7 @@
   },
   {
    "id": "S229",
-   "file_line": "workers/site/src/auth/db.ts:145",
+   "file_line": "workers/site/src/auth/db.ts:146",
    "via": "serviceRest",
    "principal": "service",
    "kind": "postgrest",
@@ -5997,8 +5997,46 @@
    "result_shape": "array"
   },
   {
+   "id": "S242",
+   "file_line": "workers/site/src/auth/db.ts:176",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "rfqs",
+   "path": "rfqs?select=id,parts_details&id=in.({})",
+   "method": "GET",
+   "select": "id,parts_details",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "id"
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
+   "id": "S243",
+   "file_line": "workers/site/src/auth/db.ts:177",
+   "via": "serviceRest",
+   "principal": "service",
+   "kind": "postgrest",
+   "table": "rfq_files",
+   "path": "rfq_files?select=id,rfq_id,part_id,file_name,file_path,file_type,source&rfq_id=in.({})",
+   "method": "GET",
+   "select": "id,rfq_id,part_id,file_name,file_path,file_type,source",
+   "filters": [
+    {
+     "operator": "in",
+     "column": "rfq_id"
+    }
+   ],
+   "operation": "select",
+   "result_shape": "array"
+  },
+  {
    "id": "S211",
-   "file_line": "workers/site/src/auth/db.ts:159",
+   "file_line": "workers/site/src/auth/db.ts:189",
    "via": "serviceRest",
    "principal": "service",
    "kind": "postgrest",

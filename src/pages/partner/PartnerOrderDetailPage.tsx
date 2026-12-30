@@ -1,15 +1,14 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ArrowLeft, Download, FileText, Package, ChevronDown, Printer } from 'lucide-react';
+import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { customerFiles, formatDay, formatMoney, partsOf, type PortalRfq } from '@/components/customer-portal/portalQuote';
+import { formatDay, formatMoney } from '@/components/customer-portal/portalQuote';
 import { orderStatusLabel, type Translate } from '@/components/partner-portal/partnerLabels';
 import PartSpecsCard from '@/components/shared/PartSpecsCard';
 import { drawingOf, modelOf, specsOfPart } from '@/components/shared/partFiles';
@@ -17,22 +16,16 @@ import OrderUpdatesPanel from '@/components/shared/OrderUpdatesPanel';
 import { useToast } from '@/hooks/use-toast';
 import { qualityDocLabel } from '@/lib/qualityDocLabels';
 import { getSignedUrl } from '@/utils/awsS3Storage';
+import { downloadPartnerZip, loadPartnerParts, type PartnerFile, type PartnerParts } from '@/utils/partnerFiles';
 import { downloadAndSaveRfqFile } from '@/utils/rfqFileStorage';
+import { FilesNotFetchedError } from '@/utils/zipFiles';
 import { docOfPart } from '../../../workers/shared/src/business/quality-docs';
-import type { Order, RFQ, RfqItem } from '@/types/customer';
+import type { Order as StoredOrder } from '@/types/customer';
 
 const ThreeDViewerModal = lazy(() => import('@/components/ThreeDViewerModal'));
 
-interface RfqFile {
-  id: string;
-  rfq_id: string;
-  file_name: string;
-  file_path: string;
-  file_type: string;
-  file_size: number;
-  created_at?: string;
-  part_id?: string | null;
-}
+// Only what the page shows is read of the order.
+type Order = Pick<StoredOrder, 'id' | 'title' | 'status' | 'total_amount' | 'currency' | 'delivery_date' | 'production_status' | 'rfq_id'>;
 
 // Status pills of the redesign: tinted background, dot and word.
 const statusColorMap: Record<string, string> = {
@@ -61,11 +54,10 @@ export default function PartnerOrderDetailPage() {
   const { toast } = useToast();
   const lang = i18n.language || 'en';
   const [order, setOrder] = useState<Order | null>(null);
-  const [rfq, setRfq] = useState<RFQ | null>(null);
-  const [files, setFiles] = useState<RfqFile[]>([]);
+  const [made, setMade] = useState<PartnerParts>({ listed: [], parts: [], files: null });
   const [loading, setLoading] = useState(true);
   const [ownReference, setOwnReference] = useState('');
-  const [productionOpen, setProductionOpen] = useState(true);
+  const [zipping, setZipping] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerFile, setViewerFile] = useState<{ url: string; type: string; name: string } | null>(null);
 
@@ -77,7 +69,7 @@ export default function PartnerOrderDetailPage() {
       try {
         const { data: orderData, error: orderError } = await supabase
           .from('orders')
-          .select('*')
+          .select('id, title, status, total_amount, currency, delivery_date, production_status, rfq_id')
           .eq('id', id)
           .single();
 
@@ -89,16 +81,7 @@ export default function PartnerOrderDetailPage() {
 
         setOrder(orderData as Order);
 
-        if (orderData?.rfq_id) {
-          const [rfqRes, filesRes] = await Promise.all([
-            supabase.from('rfqs').select('*').eq('id', orderData.rfq_id).single(),
-            supabase.from('rfq_files').select('*').eq('rfq_id', orderData.rfq_id),
-          ]);
-
-          if (!rfqRes.error && rfqRes.data) setRfq(rfqRes.data as RFQ);
-          // Without the DXFs our own nesting once made from STEP files: older ones can be wrong, and a partner cuts from what is here.
-          if (!filesRes.error && filesRes.data) setFiles(customerFiles(filesRes.data as RfqFile[], partsOf((rfqRes.data ?? {}) as Pick<PortalRfq, 'parts_details'>)));
-        }
+        if (orderData?.rfq_id) setMade(await loadPartnerParts(orderData.rfq_id));
       } catch (err) {
         console.error('Unexpected error:', err);
       } finally {
@@ -130,22 +113,41 @@ export default function PartnerOrderDetailPage() {
   }
 
   const poNumber = `PO-${order.id.slice(0, 8).toUpperCase()}`;
-  const listed: (RfqItem & { original_values?: Record<string, string> })[] = rfq?.parts_details ?? [];
-  const parts = listed.filter((p) => docOfPart(p) === null);
+  const { listed, parts, files } = made;
   // Quality documents that were ordered: to hand over with the parts, not to make.
   const documents = listed.map(docOfPart).filter((k) => k !== null);
   const totalPieces = parts.reduce((sum, p) => sum + (p.quantity || 0), 0);
 
-  const getFilesForPart = (partId: string) => files.filter((f) => f.part_id === partId);
+  // No button for a zip without a file; when the list could not be read, the button tries again.
+  const hasZip = Boolean(order.rfq_id) && (files === null || files.length > 0);
 
   const fileFailed = () => toast({ title: t('mh_area_file_failed', 'This file could not be opened. It may no longer be stored.'), variant: 'destructive' });
 
   // The viewer needs a signed address; the key of the file store opens nothing.
-  const handleView3D = async (model: RfqFile) => {
+  const handleView3D = async (model: PartnerFile) => {
     const url = await getSignedUrl(model.file_path);
     if (!url) return fileFailed();
     setViewerFile({ url, type: model.file_type, name: model.file_name });
     setViewerOpen(true);
+  };
+
+  const handleZip = async () => {
+    setZipping(true);
+    try {
+      const count = await downloadPartnerZip(order.rfq_id!, poNumber);
+      toast({ title: t('mh_pp_zip_saved', 'ZIP saved'), description: t('mh_part_files', 'Files: {{count}}', { count }) });
+    } catch (err) {
+      console.error('Part files not zipped:', err);
+      toast({
+        title: t('mh_pp_zip_none', 'No ZIP was made'),
+        description: err instanceof FilesNotFetchedError
+          ? t('mh_pp_zip_missing', 'Could not be downloaded: {{files}}', { files: err.names.join(', ') })
+          : t('mh_pp_upd_error', 'That did not work. Please try again.'),
+        variant: 'destructive',
+      });
+    } finally {
+      setZipping(false);
+    }
   };
 
   return (
@@ -237,39 +239,6 @@ export default function PartnerOrderDetailPage() {
         onProductionStatus={(s) => setOrder((prev) => (prev ? { ...prev, production_status: s as Order['production_status'] } : null))}
       />
 
-      {/* Production Documents */}
-      <Collapsible open={productionOpen} onOpenChange={setProductionOpen}>
-        <Card className="rounded-[10px] border-mh-rule shadow-none">
-          <CardHeader className="pb-2">
-            <CollapsibleTrigger className="flex items-center justify-between w-full min-h-[44px] cursor-pointer">
-              <CardTitle className="text-[16px] font-bold text-mh-graphite flex items-center gap-3">
-                <span aria-hidden="true" className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-mh-tint text-mh-teal"><Printer className="h-4 w-4" /></span>
-                {t('mh_pp_docs', 'Production documents')}
-              </CardTitle>
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${productionOpen ? 'rotate-180' : ''}`}
-              />
-            </CollapsibleTrigger>
-          </CardHeader>
-          <CollapsibleContent>
-            <CardContent className="pt-2 flex flex-wrap gap-3">
-              <Button variant="outline" size="sm" className="gap-2">
-                <Download className="h-4 w-4" />
-                {t('mh_pp_doc_order', 'Production order (PDF)')}
-              </Button>
-              <Button variant="outline" size="sm" className="gap-2">
-                <FileText className="h-4 w-4" />
-                {t('mh_pp_doc_tech', 'Technical details (PDF)')}
-              </Button>
-              <Button variant="outline" size="sm" className="gap-2">
-                <Package className="h-4 w-4" />
-                {t('mh_pp_doc_labels', 'Labels for marking the parts')}
-              </Button>
-            </CardContent>
-          </CollapsibleContent>
-        </Card>
-      </Collapsible>
-
       {/* Parts Section */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -277,10 +246,12 @@ export default function PartnerOrderDetailPage() {
             {t('mh_pp_parts_heading', 'Parts')}{' '}
             ({t('mh_portal_parts_count', { count: parts.length, defaultValue_one: '{{count}} part', defaultValue_other: '{{count}} parts' })}, {t('mh_portal_pieces', { count: totalPieces, defaultValue_one: '{{count}} piece', defaultValue_other: '{{count}} pieces' })})
           </h2>
-          <Button variant="outline" size="sm" className="gap-2">
-            <Download className="h-4 w-4" />
-            {t('mh_pp_download_zip', 'Download all part files (ZIP)')}
-          </Button>
+          {hasZip && (
+            <Button variant="outline" size="sm" className="gap-2" disabled={zipping} aria-busy={zipping} onClick={() => void handleZip()}>
+              {zipping ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Download className="h-4 w-4" />}
+              {t('mh_pp_download_zip', 'Download all part files (ZIP)')}
+            </Button>
+          )}
         </div>
 
         {documents.length > 0 && (
@@ -300,7 +271,7 @@ export default function PartnerOrderDetailPage() {
 
         {parts.map((part, index) => {
           const specs = specsOfPart(part);
-          const partFiles = getFilesForPart(part.id);
+          const partFiles = (files ?? []).filter((f) => f.part === index + 1);
           const model = modelOf(partFiles);
           const drawing = drawingOf(partFiles);
 
@@ -317,6 +288,7 @@ export default function PartnerOrderDetailPage() {
                 total_price: part.total_price,
                 ...specs,
                 fileCount: partFiles.length,
+                fileNames: partFiles.map((f) => f.file_name),
               }}
               onView3D={model ? () => void handleView3D(model) : undefined}
               onDownloadDrawing={drawing ? () => void downloadAndSaveRfqFile(drawing.file_path, drawing.file_name).catch(fileFailed) : undefined}
