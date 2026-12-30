@@ -172,11 +172,22 @@ export interface FakeUser {
    */
   visibleKeys?: string[];
   /** rfq_files rows visible to this user, with their rfq_id given. */
-  visibleFiles?: Array<{ rfq_id: string; file_path: string }>;
+  visibleFiles?: StoredFile[];
+}
+
+export interface StoredFile {
+  rfq_id: string;
+  file_path: string;
+  part_id?: string | null;
+  file_name?: string;
+  file_type?: string;
+  source?: string;
 }
 
 export interface Seed {
-  rfqs: Array<{ id: string; rfq_number: string; customer_id: string | null; created_at: string }>;
+  rfqs: Array<{ id: string; rfq_number: string; customer_id: string | null; created_at: string; parts_details?: unknown }>;
+  /** Every rfq_files row, as a read with the service key sees them. */
+  files: StoredFile[];
   customers: Array<{ id: string; email: string }>;
   partners: Array<{ email: string; active: boolean }>;
   sentEvents: Array<{ id: string; campaign_id: string }>;
@@ -243,7 +254,7 @@ export async function installUpstream(): Promise<Upstream> {
   const accessKey = await accessKeyPromise;
   const up: Upstream = {
     users: new Map(),
-    seed: { rfqs: [], customers: [], partners: [], sentEvents: [], campaigns: [] },
+    seed: { rfqs: [], files: [], customers: [], partners: [], sentEvents: [], campaigns: [] },
     calls: [],
     failures: [],
     siteverify: { answer: { success: false }, status: 200 },
@@ -301,6 +312,7 @@ export async function installUpstream(): Promise<Upstream> {
       return json(user.rfqIds ?? []);
     }
     if (path === '/rest/v1/rfq_files') {
+      if (bearer === makeEnv().SUPABASE_SERVICE_ROLE_KEY) return json(restRows(url, up.seed.files.map((f) => ({ id: uuid(), ...f }))));
       if (!user) return json({ message: 'JWT invalid' }, 401);
       const fromKeys = (user.visibleKeys ?? []).map((key) => {
         const segment = key.split('/')[0];

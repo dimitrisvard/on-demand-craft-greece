@@ -31,6 +31,8 @@ export interface PartSpecs {
   surfaceArea?: number; // mm²
   weight?: number; // grams (calculated)
   fileCount?: number;
+  /** Listed in the details, for a page that shows its files nowhere else. */
+  fileNames?: string[];
 }
 
 interface PartSpecsCardProps {
@@ -311,6 +313,16 @@ export default function PartSpecsCard({
                 </div>
               )}
             </div>
+
+            {/* Files */}
+            {part.fileNames && part.fileNames.length > 0 && (
+              <div className="mt-3 text-sm">
+                <span className="text-mh-muted block text-[11.5px] font-bold uppercase tracking-[0.05em]">{t('mh_q_files_of_part', 'Files of this part')}</span>
+                <ul className="m-0 mt-0.5 list-none space-y-0.5 p-0 font-mono text-[13px]">
+                  {part.fileNames.map((name) => <li key={name} className="break-all">{name}</li>)}
+                </ul>
+              </div>
+            )}
 
             {/* Description */}
             {part.description && (

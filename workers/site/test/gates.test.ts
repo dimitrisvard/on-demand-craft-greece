@@ -592,10 +592,52 @@ describe('S3 ownership rules', () => {
     expectAllow(await gate(del(bearer(users.STAFF), 'other/key')));
   });
 
-  it('presign-download: a partner may read a row it can see', async () => {
-    const key = `${RFQ_NUMBER}/p/a.step`;
-    users.PARTNER.visibleKeys = [key];
-    expectAllow(await gate({ endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: { key }, headers: bearer(users.PARTNER) }));
+  describe('presign-download: a partner gets the files of the parts of an order it sees, as its order page does', () => {
+    const PLATE = { id: 'part-1', product_name: 'Plate', original_values: { files: ['plate.step'] } };
+    const stored = (name: string, more: object = {}) => ({ rfq_id: RFQ_ID, file_path: `${RFQ_NUMBER}/p/${name}`, file_name: name, file_type: '', source: 'web', part_id: 'part-1', ...more });
+    const download = (name: string): Promise<GateOutcome> =>
+      gate({ endpoint: 's3', action: 'presign-download', functionUrl: '/api/s3?action=presign-download', body: { key: `${RFQ_NUMBER}/p/${name}` }, headers: bearer(users.PARTNER) });
+
+    beforeEach(() => {
+      up.seed.rfqs[0].parts_details = [PLATE, { id: 'doc', product_name: 'Report', original_values: { source: 'quality_document', document: 'dimensional_report' } }];
+      up.seed.files = [
+        stored('plate.step'), stored('drawing.pdf'), stored('plate.dxf', { file_type: 'application/dxf' }),
+        stored('purchase-order.pdf', { part_id: null }), stored('old.step', { part_id: 'gone' }), stored('report.pdf', { part_id: 'doc' }),
+      ];
+      // The row policy shows it every file row of its order.
+      users.PARTNER.visibleFiles = up.seed.files;
+    });
+
+    it('the files of a part', async () => {
+      expect(expectAllow(await download('plate.step')).principal.class).toBe('PARTNER');
+      expectAllow(await download('drawing.pdf'));
+      // A DXF the customer sent for the part, although it is called like the STEP file.
+      up.seed.rfqs[0].parts_details = JSON.stringify([{ ...PLATE, original_values: { files: ['plate.step', 'plate.dxf'] } }]);
+      expectAllow(await download('plate.dxf'));
+    });
+
+    it('not a flat pattern our own nesting stored, not a file without a part to make', async () => {
+      for (const name of ['plate.dxf', 'purchase-order.pdf', 'old.step', 'report.pdf']) await expectDeny(await download(name), 403, 'forbidden');
+    });
+
+    it('nothing of an order it does not see', async () => {
+      users.PARTNER.visibleFiles = [];
+      await expectDeny(await download('plate.step'), 403, 'forbidden');
+    });
+
+    it('every file of a request the account sent itself as a customer', async () => {
+      users.PARTNER.rfqIds = [RFQ_ID];
+      expectAllow(await download('purchase-order.pdf'));
+    });
+
+    it('answers 503 while the parts, the files or the own requests cannot be read', async () => {
+      for (const match of [/rfqs\?select=id,parts_details/, /rfq_files\?select=id,rfq_id,part_id/, /rpc\/my_rfq_ids/]) {
+        up.failures.push({ match, failure: 502 });
+        await expectDeny(await download('plate.step'), 503, 'auth_unavailable');
+        up.failures.length = 0;
+      }
+      expectAllow(await download('plate.step'));
+    });
   });
 
   it('a text/plain JSON body is read as the files handler reads it', async () => {

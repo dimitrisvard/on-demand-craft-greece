@@ -513,6 +513,9 @@ States: `done`, `partial` (what is missing is in the entry), `needs owner test`,
   `partner-auth.ts`, `auth/{signup,link,access-link}.ts`, `enrichment/companies.ts`, `mcp/tools/orders.ts`, the needs of `quote.partner_cost_link`, partner ids and
   rules in `data/policy/{context,rules}.ts` (every browser read, and no order may name an applicant). Two differ on purpose: `outreach/suppression.ts` leaves an applicant
   out as a contact, and the file gate of the site (`auth/db.ts`) asks for active partners. Test: `workers/ops/test/supplier-enquiries/`.
+- **Files a partner gets of an order:** `partnerPartFiles(files, partsDetails)` in `workers/shared/src/business/partner-files.ts` says which (those of a part to make, no
+  flat pattern our own nesting stored) and under which neutral name. The order page and its zip (`src/utils/partnerFiles.ts`), the gate of `/api/s3` (`partnerFileVisible`)
+  and `/storage/v1` (`rfqFileVisibleVia`) all ask it. A new page for partners uses it too and never shows `file_name`.
 - Text for a name that may land in a spreadsheet: `cleanName()`; a web address from a stranger: `cleanWebsite()` (`business/supplier-enquiry.ts`).
 - **Design offices** (WP 10.8, `portal.design_office`): rules at the top of `workers/shared/src/business/design-office.ts`; RPCs `design_office_apply`, `_connect`, `_quote`,
   `_cleanup`. An account is an approved office only through `design_office_connect` (a session of kind `otp` proves the address). A project
