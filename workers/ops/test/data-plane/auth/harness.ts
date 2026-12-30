@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import type { SqlDriver, SqlResult, SqlStatement, SqlValue } from '../../../../shared/src/data/types';
 import { d1SessionChecker } from '../../../../shared/src/auth/session-token';
 import { SqlError, sqlErrorShape } from '../../../../shared/src/data/driver';
+import { CUSTOMER_LANGUAGES, customerText } from '../../../../shared/src/mail/customer-messages.js';
 import { createSqliteDriver, type SqliteD1 } from '../../../../shared/test/helpers/sqlite-driver';
 import { handleAuth, type AuthRouterOptions } from '../../../src/data-plane/auth/router';
 import type { DataPlaneEnv } from '../../../src/data-plane/env';
@@ -120,7 +121,7 @@ function callerFor(opts: () => AuthRouterOptions): Call {
     let body: string | undefined;
     if (init.body !== undefined) {
       body = typeof init.body === 'string' ? init.body : JSON.stringify(init.body);
-      headers['content-type'] = 'application/json;charset=UTF-8';
+      headers['content-type'] ??= 'application/json;charset=UTF-8';
     }
     const request = new Request(`${origin}/auth/v1/${pathAndQuery}`, { method, headers, body });
     const path = new URL(request.url).pathname.slice('/auth/v1/'.length);
@@ -209,6 +210,27 @@ export function jwtPayload(token: string): Record<string, any> {
 
 export function jwtHeader(token: string): Record<string, any> {
   return JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8')) as Record<string, any>;
+}
+
+/** What a browser sends with the button of a page of ours (the page sends no referrer, so its Origin is "null"). */
+export const FORM_HEADERS = { 'content-type': 'application/x-www-form-urlencoded', origin: 'null', 'sec-fetch-site': 'same-origin' } as const;
+
+/** The button behind a mailed /auth/v1/verify link: a POST with the parameters of the link. */
+export function pressLink(h: Harness, link: string | URL, o: { type?: string; headers?: Record<string, string> } = {}): Promise<Response> {
+  const url = new URL(link);
+  if (o.type) url.searchParams.set('type', o.type);
+  return h.call('POST', 'verify', { origin: url.origin, headers: { ...FORM_HEADERS, ...o.headers }, body: url.searchParams.toString() });
+}
+
+/** The answer to a link that is not live: a page (no redirect, no session) with the sentence of this state. */
+export async function endedPage(response: Response): Promise<'used' | 'expired' | 'missing' | null> {
+  const html = await response.clone().text();
+  if (response.headers.get('location') !== null || html.includes('access_token')) return null;
+  const says = (group: 'verify_page' | 'access_page', key: string): boolean =>
+    CUSTOMER_LANGUAGES.some((l) => html.includes(`<p>${customerText(l, group, key as never).replace(/'/g, '&#39;')}</p>`));
+  if (response.status === 200) return says('access_page', 'missing') ? 'missing' : null;
+  if (response.status !== 410) return null;
+  return says('verify_page', 'used') ? 'used' : says('verify_page', 'recovery_expired') || says('verify_page', 'link_expired') ? 'expired' : null;
 }
 
 /** The fragment parameters of a Location header. */

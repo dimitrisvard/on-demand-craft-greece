@@ -1,7 +1,7 @@
 // POST /auth/v1/signup with hook S1 and the `link` token of S1 (b) (§4.8 rows 1-3, §4.9.3, F7-11).
 
 import { describe, expect, it, vi } from 'vitest';
-import { bearer, fragmentOf, harness, jwtPayload, seedUser, signIn, type Harness } from './harness';
+import { bearer, endedPage, fragmentOf, harness, jwtPayload, pressLink, seedUser, signIn, type Harness } from './harness';
 
 async function signUp(h: Harness, email: string, data?: Record<string, unknown>, origin?: string): Promise<Response> {
   return h.call('POST', 'signup', {
@@ -23,15 +23,13 @@ function seedCustomer(h: Harness, email: string, userId: string | null = null): 
 function linkFrom(h: Harness): string {
   const mail = h.mailer.sent.at(-1);
   if (!mail) throw new Error('no mail sent');
-  const match = /https?:\/\/\S+\/auth\/v1\/verify\?token=[A-Za-z0-9_-]+&type=link/.exec(mail.text);
+  const match = /https?:\/\/\S+\/auth\/v1\/verify\?token=[A-Za-z0-9_-]+&type=link&lang=[a-z]{2}(?=\s)/.exec(mail.text);
   if (!match) throw new Error('no link in the mail');
   return match[0];
 }
 
-async function openLink(h: Harness, link: string): Promise<Response> {
-  const url = new URL(link);
-  return h.call('GET', `verify${url.search}`, { origin: url.origin });
-}
+/** The button behind the link; what opening the link alone does (nothing): verify-page.test.ts. */
+const openLink = pressLink;
 
 describe('sign-up', () => {
   it('answers a session for an auto-confirmed user and writes the customer role and a customer row (S1 c)', async () => {
@@ -137,11 +135,10 @@ describe('sign-up', () => {
     expect((await signIn(h, 'earlier@example.test', 'secret-pass')).user.id).toBe(userId);
     expect((await h.call('POST', 'token?grant_type=refresh_token', { body: { refresh_token: fragment.get('refresh_token') } })).status).toBe(200);
 
-    // A second use answers otp_expired on the page the link was issued for, and writes nothing.
+    // A second use says that the link is used, and writes nothing.
     const sessionsBefore = h.driver.rows('SELECT * FROM auth_sessions').length;
     const passwordBefore = h.driver.rows<{ encrypted_password: string }>('SELECT encrypted_password FROM auth_users')[0]!.encrypted_password;
-    const second = await openLink(h, link);
-    expect(second.headers.get('location')).toBe('https://www.micronshub.eu/reset-password#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+    expect(await endedPage(await openLink(h, link))).toBe('used');
     expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(sessionsBefore);
     expect(h.driver.rows('SELECT * FROM auth_sessions WHERE revoked_at IS NOT NULL')).toHaveLength(1);
     expect(h.driver.rows<{ encrypted_password: string }>('SELECT encrypted_password FROM auth_users')[0]!.encrypted_password).toBe(passwordBefore);
@@ -155,10 +152,10 @@ describe('sign-up', () => {
     const mail = h.mailer.sent[0]!;
     expect(mail.subject).toBe('Bekräfta din e-postadress för att se dina tidigare förfrågningar');
     expect(mail.text).toContain('Därefter väljer du kontots lösenord.');
-    expect(linkFrom(h).startsWith('https://www.micronshub.eu/auth/v1/verify?token=')).toBe(true);
+    expect(linkFrom(h)).toMatch(/^https:\/\/www\.micronshub\.eu\/auth\/v1\/verify\?token=[A-Za-z0-9_-]{43}&type=link&lang=sv$/);
   });
 
-  it('S1 (b): opening the link ends every earlier session of the account and voids the password given at registration', async () => {
+  it('S1 (b): the button behind the link ends every earlier session of the account and voids the password given at registration', async () => {
     const h = harness();
     const customerId = seedCustomer(h, 'holder@example.test');
     // Registered with an address whose mailbox the registrant does not necessarily hold.
@@ -173,7 +170,7 @@ describe('sign-up', () => {
     expect(h.driver.rows("SELECT * FROM auth_one_time_tokens WHERE token_type = 'recovery' AND used_at IS NULL")).toHaveLength(1);
     const invalidate = vi.spyOn(h.opts.sessions, 'invalidate');
 
-    // One GET of the mailed link (the mailbox holder, or a program that opens links in mail).
+    // One press of the button behind the mailed link.
     const opened = await openLink(h, link);
     expect(opened.status).toBe(303);
     expect(customers(h)).toEqual([expect.objectContaining({ id: customerId, user_id: registrant.user.id })]);
@@ -208,10 +205,9 @@ describe('sign-up', () => {
     await h.ctx.settle();
     const link = linkFrom(h);
     const [a, b] = await Promise.all([openLink(h, link), openLink(h, link)]);
-    const locations = [a.headers.get('location')!, b.headers.get('location')!];
-    const won = locations.filter((l) => l.includes('#access_token='));
+    const won = [a, b].map((r) => r.headers.get('location')).filter((l) => l?.includes('#access_token='));
     expect(won).toHaveLength(1);
-    expect(locations.filter((l) => l.includes('error_code=otp_expired'))).toHaveLength(1);
+    expect((await Promise.all([a, b].map(endedPage))).filter((state) => state === 'used')).toHaveLength(1);
     const access = fragmentOf(won[0]!).get('access_token')!;
     expect((await h.call('GET', 'user', { headers: bearer(access) })).status).toBe(200);
   });
@@ -222,8 +218,7 @@ describe('sign-up', () => {
     await signUp(h, 'earlier@example.test');
     await h.ctx.settle();
     h.clock.ms += 24 * 3600 * 1000;
-    const opened = await openLink(h, linkFrom(h));
-    expect(opened.headers.get('location')).toContain('#error=access_denied&error_code=otp_expired');
+    expect(await endedPage(await openLink(h, linkFrom(h)))).toBe('expired');
     expect(customers(h)[0]).toMatchObject({ user_id: null });
   });
 

@@ -349,11 +349,13 @@ describe('what opening a link does to the account', () => {
     expect(count('auth_sessions', `id = '${uid(701)}' AND revoked_at IS NULL`)).toBe(1);
   });
 
-  // Asks for a recovery mail, opens its link and, when `password` is given, finishes it with that password.
+  // Asks for a recovery mail, presses the button behind its link and, when `password` is given, finishes it with that password.
   const recover = async (password?: string): Promise<void> => {
     await call('POST', '/auth/v1/recover', JSON.stringify({ email: ACCOUNT }), json);
     const link = new URL(/https:\/\/\S+\/auth\/v1\/verify\S+/.exec(mails.at(-1)?.text ?? '')?.[0] as string);
-    const session = fragmentOf((await call('GET', link.pathname + link.search)).headers.get('location') as string).get('access_token') as string;
+    const pressed = await call('POST', link.pathname, link.searchParams.toString(), form);
+    expect(pressed.status).toBe(303);
+    const session = fragmentOf(pressed.headers.get('location') as string).get('access_token') as string;
     if (password) expect((await call('PUT', '/auth/v1/user', JSON.stringify({ password }), { ...json, authorization: `Bearer ${session}` })).status).toBe(200);
     mails = [];
   };
@@ -366,7 +368,7 @@ describe('what opening a link does to the account', () => {
     expect(await signIn('chosen-by-owner-1')).toBe(200);
   });
 
-  it('a recovery link that was only opened proves nothing about the stored password: it ends, whatever its holder did since', async () => {
+  it('a recovery link that signed in but set no password proves nothing about the stored password: it ends, whatever its holder did since', async () => {
     const signup = await call('POST', '/auth/v1/signup', JSON.stringify({ email: 'taken@example.test', password: 'set-by-stranger-1' }), json);
     expect(signup.status).toBe(200);
     const hash = sqlite.rows("SELECT encrypted_password AS h FROM auth_users WHERE email = 'taken@example.test'")[0].h as string;

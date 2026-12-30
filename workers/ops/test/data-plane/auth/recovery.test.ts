@@ -1,10 +1,9 @@
-// POST /auth/v1/recover and GET /auth/v1/verify?type=recovery (§4.9.3, F7-30).
+// POST /auth/v1/recover and the button behind its link, POST /auth/v1/verify with type=recovery (§4.9.3, F7-30). The page
+// that a link opens: verify-page.test.ts.
 
 import { describe, expect, it } from 'vitest';
 import { resetRedirectCache } from '../../../src/data-plane/auth/redirects';
-import { bearer, FakeLimiter, fragmentOf, harness, jwtPayload, seedUser, testCtx, type Harness } from './harness';
-
-const EXPIRED = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
+import { bearer, endedPage, FakeLimiter, FORM_HEADERS, fragmentOf, harness, jwtPayload, pressLink, seedUser, testCtx, type Harness } from './harness';
 
 async function recover(h: Harness, email: string, redirectTo?: string, origin?: string, headers?: Record<string, string>): Promise<Response> {
   const query = redirectTo === undefined ? '' : `?redirect_to=${encodeURIComponent(redirectTo)}`;
@@ -14,15 +13,12 @@ async function recover(h: Harness, email: string, redirectTo?: string, origin?: 
 function recoveryLink(h: Harness): string {
   const mail = h.mailer.sent.at(-1);
   if (!mail) throw new Error('no mail sent');
-  const match = /https?:\/\/\S+\/auth\/v1\/verify\?token=[A-Za-z0-9_-]+&type=recovery/.exec(mail.text);
+  const match = /https?:\/\/\S+\/auth\/v1\/verify\?token=[A-Za-z0-9_-]+&type=recovery&lang=[a-z]{2}(?=\s)/.exec(mail.text);
   if (!match) throw new Error('no link in the mail');
   return match[0];
 }
 
-async function open(h: Harness, link: string, extraQuery = ''): Promise<Response> {
-  const url = new URL(link);
-  return h.call('GET', `verify${url.search}${extraQuery}`, { origin: url.origin });
-}
+const open = pressLink;
 
 describe('recover', () => {
   it('answers 200 {} before any token is written or mail sent; the work runs in waitUntil', async () => {
@@ -182,64 +178,52 @@ describe('verify type=recovery', () => {
     expect(jwtPayload(access)).toMatchObject({ sub: user.id, amr: [{ method: 'recovery' }] });
     expect((await h.call('GET', 'user', { headers: bearer(access) })).status).toBe(200);
     expect(h.driver.rows<{ used_at: string }>('SELECT used_at FROM auth_one_time_tokens')[0]!.used_at).toBe('2026-12-06T10:30:00+00:00');
-    // A second use returns to the page the link was requested for, which shows the otp_expired error.
-    const again = await open(h, link);
-    expect(again.headers.get('location')).toBe(`https://www.micronshub.eu/reset-password${EXPIRED}`);
+    // A second use starts nothing and says so.
+    expect(await endedPage(await open(h, link))).toBe('used');
+    expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(1);
   });
 
-  it('a used or expired link returns the error to the redirect stored with it (preview and tenant hosts too)', async () => {
-    for (const [redirect, origin] of [
-      ['https://preview.microns.test/reset-password', 'https://preview.microns.test'],
-      ['https://acme.micronshub.eu/reset-password', 'https://acme.micronshub.eu'],
-    ] as const) {
-      const h = harness();
-      h.driver.exec("INSERT INTO tenants (id, slug, name, is_active) VALUES (?, 'acme', 'Acme', 1)", crypto.randomUUID());
-      const user = await seedUser(h, { email: 'person@example.test' });
-      await recover(h, user.email, redirect, origin);
-      await h.ctx.settle();
-      const link = recoveryLink(h);
-      h.clock.ms += 3600 * 1000;
-      expect((await open(h, link)).headers.get('location')).toBe(`${redirect}${EXPIRED}`);
-    }
-  });
-
-  it('the error redirect: an allowed query redirect_to first, then the stored redirect (checked again), else the site origin', async () => {
+  it('two presses at once start one session', async () => {
     const h = harness();
-    h.driver.exec("INSERT INTO tenants (id, slug, name, is_active) VALUES (?, 'acme', 'Acme', 1)", crypto.randomUUID());
-    const user = await seedUser(h, { email: 'person@example.test' });
-    await recover(h, user.email, 'https://acme.micronshub.eu/reset-password');
+    await seedUser(h, { email: 'person@example.test' });
+    await recover(h, 'person@example.test');
     await h.ctx.settle();
     const link = recoveryLink(h);
-    expect((await open(h, link)).status).toBe(303);
-    const preview = encodeURIComponent('https://preview.microns.test/reset-password');
-    expect((await open(h, link, `&redirect_to=${preview}`)).headers.get('location')).toBe(`https://preview.microns.test/reset-password${EXPIRED}`);
-    // A query redirect_to that fails the check (foreign host, or a path that is not an app page) falls through.
-    for (const refused of ['https://other.example/x', 'https://www.micronshub.eu/login']) {
-      const query = `&redirect_to=${encodeURIComponent(refused)}`;
-      expect((await open(h, link, query)).headers.get('location'), refused).toBe(`https://acme.micronshub.eu/reset-password${EXPIRED}`);
-    }
-    // The tenant was deactivated meanwhile: the stored redirect no longer passes the check.
-    h.driver.exec("UPDATE tenants SET is_active = 0 WHERE slug = 'acme'");
-    resetRedirectCache();
-    expect((await open(h, link)).headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
+    const answers = await Promise.all([open(h, link), open(h, link)]);
+    expect(answers.map((r) => r.status).sort()).toEqual([303, 410]);
+    expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(1);
   });
 
-  it('an expired, unknown or wrong-type token answers the otp_expired redirect (query redirect_to only when allowed)', async () => {
+  it('no redirect of the request is followed: not on success, not on failure', async () => {
+    const h = harness();
+    await seedUser(h, { email: 'person@example.test' });
+    await recover(h, 'person@example.test', 'https://www.micronshub.eu/reset-password');
+    await h.ctx.settle();
+    const link = recoveryLink(h);
+    for (const target of ['https://evil.example/x', 'https://preview.microns.test/reset-password']) {
+      const more = `${link}&redirect_to=${encodeURIComponent(target)}`;
+      expect(await endedPage(await open(h, more.replace(/token=[^&]+/, `token=${'A'.repeat(43)}`))), target).toBe('expired');
+    }
+    const opened = await open(h, `${link}&redirect_to=${encodeURIComponent('https://preview.microns.test/reset-password')}`);
+    expect(opened.headers.get('location')!.startsWith('https://www.micronshub.eu/reset-password#access_token=')).toBe(true);
+  });
+
+  it('an expired, unknown, malformed or wrong-type token starts no session', async () => {
     const h = harness();
     const user = await seedUser(h, { email: 'person@example.test' });
     await recover(h, user.email);
     await h.ctx.settle();
     const link = recoveryLink(h);
     const token = new URL(link).searchParams.get('token')!;
-    const wrongType = await h.call('GET', `verify?token=${token}&type=link&redirect_to=${encodeURIComponent('https://preview.microns.test/reset-password')}`);
-    expect(wrongType.headers.get('location')).toBe(`https://preview.microns.test/reset-password${EXPIRED}`);
-    const other = await h.call('GET', `verify?token=${token}&type=magiclink&redirect_to=${encodeURIComponent('https://evil.example/x')}`);
-    expect(other.headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
-    const unknown = await h.call('GET', `verify?token=${'A'.repeat(43)}&type=recovery`);
-    expect(unknown.headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
+    const post = (body: Record<string, string>): Promise<Response> => h.call('POST', 'verify', { headers: { ...FORM_HEADERS }, body: new URLSearchParams(body).toString() });
+    for (const body of [{ token, type: 'link' }, { token, type: 'magiclink' }, { token }, { token: 'A'.repeat(43), type: 'recovery' }, { token: token.slice(0, -1), type: 'recovery' }, { type: 'recovery' }]) {
+      expect(await endedPage(await post(body as Record<string, string>)), JSON.stringify(Object.keys(body))).toBe('expired');
+    }
+    // JSON (verifyOtp of supabase-js) is not the button.
+    expect(await endedPage(await h.call('POST', 'verify', { body: { token, type: 'recovery' } }))).toBe('expired');
+    expect(h.driver.rows('SELECT used_at FROM auth_one_time_tokens')).toEqual([{ used_at: null }]);
     h.clock.ms += 3600 * 1000;
-    const expired = await open(h, link);
-    expect(expired.headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
+    expect(await endedPage(await open(h, link))).toBe('expired');
     expect(h.driver.rows('SELECT * FROM auth_sessions')).toHaveLength(0);
   });
 
@@ -254,8 +238,15 @@ describe('verify type=recovery', () => {
     const opened = await open(h, link);
     expect(opened.status).toBe(303);
     expect(opened.headers.get('location')!.startsWith('https://www.micronshub.eu/#access_token=')).toBe(true);
-    // The error redirect of a used token falls back the same way.
-    expect((await open(h, link)).headers.get('location')).toBe(`https://www.micronshub.eu/${EXPIRED}`);
+    // The same for a tenant that was closed after the mail.
+    const t = harness();
+    t.driver.exec("INSERT INTO tenants (id, slug, name, is_active) VALUES (?, 'acme', 'Acme', 1)", crypto.randomUUID());
+    await seedUser(t, { email: 'person@example.test' });
+    await recover(t, 'person@example.test', 'https://acme.micronshub.eu/reset-password');
+    await t.ctx.settle();
+    t.driver.exec("UPDATE tenants SET is_active = 0 WHERE slug = 'acme'");
+    resetRedirectCache();
+    expect((await open(t, recoveryLink(t))).headers.get('location')!.startsWith('https://www.micronshub.eu/#access_token=')).toBe(true);
   });
 
   it('a password change voids an older recovery link', async () => {
@@ -266,6 +257,6 @@ describe('verify type=recovery', () => {
     const link = recoveryLink(h);
     const session = await (await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password } })).json() as Record<string, any>;
     expect((await h.call('PUT', 'user', { headers: bearer(session.access_token), body: { password: 'another-pass' } })).status).toBe(200);
-    expect((await open(h, link)).headers.get('location')).toContain(EXPIRED);
+    expect(await endedPage(await open(h, link))).toBe('used');
   });
 });

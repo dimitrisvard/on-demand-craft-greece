@@ -10,7 +10,7 @@
 //       (a)       the address of a production_partners row (an applicant of WP 9.5 is none: anybody can
 //                 type an address into that form): no customer row and no link;
 //       (b)       the address of a customers row without an account: nothing is linked now; a `link` token is
-//                 issued (link.ts) and its mail sent after the answer; opening it links the rows and hands the
+//                 issued (link.ts) and its mail sent after the answer; the button behind it links the rows and hands the
 //                 account to the holder of the mailbox (link.ts);
 //       (c)       no customers row has the address: one new row (user_id, email, names, contact_name = trimmed join
 //                 of the names or NULL, company_name = metadata company_name, else the name, else the e-mail,
@@ -139,7 +139,8 @@ export async function handleSignup(request: Request, url: URL, body: Record<stri
   if ((results[2]?.rows.length ?? 0) > 0) {
     const from = mailFrom(c.env);
     if (from) {
-      const mail = linkMail({ from, to: email, link: verifyLink(linkRedirect, link.token, 'link'), tokenId: link.tokenId, language: metadataLanguage(meta) });
+      const language = metadataLanguage(meta);
+      const mail = linkMail({ from, to: email, link: verifyLink(linkRedirect, link.token, 'link', language), tokenId: link.tokenId, language });
       c.ctx.waitUntil(afterAnswer().then(() => sendAuthMail(c.mailer, 'link', mail)));
     }
   }

@@ -9,6 +9,8 @@
 //   - workers/ops/src/data-plane/auth/mail.ts    password reset (password_reset), account link (account_link) and
 //                                                the requested portal link (portal_link)
 //   - workers/ops/src/data-plane/auth/access-page.ts  the page behind a portal link (access_page)
+//   - workers/ops/src/data-plane/auth/verify-page.ts  the page behind the links for a new password and for confirming an
+//                                                address (verify_page, with the buttons of their mails)
 //   - workers/ops/src/nda/  copy of an accepted non-disclosure agreement (nda_accepted) and its PDF (nda_pdf)
 //   - workers/ops/src/drawing-check/              the mail with the result of a free drawing check (drawing_check)
 //   - workers/ops/src/outcomes/                  closing question of a quote: the four answers under the mail and the
@@ -264,6 +266,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'If we have a request or an account for this address, a new link is on its way to you.',
       busy: 'Too many attempts. Wait a minute and try again.',
       script: 'Turn on JavaScript in your browser to open this link.',
+    },
+    verify_page: {
+      title: 'Your Microns Hub account',
+      recovery_open: 'Press the button to choose a new password for your account. The link works once.',
+      link_open: 'Press the button to confirm your e-mail address. You then choose the password of the account, and every other sign-in of the account ends.',
+      used: 'This link no longer works: it has already been used, or the password of the account has been changed since. We can e-mail you a new one.',
+      recovery_expired: 'This link is no longer valid. It works for one hour. We can e-mail you a new one.',
+      link_expired: 'This link is no longer valid. It works for 24 hours. We can e-mail you a new one.',
+      again: 'Ask for a new link',
+      sign_in: 'Have you already chosen a password? Go to the sign-in page',
     },
     outreach: {
       hello: 'Hello,',
@@ -523,6 +535,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.',
       script: 'Pro otevření odkazu zapněte v prohlížeči JavaScript.',
     },
+    verify_page: {
+      title: 'Váš účet Microns Hub',
+      recovery_open: 'Stisknutím tlačítka si zvolíte nové heslo ke svému účtu. Odkaz funguje jednou.',
+      link_open: 'Stisknutím tlačítka potvrdíte svou e-mailovou adresu. Poté si zvolíte heslo k účtu a všechna ostatní přihlášení k účtu skončí.',
+      used: 'Tento odkaz už nefunguje: byl již použit, nebo bylo heslo k účtu mezitím změněno. Můžeme Vám poslat nový e-mailem.',
+      recovery_expired: 'Tento odkaz přestal platit. Funguje jednu hodinu. Můžeme Vám poslat nový e-mailem.',
+      link_expired: 'Tento odkaz přestal platit. Funguje 24 hodin. Můžeme Vám poslat nový e-mailem.',
+      again: 'Požádat o nový odkaz',
+      sign_in: 'Už jste si heslo zvolili? Přejít na přihlašovací stránku',
+    },
     outreach: {
       hello: 'Dobrý den,',
       subject: 'Plechové a CNC díly pro {company}',
@@ -780,6 +802,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Hvis vi har en forespørgsel eller en konto med denne adresse, er et nyt link på vej til dig.',
       busy: 'For mange forsøg. Vent et minut, og prøv igen.',
       script: 'Slå JavaScript til i din browser for at åbne linket.',
+    },
+    verify_page: {
+      title: 'Din Microns Hub-konto',
+      recovery_open: 'Tryk på knappen for at vælge en ny adgangskode til din konto. Linket virker én gang.',
+      link_open: 'Tryk på knappen for at bekræfte din e-mailadresse. Derefter vælger du kontoens adgangskode, og alle andre logins på kontoen afsluttes.',
+      used: 'Dette link virker ikke længere: Det er allerede brugt, eller kontoens adgangskode er ændret siden. Vi kan sende dig et nyt på e-mail.',
+      recovery_expired: 'Dette link gælder ikke længere. Det virker i én time. Vi kan sende dig et nyt på e-mail.',
+      link_expired: 'Dette link gælder ikke længere. Det virker i 24 timer. Vi kan sende dig et nyt på e-mail.',
+      again: 'Bed om et nyt link',
+      sign_in: 'Har du allerede valgt en adgangskode? Gå til login-siden',
     },
     outreach: {
       hello: 'Hej,',
@@ -1039,6 +1071,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.',
       script: 'Aktivieren Sie JavaScript in Ihrem Browser, um diesen Link zu öffnen.',
     },
+    verify_page: {
+      title: 'Ihr Konto bei Microns Hub',
+      recovery_open: 'Mit dieser Schaltfläche legen Sie ein neues Passwort für Ihr Konto fest. Der Link funktioniert einmal.',
+      link_open: 'Mit dieser Schaltfläche bestätigen Sie Ihre E-Mail-Adresse. Anschließend legen Sie das Passwort des Kontos fest, und alle anderen Anmeldungen des Kontos werden beendet.',
+      used: 'Dieser Link funktioniert nicht mehr: Er wurde bereits verwendet, oder das Passwort des Kontos wurde inzwischen geändert. Wir können Ihnen einen neuen per E-Mail senden.',
+      recovery_expired: 'Dieser Link ist nicht mehr gültig. Er gilt eine Stunde. Wir können Ihnen einen neuen per E-Mail senden.',
+      link_expired: 'Dieser Link ist nicht mehr gültig. Er gilt 24 Stunden. Wir können Ihnen einen neuen per E-Mail senden.',
+      again: 'Neuen Link anfordern',
+      sign_in: 'Passwort schon festgelegt? Zur Anmeldeseite',
+    },
     outreach: {
       hello: 'Guten Tag,',
       subject: 'Blech- und CNC-Teile für {company}',
@@ -1296,6 +1338,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Si tenemos una solicitud o una cuenta con esta dirección, recibirá un enlace nuevo en breve.',
       busy: 'Demasiados intentos. Espere un minuto y vuelva a intentarlo.',
       script: 'Active JavaScript en su navegador para abrir este enlace.',
+    },
+    verify_page: {
+      title: 'Su cuenta de Microns Hub',
+      recovery_open: 'Pulse el botón para elegir una nueva contraseña para su cuenta. El enlace funciona una sola vez.',
+      link_open: 'Pulse el botón para confirmar su dirección de correo. A continuación elegirá la contraseña de la cuenta y se cerrarán todas las demás sesiones de la cuenta.',
+      used: 'Este enlace ya no funciona: ya se ha utilizado o la contraseña de la cuenta se ha cambiado desde entonces. Podemos enviarle uno nuevo por correo.',
+      recovery_expired: 'Este enlace ha dejado de ser válido. Funciona durante una hora. Podemos enviarle uno nuevo por correo.',
+      link_expired: 'Este enlace ha dejado de ser válido. Funciona durante 24 horas. Podemos enviarle uno nuevo por correo.',
+      again: 'Solicitar un enlace nuevo',
+      sign_in: '¿Ya ha elegido una contraseña? Ir a la página de inicio de sesión',
     },
     outreach: {
       hello: 'Buenos días:',
@@ -1555,6 +1607,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Liian monta yritystä. Odota minuutti ja yritä uudelleen.',
       script: 'Ota JavaScript käyttöön selaimessasi, jotta voit avata linkin.',
     },
+    verify_page: {
+      title: 'Microns Hub -tilisi',
+      recovery_open: 'Paina painiketta ja valitse tilillesi uusi salasana. Linkki toimii kerran.',
+      link_open: 'Vahvista sähköpostiosoitteesi painamalla painiketta. Sen jälkeen valitset tilin salasanan, ja kaikki tilin muut kirjautumiset päättyvät.',
+      used: 'Tämä linkki ei enää toimi: se on jo käytetty, tai tilin salasana on vaihdettu sen jälkeen. Voimme lähettää sinulle uuden sähköpostitse.',
+      recovery_expired: 'Tämä linkki ei ole enää voimassa. Se toimii tunnin. Voimme lähettää sinulle uuden sähköpostitse.',
+      link_expired: 'Tämä linkki ei ole enää voimassa. Se toimii 24 tuntia. Voimme lähettää sinulle uuden sähköpostitse.',
+      again: 'Pyydä uusi linkki',
+      sign_in: 'Oletko jo valinnut salasanan? Siirry kirjautumissivulle',
+    },
     outreach: {
       hello: 'Hei,',
       subject: 'Ohutlevy- ja CNC-osia yritykselle {company}',
@@ -1812,6 +1874,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Si nous avons une demande ou un compte pour cette adresse, un nouveau lien est en route vers vous.',
       busy: 'Trop de tentatives. Patientez une minute, puis réessayez.',
       script: 'Activez JavaScript dans votre navigateur pour ouvrir ce lien.',
+    },
+    verify_page: {
+      title: 'Votre compte Microns Hub',
+      recovery_open: 'Appuyez sur le bouton pour choisir un nouveau mot de passe pour votre compte. Le lien fonctionne une seule fois.',
+      link_open: 'Appuyez sur le bouton pour confirmer votre adresse e-mail. Vous choisirez ensuite le mot de passe du compte, et toutes les autres sessions du compte seront fermées.',
+      used: 'Ce lien ne fonctionne plus : il a déjà été utilisé, ou le mot de passe du compte a été modifié depuis. Nous pouvons vous en envoyer un nouveau par e-mail.',
+      recovery_expired: 'Ce lien n’est plus valable. Il fonctionne pendant une heure. Nous pouvons vous en envoyer un nouveau par e-mail.',
+      link_expired: 'Ce lien n’est plus valable. Il fonctionne pendant 24 heures. Nous pouvons vous en envoyer un nouveau par e-mail.',
+      again: 'Demander un nouveau lien',
+      sign_in: 'Vous avez déjà choisi un mot de passe ? Aller à la page de connexion',
     },
     outreach: {
       hello: 'Bonjour,',
@@ -2071,6 +2143,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Túl sok próbálkozás. Várjon egy percet, majd próbálja újra.',
       script: 'A hivatkozás megnyitásához kapcsolja be a JavaScriptet a böngészőjében.',
     },
+    verify_page: {
+      title: 'Microns Hub-fiókja',
+      recovery_open: 'A gombra kattintva új jelszót adhat meg a fiókjához. A hivatkozás egyszer működik.',
+      link_open: 'A gombra kattintva megerősíti e-mail-címét. Ezután megadja a fiók jelszavát, és a fiók minden más bejelentkezése megszűnik.',
+      used: 'Ez a hivatkozás már nem működik: már felhasználták, vagy azóta megváltoztatták a fiók jelszavát. E-mailben tudunk újat küldeni Önnek.',
+      recovery_expired: 'Ez a hivatkozás már nem érvényes. Egy órán át működik. E-mailben tudunk újat küldeni Önnek.',
+      link_expired: 'Ez a hivatkozás már nem érvényes. 24 órán át működik. E-mailben tudunk újat küldeni Önnek.',
+      again: 'Új hivatkozás kérése',
+      sign_in: 'Már megadott jelszót? Tovább a bejelentkezési oldalra',
+    },
     outreach: {
       hello: 'Tisztelt Hölgyem, Uram!',
       subject: 'Lemezalkatrészek és CNC-alkatrészek – {company}',
@@ -2328,6 +2410,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Se abbiamo una richiesta o un account per questo indirizzo, un nuovo link è in arrivo.',
       busy: 'Troppi tentativi. Attenda un minuto e riprovi.',
       script: 'Attivi JavaScript nel browser per aprire questo link.',
+    },
+    verify_page: {
+      title: 'Il Suo account Microns Hub',
+      recovery_open: 'Prema il pulsante per scegliere una nuova password per il Suo account. Il link funziona una sola volta.',
+      link_open: 'Prema il pulsante per confermare il Suo indirizzo e-mail. Sceglierà poi la password dell’account e tutti gli altri accessi all’account verranno chiusi.',
+      used: 'Questo link non funziona più: è già stato usato oppure nel frattempo la password dell’account è stata cambiata. Possiamo inviarLe un nuovo link via e-mail.',
+      recovery_expired: 'Questo link non è più valido. Funziona per un’ora. Possiamo inviarLe un nuovo link via e-mail.',
+      link_expired: 'Questo link non è più valido. Funziona per 24 ore. Possiamo inviarLe un nuovo link via e-mail.',
+      again: 'Richiedere un nuovo link',
+      sign_in: 'Ha già scelto una password? Andare alla pagina di accesso',
     },
     outreach: {
       hello: 'Buongiorno,',
@@ -2587,6 +2679,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'For mange forsøk. Vent et minutt, og prøv igjen.',
       script: 'Slå på JavaScript i nettleseren for å åpne lenken.',
     },
+    verify_page: {
+      title: 'Microns Hub-kontoen din',
+      recovery_open: 'Trykk på knappen for å velge et nytt passord til kontoen din. Lenken virker én gang.',
+      link_open: 'Trykk på knappen for å bekrefte e-postadressen din. Deretter velger du passordet til kontoen, og alle andre innlogginger på kontoen avsluttes.',
+      used: 'Denne lenken virker ikke lenger: Den er allerede brukt, eller passordet til kontoen er endret siden. Vi kan sende deg en ny på e-post.',
+      recovery_expired: 'Denne lenken gjelder ikke lenger. Den virker i én time. Vi kan sende deg en ny på e-post.',
+      link_expired: 'Denne lenken gjelder ikke lenger. Den virker i 24 timer. Vi kan sende deg en ny på e-post.',
+      again: 'Be om en ny lenke',
+      sign_in: 'Har du allerede valgt et passord? Gå til innloggingssiden',
+    },
     outreach: {
       hello: 'Hei,',
       subject: 'Platedeler og CNC-deler til {company}',
@@ -2844,6 +2946,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Als we een aanvraag of account voor dit adres hebben, is er een nieuwe link naar u onderweg.',
       busy: 'Te veel pogingen. Wacht een minuut en probeer het opnieuw.',
       script: 'Zet JavaScript aan in uw browser om deze link te openen.',
+    },
+    verify_page: {
+      title: 'Uw Microns Hub-account',
+      recovery_open: 'Druk op de knop om een nieuw wachtwoord voor uw account te kiezen. De link werkt één keer.',
+      link_open: 'Druk op de knop om uw e-mailadres te bevestigen. Daarna kiest u het wachtwoord van het account en worden alle andere aanmeldingen van het account beëindigd.',
+      used: 'Deze link werkt niet meer: hij is al gebruikt, of het wachtwoord van het account is sindsdien gewijzigd. We kunnen u per e-mail een nieuwe sturen.',
+      recovery_expired: 'Deze link is niet meer geldig. Hij werkt een uur. We kunnen u per e-mail een nieuwe sturen.',
+      link_expired: 'Deze link is niet meer geldig. Hij werkt 24 uur. We kunnen u per e-mail een nieuwe sturen.',
+      again: 'Een nieuwe link aanvragen',
+      sign_in: 'Hebt u al een wachtwoord gekozen? Naar de inlogpagina',
     },
     outreach: {
       hello: 'Goedendag,',
@@ -3103,6 +3215,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Zbyt wiele prób. Prosimy odczekać minutę i spróbować ponownie.',
       script: 'Aby otworzyć ten link, prosimy włączyć JavaScript w przeglądarce.',
     },
+    verify_page: {
+      title: 'Państwa konto Microns Hub',
+      recovery_open: 'Aby ustawić nowe hasło do konta, prosimy nacisnąć przycisk. Link działa jeden raz.',
+      link_open: 'Aby potwierdzić adres e-mail, prosimy nacisnąć przycisk. Następnie ustawią Państwo hasło do konta, a wszystkie inne sesje konta zostaną zakończone.',
+      used: 'Ten link już nie działa: został użyty albo hasło do konta zostało w międzyczasie zmienione. Możemy wysłać nowy e-mailem.',
+      recovery_expired: 'Ten link stracił ważność. Działa przez godzinę. Możemy wysłać nowy e-mailem.',
+      link_expired: 'Ten link stracił ważność. Działa przez 24 godziny. Możemy wysłać nowy e-mailem.',
+      again: 'Poproś o nowy link',
+      sign_in: 'Hasło jest już ustawione? Przejdź do strony logowania',
+    },
     outreach: {
       hello: 'Szanowni Państwo,',
       subject: 'Części z blachy i części CNC dla {company}',
@@ -3361,6 +3483,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       busy: 'Demasiadas tentativas. Aguarde um minuto e tente novamente.',
       script: 'Ative o JavaScript no seu navegador para abrir esta ligação.',
     },
+    verify_page: {
+      title: 'A sua conta Microns Hub',
+      recovery_open: 'Prima o botão para escolher uma nova palavra-passe para a sua conta. A ligação funciona uma única vez.',
+      link_open: 'Prima o botão para confirmar o seu endereço de e-mail. Em seguida, escolherá a palavra-passe da conta e todas as outras sessões da conta serão terminadas.',
+      used: 'Esta ligação já não funciona: já foi usada ou a palavra-passe da conta foi entretanto alterada. Podemos enviar-lhe uma nova por e-mail.',
+      recovery_expired: 'Esta ligação deixou de ser válida. Funciona durante uma hora. Podemos enviar-lhe uma nova por e-mail.',
+      link_expired: 'Esta ligação deixou de ser válida. Funciona durante 24 horas. Podemos enviar-lhe uma nova por e-mail.',
+      again: 'Pedir uma nova ligação',
+      sign_in: 'Já escolheu uma palavra-passe? Ir para a página de início de sessão',
+    },
     outreach: {
       hello: 'Bom dia,',
       subject: 'Peças em chapa e peças CNC para {company}',
@@ -3618,6 +3750,16 @@ export const CUSTOMER_MESSAGES = Object.freeze({
       sent: 'Om vi har en förfrågan eller ett konto med den här adressen är en ny länk på väg till dig.',
       busy: 'För många försök. Vänta en minut och försök igen.',
       script: 'Slå på JavaScript i webbläsaren för att öppna länken.',
+    },
+    verify_page: {
+      title: 'Ditt Microns Hub-konto',
+      recovery_open: 'Tryck på knappen för att välja ett nytt lösenord till ditt konto. Länken fungerar en gång.',
+      link_open: 'Tryck på knappen för att bekräfta din e-postadress. Därefter väljer du kontots lösenord, och alla andra inloggningar på kontot avslutas.',
+      used: 'Länken fungerar inte längre: den har redan använts, eller så har kontots lösenord ändrats sedan dess. Vi kan skicka en ny till dig via e-post.',
+      recovery_expired: 'Länken gäller inte längre. Den fungerar i en timme. Vi kan skicka en ny till dig via e-post.',
+      link_expired: 'Länken gäller inte längre. Den fungerar i 24 timmar. Vi kan skicka en ny till dig via e-post.',
+      again: 'Be om en ny länk',
+      sign_in: 'Har du redan valt ett lösenord? Gå till inloggningssidan',
     },
     outreach: {
       hello: 'Hej,',

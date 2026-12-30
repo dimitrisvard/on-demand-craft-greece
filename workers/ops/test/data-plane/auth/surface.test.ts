@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { handleAuth } from '../../../src/data-plane/auth/router';
-import { bearer, harness, seedUser, signIn } from './harness';
+import { bearer, FORM_HEADERS, harness, pressLink, seedUser, signIn } from './harness';
 
 const VERSION = '2024-01-01';
 
@@ -39,7 +39,7 @@ describe('/auth/v1 routing', () => {
 
   it('unknown paths and methods answer 404 not_found', async () => {
     const h = harness();
-    for (const [method, path] of [['GET', 'token'], ['POST', 'user'], ['GET', 'settings'], ['POST', 'otp'], ['POST', 'verify'], ['GET', '__proto__'], ['GET', 'constructor']] as const) {
+    for (const [method, path] of [['GET', 'token'], ['POST', 'user'], ['GET', 'settings'], ['POST', 'otp'], ['PUT', 'verify'], ['DELETE', 'verify'], ['GET', '__proto__'], ['GET', 'constructor']] as const) {
       await expectError(await h.call(method, path, { body: method === 'POST' ? {} : undefined }), 404, 'not_found', 'Not found');
     }
   });
@@ -105,7 +105,7 @@ describe('/auth/v1 routing', () => {
 
   it('without AUTH_JWT_SECRET every token route answers 503 unexpected_failure (health and admin unaffected)', async () => {
     const h = harness({ env: { AUTH_JWT_SECRET: undefined } });
-    for (const [method, path] of [['POST', 'token?grant_type=password'], ['POST', 'signup'], ['GET', 'user'], ['POST', 'recover'], ['GET', 'verify?type=recovery&token=x']] as const) {
+    for (const [method, path] of [['POST', 'token?grant_type=password'], ['POST', 'signup'], ['GET', 'user'], ['POST', 'recover'], ['GET', 'verify?type=recovery&token=x'], ['POST', 'verify']] as const) {
       await expectError(await h.call(method, path, { body: method === 'POST' ? {} : undefined }), 503, 'unexpected_failure', 'Temporary failure, please retry');
     }
     expect((await h.call('GET', 'health')).status).toBe(200);
@@ -114,15 +114,20 @@ describe('/auth/v1 routing', () => {
 });
 
 describe('X-Supabase-Api-Version on every answer', () => {
-  it('is set on 200, 204, 303, 4xx and 503 answers', async () => {
+  it('is set on 200, 204, 303, 4xx and 503 answers, the pages of a mailed link included', async () => {
     const h = harness();
     const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
     const session = await signIn(h, user.email, user.password);
+    const recover = await h.call('POST', 'recover', { body: { email: user.email } });
+    await h.ctx.settle();
+    const mailed = new URL(/https:\/\/\S+\/auth\/v1\/verify\?\S+/.exec(h.mailer.sent.at(-1)!.text)![0]);
     const answers = [
       await h.call('GET', 'health'),
       await h.call('GET', 'user', { headers: bearer(session.access_token) }),
-      await h.call('POST', 'recover', { body: { email: user.email } }),
+      recover,
       await h.call('GET', `verify?type=recovery&token=${'A'.repeat(43)}`),
+      await h.call('GET', `verify${mailed.search}`),
+      await pressLink(h, mailed),
       await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: 'wrong' } }),
       await h.call('GET', 'admin/users'),
       await h.call('GET', 'nothing'),
@@ -130,7 +135,7 @@ describe('X-Supabase-Api-Version on every answer', () => {
     ];
     h.driver.failAll = true;
     answers.push(await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: user.password } }));
-    expect(answers.map((r) => r.status)).toEqual([200, 200, 200, 303, 400, 403, 404, 204, 503]);
+    expect(answers.map((r) => r.status)).toEqual([200, 200, 200, 410, 200, 303, 400, 403, 404, 204, 503]);
     for (const r of answers) expect(r.headers.get('x-supabase-api-version')).toBe(VERSION);
     await h.ctx.settle();
   });
@@ -142,13 +147,14 @@ describe('503 on a database failure, for every endpoint', () => {
     const user = await seedUser(h, { email: 'person@example.test', password: 'secret-pass' });
     const session = await signIn(h, user.email, user.password);
     h.driver.failAll = true;
-    const cases: Array<[string, string, Record<string, unknown> | undefined, Record<string, string>]> = [
+    const cases: Array<[string, string, Record<string, unknown> | string | undefined, Record<string, string>]> = [
       ['POST', 'token?grant_type=password', { email: user.email, password: user.password }, {}],
       ['POST', 'token?grant_type=refresh_token', { refresh_token: session.refresh_token }, {}],
       ['POST', 'signup', { email: 'new@example.test', password: 'secret-pass' }, {}],
       ['POST', 'logout?scope=global', undefined, bearer(session.access_token)],
       ['POST', 'recover', { email: user.email }, {}],
-      ['GET', 'verify?type=recovery&token=' + 'A'.repeat(43), undefined, {}],
+      // The button of a mailed link. Its page (GET) shows the button then: verify-page.test.ts.
+      ['POST', 'verify', `type=recovery&token=${'A'.repeat(43)}`, { ...FORM_HEADERS }],
       ['GET', 'user', undefined, bearer(session.access_token)],
       ['PUT', 'user', { data: { a: 1 } }, bearer(session.access_token)],
     ];

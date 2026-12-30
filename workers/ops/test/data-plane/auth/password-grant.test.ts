@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { verifyAccessToken } from '../../../../shared/src/auth/session-token';
 import { resetDummyHash } from '../../../src/data-plane/auth/passwords';
 import { resetRateLimitLog } from '../../../src/data-plane/auth/rate-limit';
-import { beforeNextBatch, bearer, FakeLimiter, fragmentOf, harness, ISSUER, jwtPayload, seedUser, sessionRow, signIn, T0, TEST_SECRET } from './harness';
+import { beforeNextBatch, bearer, FakeLimiter, fragmentOf, harness, ISSUER, jwtPayload, pressLink, seedUser, sessionRow, signIn, T0, TEST_SECRET } from './harness';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -125,7 +125,7 @@ describe('password grant: the session requires the hash the password was checked
     expect((await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: 'second-pass' } })).status).toBe(200);
   });
 
-  it('opening the sign-up link after the check and before the batch leaves only the link session', async () => {
+  it('pressing the button of the sign-up link after the check and before the batch leaves only the link session', async () => {
     const h = harness();
     h.driver.exec("INSERT INTO customers (id, email, company_name, status) VALUES (?, 'holder@example.test', 'Earlier Ltd', 'lead')", crypto.randomUUID());
     expect((await h.call('POST', 'signup', { body: { email: 'holder@example.test', password: 'registrant-pass' } })).status).toBe(200);
@@ -133,7 +133,7 @@ describe('password grant: the session requires the hash the password was checked
     const link = /https:\/\/\S+\/auth\/v1\/verify\?token=[A-Za-z0-9_-]+&type=link/.exec(h.mailer.sent.at(-1)!.text)![0];
     let linkSession = '';
     beforeNextBatch(h, async () => {
-      const opened = await h.call('GET', `verify${new URL(link).search}`);
+      const opened = await pressLink(h, link);
       expect(opened.status).toBe(303);
       linkSession = jwtPayload(fragmentOf(opened.headers.get('location')!).get('access_token')!).session_id as string;
     });

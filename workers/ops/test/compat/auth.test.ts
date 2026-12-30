@@ -1,6 +1,6 @@
 // Conformance with the real client, Auth group (PHASE7_SPEC.md §5.4, §4.9): auth-js of supabase-js 2.101.1 against
 // /auth/v1 of the ops data-plane app in-process: sign-up with hook S1 (a new customer row; the e-mail of an unlinked
-// row: nothing linked until the mailed link is opened, then the row is linked and the opener sets the password on
+// row: nothing linked until the button behind the mailed link is pressed, then the row is linked and the opener sets the password on
 // /reset-password; the e-mail of another account's row: nothing), password sign-in with older and current bcrypt
 // costs and the same answer for a wrong password and an unknown e-mail, refresh (near expiry, reuse within and after
 // the grace), getUser, updateUser (password, same password, data) and what a password change ends, setSession,
@@ -11,6 +11,7 @@ import { createClient, type AuthChangeEvent, type SupabaseClient } from '@supaba
 import bcrypt from 'bcryptjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PUBLIC_ANON_KEY } from '../../../shared/src/data/constants';
+import { customerText } from '../../../shared/src/mail/customer-messages.js';
 import { handleDataPlane as siteDataPlane } from '../../../site/src/data/route';
 import { resetRedirectCache } from '../../src/data-plane/auth/redirects';
 import type { SiteDataEnv } from '../../../site/src/data/env';
@@ -73,10 +74,28 @@ function lastLink(): URL {
   return new URL(m[0].replace(/&amp;/g, '&'));
 }
 
+/** Opens the link as a browser does (a page that changes nothing) and presses its button. */
+async function press(link: URL): Promise<Response> {
+  const page = await world.fetch(`${BASE}${link.pathname}${link.search}`, { redirect: 'manual' });
+  if (page.status !== 200) return page;
+  const html = await page.text();
+  const action = /<form method="post" action="([^"]+)">/.exec(html)![1];
+  const fields = [...html.matchAll(/<input type="hidden" name="(\w+)" value="([^"]*)">/g)].map((m) => [m[1], m[2]]);
+  const headers = { 'content-type': 'application/x-www-form-urlencoded', origin: 'null', 'sec-fetch-site': 'same-origin' };
+  return world.fetch(`${BASE}${action}`, { method: 'POST', headers, body: new URLSearchParams(fields).toString(), redirect: 'manual' });
+}
+
 async function verify(link: URL): Promise<URL> {
-  const res = await world.fetch(`${BASE}${link.pathname}${link.search}`, { redirect: 'manual' });
+  const res = await press(link);
   expect(res.status).toBe(303);
   return new URL(res.headers.get('location')!);
+}
+
+/** The link starts nothing any more: a page that says so, and no redirect. */
+async function expectUsed(link: URL): Promise<void> {
+  const res = await press(link);
+  expect([res.status, res.headers.get('location')]).toEqual([410, null]);
+  expect(await res.text()).toContain(customerText('en', 'verify_page', 'used'));
 }
 
 function fragment(location: URL): URLSearchParams {
@@ -107,7 +126,7 @@ describe('sign-up and hook S1', () => {
     expect([weak.error?.status, (weak.error as { code?: string })?.code, (weak.error as { reasons?: string[] })?.reasons]).toEqual([422, 'weak_password', ['length']]);
   });
 
-  it('the address of an unlinked row: nothing linked at sign-up; one link mail; opening it links the row and leads to /reset-password', async () => {
+  it('the address of an unlinked row: nothing linked at sign-up; one link mail; its button links the row and leads to /reset-password', async () => {
     const rowId = crypto.randomUUID();
     await seedRows(world, { customers: [{ id: rowId, email: 'earlier.buyer@example.test', company_name: 'Earlier', user_id: null }] });
     const { sb } = browser();
@@ -138,10 +157,7 @@ describe('sign-up and hook S1', () => {
     expect((await opened.auth.setSession({ access_token: f.get('access_token')!, refresh_token: f.get('refresh_token')! })).error).toBeNull();
     expect((await opened.auth.updateUser({ password: PASSWORD })).error).toBeNull();
     expect((await browser().sb.auth.signInWithPassword({ email: 'earlier.buyer@example.test', password: PASSWORD })).error).toBeNull();
-    // A second use of the link: the expired-link fragment on /reset-password.
-    const again = await verify(link);
-    expect(`${again.origin}${again.pathname}`).toBe(`${BASE}/reset-password`);
-    expect(fragment(again).get('error_code')).toBe('otp_expired');
+    await expectUsed(link);
   });
 
   it("the address of another account's row: no row is created and nothing is linked", async () => {
@@ -241,7 +257,7 @@ describe('sessions: refresh, getUser, updateUser, setSession, signOut', () => {
     const refresh = await browser().sb.auth.refreshSession({ refresh_token: twoSession.refresh_token });
     expect((refresh.error as { code?: string })?.code).toBe('refresh_token_not_found');
     expect(await restWith(twoSession.access_token)).toBe(401);
-    expect(fragment(await verify(olderLink)).get('error_code')).toBe('otp_expired');
+    await expectUsed(olderLink);
     // The calling session stays valid.
     expect(await restWith((await one.sb.auth.getSession()).data.session!.access_token)).toBe(200);
   });
@@ -319,8 +335,7 @@ describe('recovery', () => {
     } finally {
       vi.unstubAllGlobals();
     }
-    // A used link: the expired-link fragment.
-    expect(fragment(await verify(link)).get('error_code')).toBe('otp_expired');
+    await expectUsed(link);
   });
 
   it('redirect_to on files.micronshub.eu or an inactive tenant: the link and its redirect use the site origin; an active tenant keeps its own', async () => {

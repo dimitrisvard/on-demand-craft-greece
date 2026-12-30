@@ -5,7 +5,8 @@
 //   POST signup                                    signup.ts (hook S1)
 //   POST logout?scope=global|local|others          sessions.ts
 //   POST recover?redirect_to=                      recovery.ts
-//   GET  verify?token=&type=recovery|link          link.ts
+//   GET, HEAD verify?token=&type=recovery|link     link.ts (the page behind a mailed link; changes nothing)
+//   POST verify                                    link.ts (its button: uses the link up and signs in)
 //   GET, HEAD, POST access; POST access/request    access.ts (portal link; 404 while quote.no_account is off)
 //   GET  user, PUT user                            here
 //   *    admin/*                                   403 not_admin (F7-19: the partner functions use admin.ts in-process)
@@ -23,7 +24,7 @@ import type { MailerPort } from '../../ports/index';
 import type { DataPlaneEnv } from '../env';
 import { accessPageRoute, openAccessLink, requestAccessLink } from './access';
 import { authError, authJson, AuthHttpError, authUnavailable, MSG } from './errors';
-import { handleVerify } from './link';
+import { openVerifyLink, verifyPageRoute } from './link';
 import { hashPassword, passwordProblem, verifyPassword } from './passwords';
 import { handleRecover } from './recovery';
 import {
@@ -196,8 +197,8 @@ const ROUTES: Readonly<Record<string, Readonly<Record<string, Handler>>>> = {
   signup: { POST: async (request, url, c) => handleSignup(request, url, await readBody(request), c) },
   logout: { POST: (request, url, c) => logout(request, url, c) },
   recover: { POST: async (request, url, c) => handleRecover(request, url, await readBody(request), c) },
-  verify: { GET: (request, url, c) => handleVerify(request, url, c) },
   // HEAD: link checkers of mail systems ask with it, and a 404 would mark the link as broken.
+  verify: { GET: verifyPageRoute, HEAD: verifyPageRoute, POST: async (request, url, c) => openVerifyLink(request, url, await readBodyText(request), c) },
   access: { GET: accessPageRoute, HEAD: accessPageRoute, POST: async (request, url, c) => openAccessLink(request, url, await readBodyText(request), c) },
   'access/request': { POST: accessRequest },
   user: { GET: (request, _url, c) => getUser(request, c), PUT: (request, _url, c) => updateUser(request, c) },

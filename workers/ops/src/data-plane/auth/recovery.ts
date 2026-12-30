@@ -6,7 +6,8 @@
 //   - For a known user the token and the mail are written in ctx.waitUntil, after the answer: a recovery token
 //     (32 random bytes, SHA-256 stored, 1 h) is issued only when the user received none in the last 60 s; the mail
 //     goes through the ops mailer from AUTH_MAIL_FROM with the link
-//     `<origin of the checked redirect>/auth/v1/verify?token=<t>&type=recovery` (the token issuer stays fixed).
+//     `<origin of the checked redirect>/auth/v1/verify?token=<t>&type=recovery&lang=<language>` (the token issuer stays
+//     fixed), whose page has the button that uses it up (link.ts).
 //   - Limits: ip:<ip> and mail:<e-mail> (429 over_email_send_rate_limit).
 
 import { RECOVERY_RESEND_GAP_SEC, RECOVERY_TOKEN_TTL_SEC } from '../../../../shared/src/data/constants';
@@ -38,10 +39,8 @@ async function issueRecovery(user: AuthUserRow, redirect: string, nowDate: Date,
       params: [tokenId, user.id, sha256, redirect, createdAt, expiresAt, user.id, recentSince],
     }]);
     if ((inserted[0]?.rows.length ?? 0) === 0) return;
-    await sendAuthMail(c.mailer, 'recovery', recoveryMail({
-      from, to: user.email, link: verifyLink(redirect, token, 'recovery'), tokenId,
-      language: redirectLanguage(redirect) ?? metadataLanguage(user.raw_user_meta_data),
-    }));
+    const language = redirectLanguage(redirect) ?? metadataLanguage(user.raw_user_meta_data);
+    await sendAuthMail(c.mailer, 'recovery', recoveryMail({ from, to: user.email, link: verifyLink(redirect, token, 'recovery', language), tokenId, language }));
   } catch (error) {
     console.error(formatLogLine(LOG_PREFIX, 'auth recovery failed', { error: error instanceof Error ? error.name : 'unknown' }));
   }

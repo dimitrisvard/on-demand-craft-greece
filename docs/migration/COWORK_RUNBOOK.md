@@ -280,7 +280,7 @@ The ops config test (`workers/ops/test/config.test.ts`) pins several of these pl
 | Reddit source (OW5-21) | Stays as it is (tiers 1-5 scanned from the dashboard, 1-3 on schedule) |
 | Email Routing for `rfq.micronshub.eu` | Optional (D6-08); recommended after the week, because it changes where RFQ mail lands and is not needed to retire Supabase |
 | Remote MCP, `files.micronshub.eu` | Optional on Day 6 |
-| Link e-mail at sign-up (DV7-31, DV7-32) | Opening the mailed link gives the account to the mailbox holder (sessions revoked, password set on `/reset-password`); no confirm page for mail scanners (a prefetch fails safe: the holder resets the password) |
+| Link e-mail at sign-up (DV7-31, DV7-32) | The button on the page behind the mailed link gives the account to the mailbox holder (sessions revoked, password set on `/reset-password`). Opening the link alone changes nothing, so mail scanners cannot use it up (since 30 December 2026, also for the link for a new password) |
 | Supabase end state | Paused from C7; on Day 7, after the final private backup is checked, it stays paused (disabled) and is deleted on day C7 + 30, when D1 Time Travel covers the whole time since the cutover. If the plan offers no pause: on Day 7 downgrade the organisation to the Free plan and pause; if that is not possible, delete the project (owner's written yes) |
 | Vercel end state | Paused on Day 5 (D5-05), deleted on Day 7 (D7-04) after the forward to it is retired (D6-09) |
 | LLM budget | €50/month in AI Gateway, alerts at 50 % and 80 % |
