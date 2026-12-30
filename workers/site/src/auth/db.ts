@@ -8,6 +8,7 @@
 // Every lookup answers 'unavailable' when the database could not be asked (network, timeout, 5xx).
 
 import { filterValue, restRequest, rowsOf, type RestInit, type RestResult } from '../../../shared/src/auth/postgrest';
+import { partnerPartFiles, type StoredPartFile } from '../../../shared/src/business/partner-files';
 import { fpathMatches, type FpathRfq } from '../../../shared/src/storage/compat/buckets';
 import type { Env } from '../env';
 
@@ -113,28 +114,28 @@ function fpathRfqsOf(result: RestResult): FpathRfq[] | null {
 }
 
 /**
- * Whether the caller may read the object at `key` as a file of an RFQ: an rfq_files row with this file_path is
- * visible to the caller under row-level security, AND `key` belongs to that row's RFQ under the storage read rule
+ * The RFQs as whose file the caller may read the object at `key`, none when it may not: an rfq_files row with this
+ * file_path is visible to the caller under row-level security, AND `key` belongs to that row's RFQ under the storage read rule
  * (`fpathMatches`: the key starts with the RFQ's id or number and stays under it; the id counts only while no other
  * RFQ carries it as its number, the number only while no other RFQ carries it or has it as its id). The RFQs are
  * read with the service key (id and number only), as stored at the time of the read. A prefix can only be the
  * key's first segment, so the RFQs compared with are those whose number is that segment (in any letter case when it
- * has the form of an id) and the one whose id it is. A refused lookup answers false.
+ * has the form of an id) and the one whose id it is. A refused lookup answers none.
  */
-export async function rfqFileVisible(env: Env, userJwt: string, key: string): Promise<boolean | Unavailable> {
+async function rfqsOfFile(env: Env, userJwt: string, key: string): Promise<string[] | Unavailable> {
   const files = await userRest(env, userJwt, `rfq_files?select=rfq_id,file_path&file_path=eq.${filterValue(key)}&limit=${RFQ_FILE_ROWS_READ}`);
   if (files.kind === 'unavailable') return 'unavailable';
   const rfqIds = [...new Set(rowsOf(files)
     .filter((row) => field(row, 'file_path') === key)
     .map((row) => field(row, 'rfq_id'))
     .filter((id): id is string => typeof id === 'string' && UUID_RE.test(id)))];
-  if (rfqIds.length === 0) return false;
+  if (rfqIds.length === 0) return [];
 
   const ownResult = await serviceRest(env, `rfqs?select=id,rfq_number&id=in.(${rfqIds.join(',')})`);
   if (ownResult.kind === 'unavailable') return 'unavailable';
   const own = (fpathRfqsOf(ownResult) ?? []).filter((q) => rfqIds.includes(q.id));
   const segment = key.split('/')[0];
-  if (!own.some((q) => q.id === segment || q.rfq_number === segment)) return false;
+  if (!own.some((q) => q.id === segment || q.rfq_number === segment)) return [];
 
   // A segment in the form of an id (hex digits and '-', so a literal ilike pattern) is compared in any letter case.
   const lookups = UUID_RE.test(segment)
@@ -148,10 +149,39 @@ export async function rfqFileVisible(env: Env, userJwt: string, key: string): Pr
   const holders: FpathRfq[] = [];
   for (const answer of answers) {
     const rows = fpathRfqsOf(answer);
-    if (rows === null) return false;
+    if (rows === null) return [];
     holders.push(...rows);
   }
-  return own.some((q) => fpathMatches(key, q, holders));
+  return own.filter((q) => fpathMatches(key, q, holders)).map((q) => q.id);
+}
+
+/** Whether the caller may read the object at `key` as a file of an RFQ (rfqsOfFile). */
+export async function rfqFileVisible(env: Env, userJwt: string, key: string): Promise<boolean | Unavailable> {
+  const rfqIds = await rfqsOfFile(env, userJwt, key);
+  return rfqIds === 'unavailable' ? rfqIds : rfqIds.length > 0;
+}
+
+/**
+ * The same for a production partner. Of an order it sees it may read only the files its order page gives
+ * (partnerPartFiles): those of the parts, and no flat pattern our own nesting once stored. The rows are read with the
+ * service key, because the rule needs every file of the RFQ. An RFQ the account sent itself as a customer is not limited.
+ */
+export async function partnerFileVisible(env: Env, userJwt: string, key: string): Promise<boolean | Unavailable> {
+  const rfqIds = await rfqsOfFile(env, userJwt, key);
+  if (rfqIds === 'unavailable') return rfqIds;
+  if (rfqIds.length === 0) return false;
+  const ids = rfqIds.join(',');
+  const [mine, rfqs, files] = await Promise.all([
+    myRfqIds(env, userJwt),
+    serviceRest(env, `rfqs?select=id,parts_details&id=in.(${ids})`),
+    serviceRest(env, `rfq_files?select=id,rfq_id,part_id,file_name,file_path,file_type,source&rfq_id=in.(${ids})`),
+  ]);
+  if (mine === 'unavailable' || rfqs.kind === 'unavailable' || files.kind === 'unavailable') return 'unavailable';
+  if (rfqIds.some((id) => mine.has(id.toLowerCase()))) return true;
+  return rowsOf(rfqs).some((rfq) => {
+    const stored = rowsOf(files).filter((f) => field(f, 'rfq_id') === field(rfq, 'id')) as StoredPartFile[];
+    return partnerPartFiles(stored, field(rfq, 'parts_details')).some((f) => f.file.file_path === key);
+  });
 }
 
 /** Whether an active production partner has exactly this e-mail address. */

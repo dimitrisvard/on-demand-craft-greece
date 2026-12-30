@@ -154,14 +154,16 @@ describe('a request with a STEP part and a DXF part of 1 piece', () => {
     ['order', createElement(OrderDetailsPage), `/o/${ORDER}`, '/o/:id'],
     ['partner', createElement(PartnerOrderDetailPage), `/p/${ORDER}`, '/p/:id'],
   ];
-  it.each(PAGES)('%s page: the drawing is downloaded, the model is shown in 3D', async (_name, page, at, path) => {
+  // A partner never gets the customer's file name (partner-files.test.tsx).
+  const savedAs = (page: string, name: string) => (page === 'partner' ? 'part-2-file-1.dxf' : name);
+  it.each(PAGES)('%s page: the drawing is downloaded, the model is shown in 3D', async (name, page, at, path) => {
     const view = await show(page, at, path);
     const plate = cardOf(view, 'Plate');
     expect(plate.textContent).toContain('Qty: 1');
     expect(plate.textContent).toContain('Not sure, recommend one');
     expect(buttons(plate, 'View the 3D model')).toHaveLength(0);
     await click(buttons(plate, 'Download the drawing')[0]);
-    expect(store.download).toHaveBeenCalledWith(`${RFQ}/plate.dxf`, 'plate.dxf');
+    expect(store.download).toHaveBeenCalledWith(`${RFQ}/plate.dxf`, savedAs(name, 'plate.dxf'));
 
     const bracket = cardOf(view, 'Bracket');
     expect(bracket.textContent).toContain('Aluminium 6082');
@@ -183,7 +185,7 @@ describe('a request with a STEP part and a DXF part of 1 piece', () => {
     expect(buttons(bracket, 'Download the drawing')).toHaveLength(0);
     expect(buttons(plate, 'Download the drawing')).toHaveLength(1);
     await click(buttons(plate, 'Download the drawing')[0]);
-    expect(store.download.mock.calls).toEqual([[`${RFQ}/sent.dxf`, 'bracket.dxf']]);
+    expect(store.download.mock.calls).toEqual([[`${RFQ}/sent.dxf`, savedAs(name, 'bracket.dxf')]]);
     // The request page counts every stored file: its list at the end shows the old pattern too, where staff can delete it.
     expect([bracket.textContent!.match(/Files: \d/g), plate.textContent!.match(/Files: \d/g)]).toEqual([[name === 'request' ? 'Files: 2' : 'Files: 1'], ['Files: 1']]);
   });

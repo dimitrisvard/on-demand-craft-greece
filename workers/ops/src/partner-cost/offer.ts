@@ -18,6 +18,7 @@ import {
 } from '../../../shared/src/business/partner-cost';
 import { cadOutputsOf, partnerKeysOf } from '../db/repos/orders';
 import type { Ports } from '../ports/index';
+import { extensionOf, neutralFileName } from '../../../shared/src/business/partner-files';
 import { withoutOwnFlatPatterns } from '../../../shared/src/business/request-facts';
 import { qualityDocsOf, type QualityDoc } from '../../../shared/src/business/quality-docs';
 import { buildLines, isAddedPart, type FileRow, type PartRow } from '../pricing/lines';
@@ -54,11 +55,6 @@ export async function readOfferRfq(ports: Ports, id: string): Promise<OfferRfq |
     parts: Array.isArray(r.parts_details) ? r.parts_details : [],
     quality_docs: qualityDocsOf(r.quality_docs),
   };
-}
-
-function extensionOf(name: string): string {
-  const m = /\.([a-z0-9]{1,8})$/i.exec(name);
-  return m ? m[1].toLowerCase() : '';
 }
 
 const IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif']);
@@ -130,5 +126,5 @@ export async function readOffer(ports: Ports, rfq: OfferRfq): Promise<{ lines: S
 
 /** Files as the partner gets them: neutral names, numbered per line. */
 export function partnerFiles(files: readonly StoredOffer[], prefix: string): PartnerFile[] {
-  return files.map((f, i) => ({ key: f.key, name: `${prefix}-file-${i + 1}${f.ext ? `.${f.ext}` : ''}`, kind: f.kind }));
+  return files.map((f, i) => ({ key: f.key, name: neutralFileName(prefix, i + 1, f.ext), kind: f.kind }));
 }

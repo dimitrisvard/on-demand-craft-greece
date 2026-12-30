@@ -14,8 +14,8 @@ import { opsEnv } from '../../helpers/ops';
 
 export { CONTEXTS, IDS, type ClassName };
 
-export interface RfqRow { id: string; rfq_number: string | null; customer_id: string | null }
-export interface RfqFileRow { rfq_id: string; file_path: string }
+export interface RfqRow { id: string; rfq_number: string | null; customer_id: string | null; parts_details?: unknown }
+export interface RfqFileRow { rfq_id: string; file_path: string; part_id?: string | null; file_name?: string }
 
 export interface FakeTenant { id: string; slug: string; /** Default true. */ is_active?: boolean }
 

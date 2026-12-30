@@ -49,16 +49,16 @@ INSERT INTO user_tenant_roles (user_id, tenant_id, role) VALUES ('${U.tenantAdmi
 INSERT INTO customers (id, user_id, email) VALUES ('${CUSTOMER_ROW}', '${U.customer}', '${EMAIL('customer')}'),
   ('${OTHER_ROW}', '${U.other}', '${EMAIL('other')}');
 INSERT INTO production_partners (id, company_name, contact_name, email) VALUES ('${PARTNER_ROW}', 'Partner Ltd', 'P', '${EMAIL('partner')}');
-INSERT INTO rfqs (id, company_name, customer_id, rfq_number) VALUES
-  ('${RFQ_OWN}', 'Own Ltd', '${CUSTOMER_ROW}', 'RFQ-01122026-1'),
-  ('${RFQ_OTHER}', 'Other Ltd', '${OTHER_ROW}', 'RFQ-01122026-2');
+INSERT INTO rfqs (id, company_name, customer_id, rfq_number, parts_details) VALUES
+  ('${RFQ_OWN}', 'Own Ltd', '${CUSTOMER_ROW}', 'RFQ-01122026-1', '[{"id":"part-1"}]'),
+  ('${RFQ_OTHER}', 'Other Ltd', '${OTHER_ROW}', 'RFQ-01122026-2', '[{"id":"part-1"}]');
 INSERT INTO orders (id, title, rfq_id, customer_id, partner_id, status) VALUES
   ('${ORDER}', 'Order', '${RFQ_OWN}', '${CUSTOMER_ROW}', '${PARTNER_ROW}', 'in_production');
-INSERT INTO rfq_files (rfq_id, file_name, file_path, file_type, file_size) VALUES
-  ('${RFQ_OWN}', 'drawing.pdf', 'RFQ-01122026-1/part-1/drawing.pdf', 'application/pdf', 8),
-  ('${RFQ_OWN}', 'model.step', '${RFQ_OWN}/part-2/model.step', 'application/step', 13),
-  ('${RFQ_OTHER}', 'other.pdf', 'RFQ-01122026-2/part-1/other.pdf', 'application/pdf', 10),
-  ('${RFQ_OWN}', 'borrowed.pdf', 'RFQ-01122026-2/part-1/other.pdf', 'application/pdf', 10);
+INSERT INTO rfq_files (rfq_id, part_id, file_name, file_path, file_type, file_size) VALUES
+  ('${RFQ_OWN}', 'part-1', 'drawing.pdf', 'RFQ-01122026-1/part-1/drawing.pdf', 'application/pdf', 8),
+  ('${RFQ_OWN}', NULL, 'model.step', '${RFQ_OWN}/part-2/model.step', 'application/step', 13),
+  ('${RFQ_OTHER}', 'part-1', 'other.pdf', 'RFQ-01122026-2/part-1/other.pdf', 'application/pdf', 10),
+  ('${RFQ_OWN}', 'part-1', 'borrowed.pdf', 'RFQ-01122026-2/part-1/other.pdf', 'application/pdf', 10);
 `;
 
 function user(uid: string, name: string): DataPrincipal {
@@ -101,10 +101,12 @@ describe('storage on the engine and the row policies', () => {
     expect((await as(user(U.other, 'other'), 'GET', 'object/rfq-files/RFQ-01122026-1/part-1/drawing.pdf')).status).toBe(400);
   });
 
-  it('a partner reads the files of RFQs of its orders only', async () => {
+  it('a partner reads the files of the parts of its orders only', async () => {
     const partner = user(U.partner, 'partner');
     expect((await as(partner, 'GET', 'object/rfq-files/RFQ-01122026-1/part-1/drawing.pdf')).status).toBe(200);
     expect((await as(partner, 'GET', 'object/rfq-files/RFQ-01122026-2/part-1/other.pdf')).status).toBe(400);
+    // A file of the order that belongs to none of its parts.
+    expect((await as(partner, 'GET', `object/rfq-files/${RFQ_OWN}/part-2/model.step`)).status).toBe(400);
   });
 
   it('staff read everything; the anonymous principal nothing', async () => {

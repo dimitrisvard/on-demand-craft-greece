@@ -18,8 +18,10 @@
 // user may select and that starts with the id or the number of that row's RFQ (`fpathMatches`, the FPATH rule of
 // §4.6.1, checked again here with the same clauses: a number prefix counts only while that number belongs to the RFQ
 // alone, and an id prefix only while no other RFQ carries that id as its number, so both are checked against the RFQs
-// as stored at the time of the read). `engineStorageDeps` is the one implementation of these lookups on the engine.
+// as stored at the time of the read). A production partner reads of another customer's RFQ only the files its order page
+// gives (business/partner-files.ts). `engineStorageDeps` is the one implementation of these lookups on the engine.
 
+import { partnerPartFiles, type StoredPartFile } from '../../business/partner-files';
 import type { DataEngine } from '../../data/engine';
 import type { AuthContext, Condition, Logic, ReadQuery, SelectItem } from '../../data/types';
 
@@ -271,7 +273,8 @@ export async function tenantBucketsVisibleTo(engine: DataEngine, ctx: AuthContex
  * against its own RFQ (all rows share `path`, so that is: one of their RFQs matches `fpathMatches`). The RFQs the
  * prefix is compared with are read under `service` too (id and number only): for a path under one of those RFQs' ids,
  * the RFQs whose number is that id in any letter case; for a path under one of their numbers, the RFQs that carry that
- * number or have it as their id. So an id or a number counts only while it belongs to that RFQ alone.
+ * number or have it as their id. So an id or a number counts only while it belongs to that RFQ alone. For a production
+ * partner the path must also be a file partnerPartFiles gives, unless the partner sent the RFQ itself as a customer.
  */
 export async function rfqFileVisibleVia(engine: DataEngine, ctx: AuthContext, service: AuthContext, path: string): Promise<boolean> {
   const where: Condition[] = [{ kind: 'cond', column: 'file_path', op: 'eq', negate: false, value: path }];
@@ -299,7 +302,20 @@ export async function rfqFileVisibleVia(engine: DataEngine, ctx: AuthContext, se
   if (terms.length === 0) return false;
   const holding: Array<Condition | Logic> = terms.length === 1 ? terms : [{ kind: 'or', items: terms }];
   const holders = rfqsOf((await engine.select('rfqs', readQuery(columnItems('id', 'rfq_number'), holding), service)).rows);
-  return own.some((q) => fpathMatches(path, q, holders));
+  const matching = own.filter((q) => fpathMatches(path, q, holders)).map((q) => q.id);
+  return ctx.partner && matching.length > 0 ? partnerMayRead(engine, ctx, service, path, matching) : matching.length > 0;
+}
+
+/** Whether `path` is a file a partner gets of one of these RFQs, or the partner sent one of them itself as a customer. */
+async function partnerMayRead(engine: DataEngine, ctx: AuthContext, service: AuthContext, path: string, rfqIds: readonly string[]): Promise<boolean> {
+  const of = (column: string): Condition[] => [{ kind: 'cond', column, op: 'in', negate: false, value: [...rfqIds] }];
+  const rfqs = (await engine.select('rfqs', readQuery(columnItems('id', 'customer_id', 'parts_details'), of('id')), service)).rows;
+  if (rfqs.some((q) => ctx.customerIds.includes(textOf(q, 'customer_id') ?? ''))) return true;
+  const files = (await engine.select('rfq_files', readQuery(columnItems('id', 'rfq_id', 'part_id', 'file_name', 'file_path', 'file_type', 'source'), of('rfq_id')), service)).rows;
+  return rfqs.some((q) => {
+    const stored = files.filter((f) => textOf(f, 'rfq_id') === textOf(q, 'id')) as unknown as StoredPartFile[];
+    return partnerPartFiles(stored, (q as Record<string, unknown>).parts_details).some((f) => f.file.file_path === path);
+  });
 }
 
 /** The engine-backed lookups of one storage request, plus the caller's tenant map they share. */

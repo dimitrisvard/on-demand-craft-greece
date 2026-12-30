@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { signObjectToken } from '../../../../shared/src/storage/compat/signed-url';
 import { CONTEXTS, DENIED, harness, IDS, json, NOT_FOUND, SIGNING_SECRET, type ClassName } from './helpers';
 
-const RFQ_OWN = { id: '0f0e0d0c-0b0a-4909-8807-060504030201', rfq_number: 'RFQ-01122026-1', customer_id: IDS.customer };
+const RFQ_OWN = { id: '0f0e0d0c-0b0a-4909-8807-060504030201', rfq_number: 'RFQ-01122026-1', customer_id: IDS.customer, parts_details: [{ id: 'part-1' }] };
 const RFQ_FOREIGN = { id: '1a1b1c1d-1e1f-4a2b-8c2d-2e2f30313233', rfq_number: 'RFQ-01122026-2', customer_id: 'ffffffff-ffff-4fff-8fff-ffffffffffff' };
 const OWN_PATH = 'RFQ-01122026-1/part-1/drawing.pdf';
 const OWN_ID_PATH = `${RFQ_OWN.id}/part-2/model.step`;
@@ -17,7 +17,7 @@ function rfqHarness() {
     data: {
       rfqs: [RFQ_OWN, RFQ_FOREIGN],
       rfqFiles: [
-        { rfq_id: RFQ_OWN.id, file_path: OWN_PATH },
+        { rfq_id: RFQ_OWN.id, file_path: OWN_PATH, part_id: 'part-1', file_name: 'drawing.pdf' },
         { rfq_id: RFQ_OWN.id, file_path: OWN_ID_PATH },
         { rfq_id: RFQ_FOREIGN.id, file_path: FOREIGN_PATH },
         // A row of the customer's own RFQ that points at another RFQ's object.
@@ -77,10 +77,12 @@ describe('downloads from rfq-files', () => {
     expect(sign.status).toBe(400);
   });
 
-  it('a partner downloads files of RFQs visible to it and nothing else', async () => {
+  it('a partner downloads files of the parts of RFQs visible to it and nothing else', async () => {
     const h = rfqHarness();
     expect((await h.run('GET', `object/rfq-files/${OWN_PATH}`, { as: 'partner' })).status).toBe(200);
     expect((await h.run('GET', `object/rfq-files/${FOREIGN_PATH}`, { as: 'partner' })).status).toBe(400);
+    // The file of its RFQ that belongs to no part.
+    expect((await h.run('GET', `object/rfq-files/${OWN_ID_PATH}`, { as: 'partner' })).status).toBe(400);
   });
 
   it('staff download everything without a row lookup; anon nothing', async () => {

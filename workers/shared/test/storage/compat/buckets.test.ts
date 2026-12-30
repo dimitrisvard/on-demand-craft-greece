@@ -524,4 +524,33 @@ describe('rfqFileVisibleVia on the engine, the generated schema and the row poli
     await setNumber(A, NUMBER);
     expect(await visible(Y, B_PATH)).toBe(true);
   });
+
+  it('a production partner reads the files of the parts of its order, no old flat pattern of ours and no file without a part', async () => {
+    const P = '73737373-7373-4373-8373-737373737373';
+    const PARTNER_ROW = '83838383-8383-4383-8383-838383838383';
+    const OWN = '93939393-9393-4393-8393-939393939393';
+    const parts = JSON.stringify([{ id: 'p1', original_values: { files: ['plate.step'] } }]);
+    sql.exec(`
+      INSERT INTO auth_users (id, email, encrypted_password) VALUES ('${P}', '${P.slice(0, 4)}@example.test', 'x');
+      INSERT INTO user_roles (user_id, role) VALUES ('${P}', 'partner_seller');
+      INSERT INTO production_partners (id, company_name, contact_name, email) VALUES ('${PARTNER_ROW}', 'Works', 'W', '${P.slice(0, 4)}@example.test');
+      UPDATE rfqs SET parts_details = '${parts}' WHERE id IN ('${A}', '${B}');
+      INSERT INTO orders (id, title, rfq_id, customer_id, partner_id, status) VALUES ('${P}', 'Order', '${A}', '${X_ROW}', '${PARTNER_ROW}', 'in_production');
+      INSERT INTO rfq_files (rfq_id, part_id, file_name, file_path, file_type, file_size) VALUES
+        ('${A}', 'p1', 'plate.step', '${A}/p1/plate.step', '', 8), ('${A}', 'p1', 'plate.dxf', '${A}/p1/plate.dxf', 'application/dxf', 8), ('${B}', 'p1', 'plate.step', '${B}/p1/plate.step', '', 8);
+    `);
+    const reads = async (...paths: string[]) => { const out: boolean[] = []; for (const p of paths) out.push(await visible(P, p)); return out; };
+    // ID_PATH and NUMBER_PATH are files of the request without a part.
+    expect(await reads(`${A}/p1/plate.step`, `${A}/p1/plate.dxf`, ID_PATH, NUMBER_PATH)).toEqual([true, false, false, false]);
+    expect(await reads(`${B}/p1/plate.step`), 'an order of another works').toEqual([false]);
+    // The customer of the request is not limited by the rule of the partner.
+    expect(await visible(X, ID_PATH)).toBe(true);
+    // A partner who sends a request itself sees all of its files.
+    sql.exec(`
+      INSERT INTO customers (id, user_id, email) VALUES ('${OWN}', '${P}', 'own@example.test');
+      INSERT INTO rfqs (id, company_name, customer_id, rfq_number) VALUES ('${OWN}', 'Works', '${OWN}', 'RFQ-07122026-8');
+      INSERT INTO rfq_files (rfq_id, file_name, file_path, file_type, file_size) VALUES ('${OWN}', 'general.pdf', '${OWN}/general.pdf', '', 8);
+    `);
+    expect(await reads(`${OWN}/general.pdf`, ID_PATH)).toEqual([true, false]);
+  });
 });
