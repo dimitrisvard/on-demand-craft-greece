@@ -62,6 +62,13 @@ const PORD = (c: string): SqlPred => (r, ctx, b) =>
 const PRFQ = (c: string): SqlPred => (r, ctx, b) =>
   `${r}.${c} IN (SELECT pol_pr.rfq_id FROM orders pol_pr WHERE ${partnerVisible('pol_pr', ctx, b)} AND pol_pr.rfq_id IS NOT NULL)`;
 
+/**
+ * PARTNER_FILE: a file of a part. One without a part (a purchase order, a general document) stays with us and the customer,
+ * its name too. A STEP file without a part is listed, because it tells which DXF our own nesting stored (partner-files.ts);
+ * its content is refused.
+ */
+const PARTNER_FILE: SqlPred = (r) => `${r}.part_id IS NOT NULL OR ${r}.file_name LIKE '%.step' OR ${r}.file_name LIKE '%.stp'`;
+
 /** PART(c): the column holds one of the partner's own partner ids. */
 const PART = (c: string): SqlPred => (r, ctx, b) => `${r}.${c} IN (SELECT value FROM json_each(${b.json(ctx.partnerIds)}))`;
 
@@ -467,7 +474,7 @@ export const RULES: Readonly<Record<string, TableRules>> = Object.freeze({
     delete: { customer: CUSTOMER_DRAFT_DELETE, staff: true, tenant_admin: TADM('tenant_id') },
   }),
   rfq_files: browser({
-    select: { customer: MYRFQ('rfq_id'), partner: PRFQ('rfq_id'), staff: true },
+    select: { customer: MYRFQ('rfq_id'), partner: and(PRFQ('rfq_id'), PARTNER_FILE), staff: true },
     insert: { anon: ANONFILE, customer: CUSTOMER_FILE_INSERT, staff: true },
     update: { staff: { using: true } },
     delete: { customer: MYRFQ('rfq_id'), staff: true },

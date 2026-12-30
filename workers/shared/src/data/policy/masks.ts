@@ -7,6 +7,7 @@
 //     and saves them all back leaves stored values unchanged); a new row given the marker stores null.
 // M2  marketing_sender_accounts.provider_config: credential fields read as the marker. A write whose value contains
 //     the marker is refused (42501), so a value read through the mask never replaces a stored credential.
+// M3  the customer's data in the rows a production partner reads: partner-columns.ts.
 //
 // The engine reads MASKS (sql/build-read.ts) and containsMarker (write/guard.ts) and builds the read, keep and refuse
 // SQL with its own helpers; masksFor, maskOf, readColumnSql, refusesWrite, insertValue and keepOnWriteSql below are
@@ -14,6 +15,7 @@
 // matrix.test.ts, review.test.ts), not by the unit tests of these helpers.
 
 import type { AuthContext } from '../types';
+import { partnerColumnSql } from './partner-columns';
 
 export interface MaskSpec {
   /** Replaces the column wherever it is read (select, embed, filter, order, RETURNING). */
@@ -68,8 +70,10 @@ export function maskOf(table: string, column: string, ctx: AuthContext): MaskSpe
   return Object.hasOwn(masks, column) ? masks[column] : null;
 }
 
-/** SQL that reads a column for a principal: the mask expression, or `<r>.<column>`. */
+/** SQL that reads a column for a principal: what a partner reads instead, the mask expression, or `<r>.<column>`. */
 export function readColumnSql(table: string, column: string, ctx: AuthContext, r: string): string {
+  const hidden = partnerColumnSql(table, column, ctx, r);
+  if (hidden !== null) return `(${hidden})`;
   const mask = maskOf(table, column, ctx);
   return mask === null ? `${r}.${column}` : `(${mask.expr(r)})`;
 }

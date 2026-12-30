@@ -9,6 +9,7 @@ import type { PolicyClass } from '../policy/classes';
 import { compileRule } from '../policy/compile';
 import { MASKS } from '../policy/masks';
 import type { MaskSpec } from '../policy/masks';
+import { partnerColumnSql } from '../policy/partner-columns';
 import { RULES } from '../policy/rules';
 import type { AuthContext, ColumnMeta, Condition, Logic, OrderTerm, SchemaMeta, SelectItem, SqlStatement, SqlValue, TableMeta } from '../types';
 import { embedFrag } from './embed';
@@ -70,8 +71,13 @@ export function maskOf(bc: BuildContext, table: string, column: string): MaskSpe
   return t && Object.prototype.hasOwnProperty.call(t, column) ? t[column] : undefined;
 }
 
-/** The SQL that reads a column for this principal: its mask expression when masked (§4.6.3), else `alias."col"`. */
+/**
+ * The SQL that reads a column for this principal: what a partner reads instead of a customer's data, its mask expression
+ * when masked (§4.6.3), else `alias."col"`.
+ */
 export function columnRef(bc: BuildContext, table: string, col: ColumnMeta, alias: string): string {
+  const hidden = partnerColumnSql(table, col.name, bc.ctx, alias);
+  if (hidden !== null) return `(${hidden})`;
   const mask = maskOf(bc, table, col.name);
   return mask ? `(${mask.expr(alias)})` : `${alias}.${quoteIdent(col.name)}`;
 }

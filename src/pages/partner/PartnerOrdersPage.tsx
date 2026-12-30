@@ -20,9 +20,6 @@ type OrderRow = {
   currency: string | null;
   created_at: string | null;
   delivery_date: string | null;
-  start_date: string | null;
-  rfq_id: string | null;
-  partner_id: string | null;
 };
 
 type SortOption = 'latest' | 'price_high' | 'price_low' | 'deadline';
@@ -74,7 +71,7 @@ export default function PartnerOrdersPage() {
       }
       const { data, error } = await supabase
         .from('orders')
-        .select('*')
+        .select('id, title, status, total_amount, currency, created_at, delivery_date')
         .in('partner_id', partnerIds)
         .order('created_at', { ascending: false });
 

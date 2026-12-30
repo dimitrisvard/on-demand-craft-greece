@@ -533,7 +533,8 @@ export default function OrderDetailsPage() {
   };
   
   const downloadPdf = async () => {
-    if (!order || !customer) return;
+    // A partner's copy names no customer, and the server gives a partner none.
+    if (!order || (!customer && user?.role !== 'partner_seller')) return;
 
     // Check if files are still being loaded
     if (isProcessingFiles) {
@@ -744,7 +745,8 @@ export default function OrderDetailsPage() {
           await notifyPartnerOfOrderAssignment(
             id,
             newPartnerId,
-            order.title,
+            // The title may name the customer; the partner gets the number it also sees on its page.
+            order.po_number || order.from_rfq_number || rfq?.rfq_number || generateOrderId(),
             order.start_date || new Date().toISOString(),
             order.delivery_date || addWorkingDays(new Date(), STANDARD_WORKING_DAYS),
             order.total_amount,

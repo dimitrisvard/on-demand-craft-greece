@@ -768,6 +768,8 @@ Masks (`policy/masks.ts`; every non-service principal; expressions in Appendix P
 
 A masked column is replaced by its mask expression wherever the column appears (select list, embedded select, filter, order, `RETURNING` with the table name as the row alias), so a filter cannot test the hidden value and a write's representation cannot reveal it.
 
+M3 (added 30 December 2026, `policy/partner-columns.ts`): a principal of class `partner` reads the rows of `rfqs`, `orders`, `order_items` and `rfq_files` without the customer's data. `PARTNER_READS` names the columns it may read; every other column of these tables, a new one included, reads as `NULL` in all the places above, `rfqs.title` reads as the RFQ number and `orders.title` as the PO number (else the RFQ number, else `PO-` and the start of the id); an order title written back as read keeps the stored one. Rows the account may read without being a partner stay complete: every row for staff, its own requests and orders for an account that is also a customer, the rows of a tenant it administers. `rfq_files` rows without a part are not returned to a partner, except STEP files. Oracle: `test/data/policy/partner-columns.test.ts`.
+
 #### 4.6.4 Enforcement (engine, F7-22)
 
 | Command | Execution |
