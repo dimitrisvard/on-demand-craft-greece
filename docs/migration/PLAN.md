@@ -1029,7 +1029,7 @@ Deviations (DV7-n = [specs/PHASE7_SPEC.md](specs/PHASE7_SPEC.md) §11.1; DV7-1�
 | DV7-29 | Frontend type errors: not above 100 (321 before the regeneration) and none in `types.ts` |
 | DV7-30 | `0002_seed.sql` also seeds the default tenant; the reload keeps referenced rows and upserts them |
 | DV7-31 | Opening the sign-up link gives the account to the mailbox holder: sessions revoked, password set on `/reset-password` (`type=recovery`) |
-| DV7-32 | No confirm page for link scanners (fails safe) |
+| DV7-32 | Confirm page for link scanners: first not built (fails safe), built on 30 December 2026 for `link` and `recovery` |
 | DV7-33 | A customer's own `customers` insert carries the account's address; `FPATH` narrowed (whole key under its prefix; a number prefix only while unique) |
 | DV7-34 | Storage rules take the object path (optional fifth parameter); an inactive tenant's bucket is invisible to everyone but super_admin, service and its own tenant_admin |
 | DV7-35 | Reddit tiers 4–5 restored on `/collect` by widening the Phase 5 message type to tiers 1–5 |

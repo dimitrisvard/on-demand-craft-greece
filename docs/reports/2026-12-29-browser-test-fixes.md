@@ -180,7 +180,7 @@ result comes without a note.
 ## Known limits
 
 - A sheet with several hundred holes takes up to about half a minute to open in 3D, one with thousands of holes minutes. The page stays usable meanwhile.
-- The links for a new password and for confirming an account still have the old weakness: a mail filter that opens them uses them up. The new
-  way of the portal link should be used there too.
+- The links for a new password and for confirming an account had the same weakness: a mail filter that opens them used them up. **Fixed on
+  30 December 2026** in the way of the portal link: opening the link shows a page, only its button uses the link up.
 - On the partner's order page the buttons for the zip and for "Production documents" did nothing. Since 30 December 2026 the zip works and
   "Production documents" is gone, because no such document is stored.

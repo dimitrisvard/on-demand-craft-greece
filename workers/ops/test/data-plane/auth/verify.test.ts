@@ -1,12 +1,10 @@
-// GET /auth/v1/verify writes only from a token that is live when its batch runs (§4.9.3, F7-11, DV7-31): the
+// POST /auth/v1/verify writes only from a token that is live when its batch runs (§4.9.3, F7-11, DV7-31): the
 // session is created from an unused, unexpired token row of the requested type, the consumption follows for the
 // user of that session, and every other statement depends on that session. A token that is not live (whatever
-// set its used_at, in the same instant or not) answers the error redirect and writes nothing.
+// set its used_at, in the same instant or not) answers a page without a session and writes nothing.
 
 import { describe, expect, it } from 'vitest';
-import { bearer, harness, jwtPayload, seedUser, signIn, type Harness } from './harness';
-
-const EXPIRED = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
+import { bearer, endedPage, harness, jwtPayload, pressLink, seedUser, signIn, type Harness } from './harness';
 
 function seedCustomer(h: Harness, email: string): string {
   const id = crypto.randomUUID();
@@ -17,15 +15,12 @@ function seedCustomer(h: Harness, email: string): string {
 function mailedLink(h: Harness, type: 'link' | 'recovery'): URL {
   const mail = h.mailer.sent.at(-1);
   if (!mail) throw new Error('no mail sent');
-  const match = new RegExp(`https?://\\S+/auth/v1/verify\\?token=[A-Za-z0-9_-]+&type=${type}`).exec(mail.text);
+  const match = new RegExp(`https?://\\S+/auth/v1/verify\\?token=[A-Za-z0-9_-]+&type=${type}&lang=[a-z]{2}(?=\\s)`).exec(mail.text);
   if (!match) throw new Error('no link in the mail');
   return new URL(match[0]);
 }
 
-async function open(h: Harness, link: URL, type?: string): Promise<Response> {
-  const search = type === undefined ? link.search : `?token=${link.searchParams.get('token')}&type=${type}`;
-  return h.call('GET', `verify${search}`, { origin: link.origin });
-}
+const open = (h: Harness, link: URL, type?: string): Promise<Response> => pressLink(h, link, { type });
 
 interface Snapshot { customers: unknown[]; sessions: unknown[]; refreshTokens: unknown[]; users: unknown[] }
 
@@ -49,22 +44,21 @@ async function registrantWithLink(h: Harness) {
 }
 
 describe('verify writes only from a token that is live when the batch runs', () => {
-  it('a link token voided by a password change in the same instant answers otp_expired and links, revokes and creates nothing', async () => {
+  it('a link token voided by a password change in the same instant starts no session and links, revokes and creates nothing', async () => {
     const h = harness();
     const { customerId, session, link } = await registrantWithLink(h);
     // The account's own password change voids the unused link token at this very instant (same clock reading).
     expect((await h.call('PUT', 'user', { headers: bearer(session.access_token), body: { password: 'chosen-pass' } })).status).toBe(200);
     const before = snapshot(h);
     const opened = await open(h, link);
-    expect(opened.status).toBe(303);
-    expect(opened.headers.get('location')).toBe(`https://www.micronshub.eu/reset-password${EXPIRED}`);
+    expect(await endedPage(opened)).toBe('used');
     expect(snapshot(h)).toEqual(before);
     expect(h.driver.rows('SELECT user_id FROM customers WHERE id = ?', customerId)).toEqual([{ user_id: null }]);
     expect((await h.call('GET', 'user', { headers: bearer(session.access_token) })).status).toBe(200);
     expect((await h.call('POST', 'token?grant_type=password', { body: { email: 'holder@example.test', password: 'chosen-pass' } })).status).toBe(200);
   });
 
-  it('a recovery token used in the same instant, presented again as type=link, answers otp_expired and links nothing', async () => {
+  it('a recovery token used in the same instant, presented again as type=link, starts no session and links nothing', async () => {
     const h = harness();
     const user = await seedUser(h, { email: 'holder@example.test', password: 'first-pass' });
     const customerId = seedCustomer(h, user.email);
@@ -76,14 +70,14 @@ describe('verify writes only from a token that is live when the batch runs', () 
     const recoveryAccess = new URLSearchParams(recovered.headers.get('location')!.split('#')[1]).get('access_token')!;
     const before = snapshot(h);
     const asLink = await open(h, link, 'link');
-    expect(asLink.headers.get('location')).toBe(`https://www.micronshub.eu/reset-password${EXPIRED}`);
+    expect(await endedPage(asLink)).toBe('expired');
     expect(snapshot(h)).toEqual(before);
     expect(h.driver.rows('SELECT user_id FROM customers WHERE id = ?', customerId)).toEqual([{ user_id: null }]);
     expect((await h.call('GET', 'user', { headers: bearer(recoveryAccess) })).status).toBe(200);
     expect((await h.call('POST', 'token?grant_type=password', { body: { email: user.email, password: 'first-pass' } })).status).toBe(200);
   });
 
-  it('an expired link token voided in the same instant answers otp_expired and writes nothing', async () => {
+  it('an expired link token voided in the same instant starts no session and writes nothing', async () => {
     const h = harness();
     const { customerId, link } = await registrantWithLink(h);
     h.clock.ms += 24 * 3600 * 1000 + 1_000;
@@ -91,7 +85,7 @@ describe('verify writes only from a token that is live when the batch runs', () 
     expect((await h.call('PUT', 'user', { headers: bearer(later.access_token), body: { password: 'chosen-pass' } })).status).toBe(200);
     const before = snapshot(h);
     const opened = await open(h, link);
-    expect(opened.headers.get('location')).toBe(`https://www.micronshub.eu/reset-password${EXPIRED}`);
+    expect(await endedPage(opened)).toBe('used');
     expect(snapshot(h)).toEqual(before);
     expect(h.driver.rows('SELECT user_id FROM customers WHERE id = ?', customerId)).toEqual([{ user_id: null }]);
     expect((await h.call('GET', 'user', { headers: bearer(later.access_token) })).status).toBe(200);

@@ -235,6 +235,8 @@ const Login = () => {
             phone: regPhone,
             country: regCountry,
             vat_number: regVatNumber,
+            // The confirmation mail and the page behind its link are written in this language.
+            language: currentLanguage,
           },
         },
       });

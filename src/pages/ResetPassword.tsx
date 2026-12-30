@@ -3,11 +3,12 @@
 // Recovery flow with this project's client. src/integrations/supabase/client.ts passes no auth options, so
 // supabase-js runs the implicit flow with detectSessionInUrl on:
 //   1. Request: resetPassword(email) (AuthContext) sends the link with redirectTo <origin>/reset-password.
-//   2. The link passes Supabase Auth and comes back as /reset-password#access_token=…&type=recovery. The client
+//   2. The link opens a page of the data plane (workers/ops, /auth/v1/verify); opening it changes nothing. Its button
+//      comes back as /reset-password#access_token=…&type=recovery. The client
 //      stores that session while it initialises, clears the fragment and emits PASSWORD_RECOVERY.
 //   3. With a session this page shows the new-password form and calls supabase.auth.updateUser({ password }).
-// A used or expired link comes back as #error=…&error_code=…&error_description=…; the client leaves that in the
-// URL and creates no session, so the page shows the error with the request form.
+// The page behind a used or expired link leads here with #error=…&error_code=…&error_description=…; the client leaves
+// that in the URL and creates no session, so this page shows the error with the request form.
 // The page decides on the session, not on the event alone: the event can fire before this lazily loaded page has
 // subscribed, and getSession() waits for the client's initialisation. A PKCE client (?code=…) would also end with
 // a session (it emits SIGNED_IN), so the page would keep working if flowType changed.
